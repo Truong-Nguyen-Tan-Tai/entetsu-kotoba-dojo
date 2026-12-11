@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "nuxt": {
+      "commit": "c58c556bb708349857459167935fce3d01312056",
+      "computedHash": "e5a8ab37c060456a4922dcce4b0e76a08ea32f479dcaf177f9139b4720182353",
+      "skillPath": "skills/nuxt/SKILL.md",
+      "source": "onmax/nuxt-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
