@@ -1,11 +1,11 @@
 ---
 name: code-organization
-description: Where code goes in this Nuxt app and how a Vue component is laid out (template first, logic in composables). Use before creating, moving or editing any .vue component, page or composable in this repo, and when adding a new screen, section or edition.
+description: Where code goes in the frontend Nuxt app (FE/) and how a Vue component is laid out (template first, logic in composables). Use before creating, moving or editing any .vue component, page or composable in this repo, and when adding a new screen, section or edition.
 ---
 
 # Code organization
 
-The rules below are the project's conventions. Follow them in new code and when touching existing code.
+The rules below are the frontend's conventions. Follow them in new code and when touching existing code. All paths are relative to `FE/` (for example `app/composables/` is `FE/app/composables/`).
 
 ## Vue single-file components
 
