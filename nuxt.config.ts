@@ -6,6 +6,8 @@ export default defineNuxtConfig({
   // there is nothing useful to render on a server. Also suits GitHub Pages.
   ssr: false,
   css: ['~/assets/css/main.css'],
+  // Composables are grouped in sub-folders by area (common, content, kana, vocab, quiz, layout).
+  imports: { dirs: ['composables/**'] },
   app: {
     head: {
       htmlAttrs: { lang: 'vi' },

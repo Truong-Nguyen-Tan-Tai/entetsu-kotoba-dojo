@@ -1,13 +1,3 @@
-<script setup lang="ts">
-const route = useRoute()
-const { data } = useProgress()
-const LIMITS = [0, 3, 5, 10, 15, 20]
-const tlim = computed({
-  get: () => data.tlim || 0,
-  set: v => { data.tlim = v },
-})
-</script>
-
 <template>
   <header>
     <div class="hd">
@@ -18,15 +8,20 @@ const tlim = computed({
       <div class="hr">
         <label class="tsel">
           <span>Thời gian mỗi câu</span>
-          <select v-model.number="tlim">
-            <option v-for="s in LIMITS" :key="s" :value="s">{{ s ? `${s} giây` : 'Không giới hạn' }}</option>
+          <select v-model.number="seconds">
+            <option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option>
           </select>
         </label>
         <div class="stats">
-          <KanaStats v-if="route.meta.section === 'kana'" />
-          <VocabStats v-else-if="route.meta.section === 'vocab'" />
+          <KanaStats v-if="section === 'kana'" />
+          <VocabStats v-else-if="section === 'vocab'" />
         </div>
       </div>
     </div>
   </header>
 </template>
+
+<script setup lang="ts">
+const { options, seconds } = useTimeLimit()
+const { section } = useAppNav()
+</script>

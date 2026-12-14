@@ -1,20 +1,19 @@
-<script setup lang="ts">
-/** On narrow screens, switches between the practice pane and the reference pane. */
-defineProps<{ playLabel: string, boardLabel: string }>()
-const pane = defineModel<'play' | 'board'>({ required: true })
-function pick(v: 'play' | 'board') {
-  pane.value = v
-  window.scrollTo(0, 0)
-}
-</script>
-
 <template>
   <div class="ptabs" role="tablist">
     <button
-      v-for="[k, l] in ([['play', playLabel], ['board', boardLabel]] as const)" :key="k"
-      class="pt" :class="{ on: pane === k }" role="tab" :aria-selected="pane === k" @click="pick(k)"
+      v-for="t in tabs" :key="t.value" class="pt" :class="{ on: pane === t.value }" role="tab"
+      :aria-selected="pane === t.value" @click="pick(t.value)"
     >
-      {{ l }}
+      {{ t.label }}
     </button>
   </div>
 </template>
+
+<script setup lang="ts">
+import type { Pane } from '~/composables/layout/usePaneTabs'
+
+/** On narrow screens, switches between the practice pane and the reference pane. */
+const props = defineProps<{ playLabel: string, boardLabel: string }>()
+const pane = defineModel<Pane>({ required: true })
+const { tabs, pick } = usePaneTabs(pane, props)
+</script>

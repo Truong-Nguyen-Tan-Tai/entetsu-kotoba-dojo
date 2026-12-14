@@ -1,7 +1,3 @@
-<script setup lang="ts">
-defineProps<{ small?: boolean }>()
-</script>
-
 <template>
   <span class="seal" :class="{ sm: small }">
     <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -16,3 +12,7 @@ defineProps<{ small?: boolean }>()
     </svg>
   </span>
 </template>
+
+<script setup lang="ts">
+defineProps<{ small?: boolean }>()
+</script>

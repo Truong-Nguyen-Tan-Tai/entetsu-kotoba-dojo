@@ -1,40 +1,22 @@
-<script setup lang="ts">
-/** Word list of the chosen lesson, by group; covered during practice and locked during a test. */
-const vg = useVocabGame()
-const { game, ui, ids, groups, lessonNo } = vg
-const minna = useMinna()
-const progress = useProgress()
-
-const inRun = computed(() => game.value.m === 'run' && game.value.steps[game.value.i]!.t !== 'intro')
-const hide = computed(() => inRun.value && !ui.open)
-const locked = computed(() => game.value.m === 'run' && game.value.kind === 'test')
-const shown = computed(() => (ui.tab === 'all' ? ids.value : ids.value.filter(i => minna.word(i).l === ui.tab)))
-const done50 = computed(() => ids.value.filter(i => progress.vocabCount(i) >= GOAL).length)
-const tabs = computed(() => [['all', 'Tất cả'] as const, ...groups.value.map((n, i) => [i, `${i + 1}. ${n}`] as const)])
-</script>
-
 <template>
   <div class="bh">
     <div>
-      <h2>Danh sách từ vựng <span class="done50">{{ done50 }}/{{ ids.length }} từ đạt {{ GOAL }} lần</span></h2>
-      <p class="sub">Bài {{ lessonNo }} · {{ minna.lessons[lessonNo]!.title }}</p>
+      <h2>Danh sách từ vựng <span class="done50">{{ done50 }}/{{ total }} từ đạt {{ GOAL }} lần</span></h2>
+      <p class="sub">{{ lessonTitle }}</p>
     </div>
-    <button v-if="inRun && ui.open && !locked" class="btn ghost sm" @click="ui.open = false">Che danh sách</button>
+    <button v-if="canHide" class="btn ghost sm" @click="ui.open = false">Che danh sách</button>
   </div>
   <div class="tabs">
-    <button v-for="[v, l] in tabs" :key="v" class="tab" :class="{ on: ui.tab === v }" @click="ui.tab = v">{{ l }}</button>
+    <button v-for="t in tabs" :key="t.value" class="tab" :class="{ on: ui.tab === t.value }" @click="ui.tab = t.value">{{ t.label }}</button>
   </div>
   <div class="vlist" :class="{ hid: hide }">
-    <div
-      v-for="i in shown" :key="i" class="vrow"
-      :class="{ full: progress.vocabCount(i) >= GOAL, weak: progress.vocabWeak(i) }"
-    >
-      <span v-if="progress.vocabStat(i).w" class="wc">{{ progress.vocabStat(i).w > 99 ? '99+' : progress.vocabStat(i).w }}</span>
-      <div class="vj kana"><JpText :markup="minna.word(i).m" /></div>
+    <div v-for="r in rows" :key="r.id" class="vrow" :class="r.flags">
+      <span v-if="r.wrongs" class="wc">{{ r.wrongs }}</span>
+      <div class="vj kana"><JpText :markup="r.word.m" /></div>
       <div class="vmeta">
-        <span class="vr">{{ minna.word(i).r }}</span>
-        <span class="vv">{{ minna.word(i).vi }}</span>
-        <GoalBar :count="progress.vocabCount(i)" />
+        <span class="vr">{{ r.word.r }}</span>
+        <span class="vv">{{ r.word.vi }}</span>
+        <GoalBar :count="r.count" />
       </div>
     </div>
   </div>
@@ -43,7 +25,12 @@ const tabs = computed(() => [['all', 'Tất cả'] as const, ...groups.value.map
     <p v-if="locked">Danh sách bị khoá trong lúc làm bài kiểm tra.</p>
     <template v-else>
       <p>Danh sách đang được che để bạn tự nhớ.</p>
-      <button class="btn sm" @click="vg.reveal">Xem danh sách</button>
+      <button class="btn sm" @click="reveal">Xem danh sách</button>
     </template>
   </BoardCover>
 </template>
+
+<script setup lang="ts">
+/** Word list of the chosen lesson, by group; covered during practice and locked during a test. */
+const { ui, hide, locked, done50, lessonTitle, tabs, rows, total, canHide, reveal } = useVocabBoard()
+</script>

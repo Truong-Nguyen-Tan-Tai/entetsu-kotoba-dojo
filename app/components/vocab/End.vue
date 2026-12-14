@@ -1,23 +1,3 @@
-<script setup lang="ts">
-import type { VocabRun } from '~/composables/useVocabGame'
-
-const props = defineProps<{ g: VocabRun }>()
-const vg = useVocabGame()
-const minna = useMinna()
-const progress = useProgress()
-
-const answers = computed(() => Object.values(props.g.res))
-const ok = computed(() => answers.value.filter(Boolean).length)
-const pct = computed(() => (answers.value.length ? Math.round(ok.value / answers.value.length * 100) : 100))
-const wrong = computed(() => vg.wrongIds(props.g))
-const next = computed(() => (props.g.kind === 'learn' && props.g.les !== null ? vg.nextGroup() : -1))
-const best = computed(() => progress.data.vtests[vg.lessonNo.value])
-const title = computed(() => {
-  if (props.g.kind === 'test') return (props.g.rec ? 'Kết quả tốt nhất! ' : '') + pct.value + '%'
-  return props.g.kind === 'match' ? 'Xong lượt ghép' : 'Xong bài!'
-})
-</script>
-
 <template>
   <QuizResultHead :stamp="pct >= 80 ? 'goukaku' : 'ganbatte'">
     <h3>{{ title }}</h3>
@@ -32,21 +12,28 @@ const title = computed(() => {
     <div class="lbl">Từ cần ôn (sẽ xuất hiện nhiều hơn ở lượt sau)</div>
     <div class="wl">
       <div v-for="w in wrong" :key="w" class="wi">
-        <span class="k kana vwk"><JpText :markup="minna.word(w).m" /></span>
+        <span class="k kana vwk"><JpText :markup="word(w).m" /></span>
         <div>
-          <div class="l1">{{ minna.word(w).r }}</div>
-          <div class="l2">{{ minna.word(w).vi }}</div>
+          <div class="l1">{{ word(w).r }}</div>
+          <div class="l2">{{ word(w).vi }}</div>
         </div>
       </div>
     </div>
   </template>
 
   <div class="btns">
-    <button v-if="next >= 0" id="lgo" v-autofocus class="btn" @click="vg.startLearn(next)">Nhóm tiếp: {{ vg.groups.value[next] }}</button>
-    <button v-if="wrong.length" class="btn" :class="{ ghost: next >= 0 }" @click="vg.startLearn(null, wrong)">Học lại {{ wrong.length }} từ sai</button>
-    <button v-if="g.kind === 'learn' && g.les !== null" class="btn ghost" @click="vg.startLearn(g.les)">Học lại bài này</button>
-    <button v-if="g.kind === 'test'" class="btn ghost" @click="vg.startTest">Làm lại bài kiểm tra</button>
-    <button v-if="g.kind === 'match'" class="btn ghost" @click="vg.startMatch">Lượt ghép mới</button>
-    <button class="btn ghost" @click="vg.toMenu">Về menu</button>
+    <button v-if="next >= 0" id="lgo" v-autofocus class="btn" @click="startLearn(next)">Nhóm tiếp: {{ nextName }}</button>
+    <button v-if="wrong.length" class="btn" :class="{ ghost: next >= 0 }" @click="startLearn(null, wrong)">Học lại {{ wrong.length }} từ sai</button>
+    <button v-if="g.kind === 'learn' && g.les !== null" class="btn ghost" @click="startLearn(g.les)">Học lại bài này</button>
+    <button v-if="g.kind === 'test'" class="btn ghost" @click="startTest">Làm lại bài kiểm tra</button>
+    <button v-if="g.kind === 'match'" class="btn ghost" @click="startMatch">Lượt ghép mới</button>
+    <button class="btn ghost" @click="toMenu">Về menu</button>
   </div>
 </template>
+
+<script setup lang="ts">
+import type { VocabRun } from '~/composables/vocab/useVocabGame'
+
+const props = defineProps<{ g: VocabRun }>()
+const { ok, pct, wrong, next, nextName, best, title, word, startLearn, startTest, startMatch, toMenu } = useVocabEnd(props)
+</script>

@@ -1,21 +1,3 @@
-<script setup lang="ts">
-import type { LearnGame } from '~/composables/useKanaGame'
-
-const props = defineProps<{ g: LearnGame }>()
-const { learnOptions, learnPick, learnNext, learnById, nextLesson, toMenu } = useKanaGame()
-const kana = useKana()
-const progress = useProgress()
-
-/** Confusable groups with at least two characters in this lesson. */
-const tips = computed(() => kana.groups.filter(gr => [...gr.c].filter(c => props.g.les.chars.includes(c)).length >= 2))
-const it = computed(() => props.g.q[props.g.qi]!)
-const opts = computed(() => learnOptions(props.g, it.value))
-const k2r = computed(() => it.value.dir === 'k2r')
-const wrong = computed(() => !!props.g.pick && props.g.pick !== it.value.k)
-const timedOut = computed(() => props.g.pick === TIMED_OUT)
-const next = computed(() => nextLesson())
-</script>
-
 <template>
   <template v-if="g.ph === 'intro'">
     <QuizProgress :label="`Giới thiệu ${g.les.chars.length} chữ mới`" :fraction="0" @stop="toMenu" />
@@ -27,30 +9,30 @@ const next = computed(() => nextLesson())
       </div>
     </div>
     <div v-for="t in tips" :key="t.c" class="tip warn" style="margin-top:12px">
-      <b>Dễ nhầm: <span class="kana">{{ t.c.split('').join(' / ') }}</span></b><span class="kana">{{ t.t }}</span>
+      <b>Dễ nhầm: <span class="kana">{{ split(t.c) }}</span></b><span class="kana">{{ t.t }}</span>
     </div>
     <div class="btns">
-      <button id="lgo" v-autofocus class="btn" @click="learnNext">Bắt đầu nhận diện · {{ g.q.length }} câu (Enter)</button>
+      <button id="lgo" v-autofocus class="btn" @click="advance">Bắt đầu nhận diện · {{ g.q.length }} câu (Enter)</button>
     </div>
   </template>
 
   <template v-else-if="g.ph === 'quiz'">
-    <QuizProgress :label="`Luyện tập ${Math.min(g.qi + 1, g.q.length)}/${g.q.length}`" :fraction="g.qi / g.q.length" @stop="toMenu" />
-    <QuizTimerBar :tkey="`l${g.uid}_${g.qi}`" :ms="progress.limitMs()" />
+    <QuizProgress :label="progressLabel" :fraction="g.qi / g.q.length" @stop="toMenu" />
+    <QuizTimerBar :tkey="timerKey" :ms="limitMs()" />
     <p class="sub" style="margin:0 0 8px;font-weight:700;color:var(--ink)">
       {{ k2r ? 'Chữ này đọc là gì?' : 'Chọn chữ đọc là:' }}<span v-if="it.rev" class="sub"> (ôn bài cũ)</span>
     </p>
-    <div class="lcard" :class="g.pick ? (wrong ? 'bad' : 'ok') : ''">
+    <div class="lcard" :class="cardState">
       <div v-if="k2r" class="lbig kana">{{ it.k }}</div>
       <div v-else class="lbigr">{{ kana.item(it.k).r }}</div>
     </div>
     <QuizOptions
-      :options="opts" :correct="it.k" :picked="g.pick" :answered="!!g.pick" :item-class="k2r ? 'lat' : 'kana'"
-      @pick="learnPick"
+      :options="options" :correct="it.k" :picked="g.pick" :answered="!!g.pick" :item-class="k2r ? 'lat' : 'kana'"
+      @pick="pick"
     >
-      <template #default="{ value }">{{ k2r ? kana.item(value).r : value }}</template>
+      <template #default="{ value }">{{ optionLabel(value) }}</template>
     </QuizOptions>
-    <QuizFeedback v-if="wrong" :title="timedOut ? 'Hết giờ' : 'Chưa đúng'" next="Tiếp tục (Enter)" @next="learnNext">
+    <QuizFeedback v-if="wrong" :title="timedOut ? 'Hết giờ' : 'Chưa đúng'" next="Tiếp tục (Enter)" @next="advance">
       <p>
         <span class="kana" style="font-weight:700;font-size:20px">{{ it.k }}</span> đọc là <b>{{ kana.item(it.k).r }}</b>
         <template v-if="!k2r && !timedOut"> · còn <span class="kana">{{ g.pick }}</span> đọc là {{ kana.item(g.pick!).r }}</template>
@@ -79,3 +61,13 @@ const next = computed(() => nextLesson())
     </div>
   </template>
 </template>
+
+<script setup lang="ts">
+import type { LearnGame } from '~/composables/kana/useKanaGame'
+
+const props = defineProps<{ g: LearnGame }>()
+const {
+  kana, tips, it, options, k2r, wrong, timedOut, next, progressLabel, timerKey, cardState, optionLabel, split,
+  limitMs, pick, advance, learnById, toMenu,
+} = useKanaLearnView(props)
+</script>

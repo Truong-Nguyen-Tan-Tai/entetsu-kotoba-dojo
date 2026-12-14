@@ -1,8 +1,3 @@
-<script setup lang="ts">
-/** Legend for the wrong-count badge and the GOAL bar colours. */
-defineProps<{ compact?: boolean }>()
-</script>
-
 <template>
   <p v-if="compact" class="pleg">
     <span><span class="wc demo">3</span>số lần sai</span>
@@ -16,3 +11,8 @@ defineProps<{ compact?: boolean }>()
     </p>
   </template>
 </template>
+
+<script setup lang="ts">
+/** Legend for the wrong-count badge and the GOAL bar colours. */
+defineProps<{ compact?: boolean }>()
+</script>

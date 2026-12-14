@@ -1,10 +1,13 @@
 import type { KanaLesson, KanaSet } from '~/data/types'
-import type { TimerSpec } from './useQuestionTimer'
+import type { TimerSpec } from '../common/useQuestionTimer'
 
 export type KanaMode = 'learn' | 'fill' | 'match' | 'test'
 /** k2r: show the character, pick its reading. r2k: show the reading, pick the character. */
 export type Direction = 'k2r' | 'r2k'
 export type TestStyle = 'match' | 'type' | 'choose'
+
+/** Labels of the test question styles. */
+export const TEST_STYLE_LABELS: Record<TestStyle, string> = { match: 'Ghép cặp', type: 'Điền âm', choose: 'Chọn đáp án' }
 
 /** A pick of '__to' means the question timed out. */
 export const TIMED_OUT = '__to'
@@ -451,7 +454,13 @@ const timerSpec = computed<TimerSpec | null>(() => {
   return null
 })
 
-/* ---------- chart selection ---------- */
+/* ---------- set filter & chart selection ---------- */
+
+function toggleSet(s: KanaSet) {
+  if (ui.sets.has(s)) ui.sets.delete(s)
+  else ui.sets.add(s)
+}
+
 
 function toggleMany(ks: string[]) {
   ks = ks.filter(k => k !== '・')
@@ -487,7 +496,7 @@ export function useKanaGame() {
     learnById, learnCustom, learnOptions, learnPick, learnNext,
     newRound, startRound, grade, matchClick, reveal,
     startTest, testOptions, testAnswer, testMatch, testNext, testWrong,
-    toggleMany, memorizeSelection, toMenu,
+    toggleSet, toggleMany, memorizeSelection, toMenu,
     /** Resets the section when the learner leaves it. */
     leave() {
       toMenu()

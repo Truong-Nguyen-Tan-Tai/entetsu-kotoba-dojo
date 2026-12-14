@@ -1,20 +1,3 @@
-<script setup lang="ts">
-import type { FillGame } from '~/composables/useKanaGame'
-
-const props = defineProps<{ g: FillGame }>()
-const { grade, reveal, toMenu } = useKanaGame()
-const kana = useKana()
-const progress = useProgress()
-const filled = computed(() => props.g.items.filter(i => i.v.trim()).length)
-
-/** Enter moves to the next box; on the last box it grades the round. */
-function onEnter(i: number) {
-  const n = document.querySelector<HTMLInputElement>(`.fi[data-i="${i + 1}"]`)
-  if (n) n.focus()
-  else grade()
-}
-</script>
-
 <template>
   <KanaRoundResult v-if="g.done" :g="g" />
   <template v-else>
@@ -22,14 +5,11 @@ function onEnter(i: number) {
       <span class="t">Điền cách đọc dưới mỗi chữ · {{ filled }}/{{ g.items.length }}</span>
       <button class="btn ghost sm" @click="toMenu">Dừng</button>
     </div>
-    <QuizTimerBar
-      :tkey="`f${g.uid}`" :ms="progress.limitMs() * g.items.length"
-      :label="progress.data.tlim ? `${progress.data.tlim} giây × ${g.items.length} chữ. Hết giờ sẽ tự chấm điểm.` : ''"
-    />
+    <QuizTimerBar :tkey="`f${g.uid}`" :ms="limitMs() * g.items.length" :label="timerLabel" />
   </template>
 
   <div class="fgrid">
-    <div v-for="(it, i) in g.items" :key="it.k" class="fc" :class="g.done ? (it.good ? 'ok' : 'bad') : ''">
+    <div v-for="(it, i) in g.items" :key="it.k" class="fc" :class="cellState(it.good)">
       <span class="k kana">{{ it.k }}</span>
       <span class="hn kana">{{ it.hint && !g.done ? 'gợi ý: ' + kana.item(it.k).h : '' }}</span>
       <input
@@ -50,3 +30,10 @@ function onEnter(i: number) {
     <p class="sub" style="margin-top:10px">Nhấn Enter để sang ô tiếp theo. Gõ kiểu khác cũng được: si, ti, tu, hu, sya, zya…</p>
   </template>
 </template>
+
+<script setup lang="ts">
+import type { FillGame } from '~/composables/kana/useKanaGame'
+
+const props = defineProps<{ g: FillGame }>()
+const { kana, filled, timerLabel, cellState, onEnter, limitMs, grade, reveal, toMenu } = useKanaFillView(props)
+</script>

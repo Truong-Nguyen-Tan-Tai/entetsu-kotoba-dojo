@@ -1,4 +1,4 @@
-import type { TimerSpec } from './useQuestionTimer'
+import type { TimerSpec } from '../common/useQuestionTimer'
 
 /** j2v: Japanese → meaning. v2j: meaning → Japanese. read: kanji → kana reading. */
 export type VocabDir = 'j2v' | 'v2j' | 'read'
