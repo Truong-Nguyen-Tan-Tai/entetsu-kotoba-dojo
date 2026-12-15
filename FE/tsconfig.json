@@ -1,6 +1,7 @@
 {
   "extends": "./.nuxt/tsconfig.json",
-  "compilerOptions": {
+  "compilerOptions":{
+    "module": "ESNext",
     "allowArbitraryExtensions":true,
     "paths": {
       "~/*": ["./app/*"],
