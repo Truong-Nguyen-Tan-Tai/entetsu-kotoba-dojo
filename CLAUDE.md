@@ -18,8 +18,8 @@ One repository, two independent parts. Each has its own `package.json`, `node_mo
 | Folder | What | Details |
 |---|---|---|
 | `FE/` | Frontend: Nuxt 4, Vue 3, TypeScript, client-only | `FE/CLAUDE.md` |
-| `BE/` | Backend: NestJS (TypeScript) with a database. Not scaffolded yet | — |
+| `BE/` | Backend: NestJS 12 (TypeScript, ESM), TypeORM, MySQL. Serves Minna vocabulary at `/api/minna/lessons` | `BE/AGENTS.md` |
 
-- Learning content (kana, Minna no Nihongo vocabulary) is in `FE/app/data/` for now. It is planned to move to `BE/`, together with user progress (now in localStorage) and username/password login.
+- The Minna no Nihongo vocabulary is in the backend database (seeded from `BE/seed/minna.json`), but the frontend still reads its own copy in `FE/app/data/` until it is switched to the API. Kana data stays in the frontend. User progress (now in localStorage) and username/password login are planned for the backend.
 - The backend goes to the company dev server first, behind HTTP basic auth (required by the PM).
-- Skills for this repo are in `.claude/skills/`; `code-organization` covers the frontend. `.agents/skills/nuxt` is a third-party Nuxt reference skill.
+- Skills live only in `.claude/skills/` folders (Claude Code does not read `.agents/`). At the root: `code-organization` (our frontend conventions) and `nuxt` (third-party, from `onmax/nuxt-skills`, recorded in `skills-lock.json`; written for Nuxt 5, so check its advice against Nuxt 4). In `BE/.claude/skills/`: the official NestJS skills. Installers that also write an `.agents/` copy (for example `npx @nestjs/skills add --agent all`) create duplicates: delete the `.agents/` folder afterwards.

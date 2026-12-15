@@ -1,0 +1,967 @@
+[
+  {
+    "no": 1,
+    "title": "Giới thiệu bản thân",
+    "groups": [
+      "Xưng hô",
+      "Nghề nghiệp",
+      "Hỏi tên, tuổi, trả lời",
+      "Quốc gia",
+      "Câu chào hỏi"
+    ],
+    "words": [
+      {
+        "id": 0,
+        "markup": "{私|わたし}",
+        "romaji": "watashi",
+        "meaning": "tôi",
+        "group": 0
+      },
+      {
+        "id": 1,
+        "markup": "{私|わたし}たち",
+        "romaji": "watashitachi",
+        "meaning": "chúng tôi, chúng ta",
+        "group": 0
+      },
+      {
+        "id": 2,
+        "markup": "あなた",
+        "romaji": "anata",
+        "meaning": "anh, chị, ông, bà, bạn (ngôi thứ hai)",
+        "group": 0
+      },
+      {
+        "id": 3,
+        "markup": "あの{人|ひと}",
+        "romaji": "anohito",
+        "meaning": "người kia, người đó",
+        "group": 0
+      },
+      {
+        "id": 4,
+        "markup": "あの{方|かた}",
+        "romaji": "anokata",
+        "meaning": "vị kia (cách nói lịch sự của あのひと)",
+        "group": 0
+      },
+      {
+        "id": 5,
+        "markup": "{皆|みな}さん",
+        "romaji": "minasan",
+        "meaning": "các anh chị, các bạn, mọi người",
+        "group": 0
+      },
+      {
+        "id": 6,
+        "markup": "～さん",
+        "romaji": "san",
+        "meaning": "anh, chị, ông, bà (gắn sau tên)",
+        "group": 0
+      },
+      {
+        "id": 7,
+        "markup": "～ちゃん",
+        "romaji": "chan",
+        "meaning": "bé (gắn sau tên trẻ em)",
+        "group": 0
+      },
+      {
+        "id": 8,
+        "markup": "～{人|じん}",
+        "romaji": "jin",
+        "meaning": "người nước ~",
+        "group": 0
+      },
+      {
+        "id": 9,
+        "markup": "{先生|せんせい}",
+        "romaji": "sensei",
+        "meaning": "thầy, cô (không dùng khi nói về mình)",
+        "group": 1
+      },
+      {
+        "id": 10,
+        "markup": "{教師|きょうし}",
+        "romaji": "kyoushi",
+        "meaning": "giáo viên",
+        "group": 1
+      },
+      {
+        "id": 11,
+        "markup": "{学生|がくせい}",
+        "romaji": "gakusei",
+        "meaning": "học sinh, sinh viên",
+        "group": 1
+      },
+      {
+        "id": 12,
+        "markup": "{会社員|かいしゃいん}",
+        "romaji": "kaishain",
+        "meaning": "nhân viên công ty",
+        "group": 1
+      },
+      {
+        "id": 13,
+        "markup": "{社員|しゃいん}",
+        "romaji": "shain",
+        "meaning": "nhân viên công ty ~ (kèm tên công ty)",
+        "group": 1
+      },
+      {
+        "id": 14,
+        "markup": "{銀行員|ぎんこういん}",
+        "romaji": "ginkouin",
+        "meaning": "nhân viên ngân hàng",
+        "group": 1
+      },
+      {
+        "id": 15,
+        "markup": "{医者|いしゃ}",
+        "romaji": "isha",
+        "meaning": "bác sĩ",
+        "group": 1
+      },
+      {
+        "id": 16,
+        "markup": "{研究者|けんきゅうしゃ}",
+        "romaji": "kenkyuusha",
+        "meaning": "nhà nghiên cứu",
+        "group": 1
+      },
+      {
+        "id": 17,
+        "markup": "エンジニア",
+        "romaji": "enjinia",
+        "meaning": "kỹ sư",
+        "group": 1
+      },
+      {
+        "id": 18,
+        "markup": "{大学|だいがく}",
+        "romaji": "daigaku",
+        "meaning": "trường đại học",
+        "group": 2
+      },
+      {
+        "id": 19,
+        "markup": "{病院|びょういん}",
+        "romaji": "byouin",
+        "meaning": "bệnh viện",
+        "group": 2
+      },
+      {
+        "id": 20,
+        "markup": "だれ",
+        "romaji": "dare",
+        "meaning": "ai",
+        "group": 2
+      },
+      {
+        "id": 21,
+        "markup": "どなた",
+        "romaji": "donata",
+        "meaning": "vị nào (cách nói lịch sự của だれ)",
+        "group": 2
+      },
+      {
+        "id": 22,
+        "markup": "～{歳|さい}",
+        "romaji": "sai",
+        "meaning": "~ tuổi",
+        "group": 2
+      },
+      {
+        "id": 23,
+        "markup": "{何歳|なんさい}",
+        "romaji": "nansai",
+        "meaning": "mấy tuổi",
+        "group": 2
+      },
+      {
+        "id": 24,
+        "markup": "おいくつ",
+        "romaji": "oikutsu",
+        "meaning": "bao nhiêu tuổi (lịch sự của なんさい)",
+        "group": 2
+      },
+      {
+        "id": 25,
+        "markup": "はい",
+        "romaji": "hai",
+        "meaning": "vâng, dạ",
+        "group": 2
+      },
+      {
+        "id": 26,
+        "markup": "いいえ",
+        "romaji": "iie",
+        "meaning": "không",
+        "group": 2
+      },
+      {
+        "id": 27,
+        "markup": "アメリカ",
+        "romaji": "amerika",
+        "meaning": "Mỹ",
+        "group": 3
+      },
+      {
+        "id": 28,
+        "markup": "イギリス",
+        "romaji": "igirisu",
+        "meaning": "Anh",
+        "group": 3
+      },
+      {
+        "id": 29,
+        "markup": "インド",
+        "romaji": "indo",
+        "meaning": "Ấn Độ",
+        "group": 3
+      },
+      {
+        "id": 30,
+        "markup": "インドネシア",
+        "romaji": "indoneshia",
+        "meaning": "Indonesia",
+        "group": 3
+      },
+      {
+        "id": 31,
+        "markup": "{韓国|かんこく}",
+        "romaji": "kankoku",
+        "meaning": "Hàn Quốc",
+        "group": 3
+      },
+      {
+        "id": 32,
+        "markup": "タイ",
+        "romaji": "tai",
+        "meaning": "Thái Lan",
+        "group": 3
+      },
+      {
+        "id": 33,
+        "markup": "{中国|ちゅうごく}",
+        "romaji": "chuugoku",
+        "meaning": "Trung Quốc",
+        "group": 3
+      },
+      {
+        "id": 34,
+        "markup": "ドイツ",
+        "romaji": "doitsu",
+        "meaning": "Đức",
+        "group": 3
+      },
+      {
+        "id": 35,
+        "markup": "{日本|にほん}",
+        "romaji": "nihon",
+        "meaning": "Nhật Bản",
+        "group": 3
+      },
+      {
+        "id": 36,
+        "markup": "ブラジル",
+        "romaji": "burajiru",
+        "meaning": "Brazil",
+        "group": 3
+      },
+      {
+        "id": 37,
+        "markup": "{失礼|しつれい}ですが",
+        "romaji": "shitsurei desu ga",
+        "meaning": "xin lỗi, (cho tôi hỏi)…",
+        "group": 4
+      },
+      {
+        "id": 38,
+        "markup": "お{名前|なまえ}は？",
+        "romaji": "onamae wa",
+        "meaning": "tên anh/chị là gì?",
+        "group": 4
+      },
+      {
+        "id": 39,
+        "markup": "はじめまして。",
+        "romaji": "hajimemashite",
+        "meaning": "rất hân hạnh được gặp (lời chào lần đầu)",
+        "group": 4
+      },
+      {
+        "id": 40,
+        "markup": "どうぞよろしく［お{願|ねが}いします］。",
+        "romaji": "douzo yoroshiku onegaishimasu",
+        "meaning": "rất mong được giúp đỡ",
+        "group": 4
+      },
+      {
+        "id": 41,
+        "markup": "こちらは～さんです。",
+        "romaji": "kochira wa ~san desu",
+        "meaning": "đây là anh/chị ~",
+        "group": 4
+      },
+      {
+        "id": 42,
+        "markup": "～から{来|き}ました。",
+        "romaji": "~kara kimashita",
+        "meaning": "(tôi) đến từ ~",
+        "group": 4
+      }
+    ]
+  },
+  {
+    "no": 2,
+    "title": "Đồ vật",
+    "groups": [
+      "Này, đó, kia",
+      "Sách vở, giấy tờ",
+      "Đồ dùng cá nhân",
+      "Đồ điện và đồ khác",
+      "Ngôn ngữ, thán từ",
+      "Câu giao tiếp"
+    ],
+    "words": [
+      {
+        "id": 43,
+        "markup": "これ",
+        "romaji": "kore",
+        "meaning": "cái này (gần người nói)",
+        "group": 0
+      },
+      {
+        "id": 44,
+        "markup": "それ",
+        "romaji": "sore",
+        "meaning": "cái đó (gần người nghe)",
+        "group": 0
+      },
+      {
+        "id": 45,
+        "markup": "あれ",
+        "romaji": "are",
+        "meaning": "cái kia (xa cả hai người)",
+        "group": 0
+      },
+      {
+        "id": 46,
+        "markup": "この～",
+        "romaji": "kono",
+        "meaning": "~ này",
+        "group": 0
+      },
+      {
+        "id": 47,
+        "markup": "その～",
+        "romaji": "sono",
+        "meaning": "~ đó",
+        "group": 0
+      },
+      {
+        "id": 48,
+        "markup": "あの～",
+        "romaji": "ano",
+        "meaning": "~ kia",
+        "group": 0
+      },
+      {
+        "id": 49,
+        "markup": "{何|なん}",
+        "romaji": "nan",
+        "meaning": "cái gì",
+        "group": 0
+      },
+      {
+        "id": 50,
+        "markup": "そう",
+        "romaji": "sou",
+        "meaning": "đúng, vậy",
+        "group": 0
+      },
+      {
+        "id": 51,
+        "markup": "{本|ほん}",
+        "romaji": "hon",
+        "meaning": "sách",
+        "group": 1
+      },
+      {
+        "id": 52,
+        "markup": "{辞書|じしょ}",
+        "romaji": "jisho",
+        "meaning": "từ điển",
+        "group": 1
+      },
+      {
+        "id": 53,
+        "markup": "{雑誌|ざっし}",
+        "romaji": "zasshi",
+        "meaning": "tạp chí",
+        "group": 1
+      },
+      {
+        "id": 54,
+        "markup": "{新聞|しんぶん}",
+        "romaji": "shinbun",
+        "meaning": "báo",
+        "group": 1
+      },
+      {
+        "id": 55,
+        "markup": "ノート",
+        "romaji": "nooto",
+        "meaning": "vở",
+        "group": 1
+      },
+      {
+        "id": 56,
+        "markup": "{手帳|てちょう}",
+        "romaji": "techou",
+        "meaning": "sổ tay",
+        "group": 1
+      },
+      {
+        "id": 57,
+        "markup": "{名刺|めいし}",
+        "romaji": "meishi",
+        "meaning": "danh thiếp",
+        "group": 1
+      },
+      {
+        "id": 58,
+        "markup": "カード",
+        "romaji": "kaado",
+        "meaning": "thẻ",
+        "group": 1
+      },
+      {
+        "id": 59,
+        "markup": "{鉛筆|えんぴつ}",
+        "romaji": "enpitsu",
+        "meaning": "bút chì",
+        "group": 2
+      },
+      {
+        "id": 60,
+        "markup": "ボールペン",
+        "romaji": "boorupen",
+        "meaning": "bút bi",
+        "group": 2
+      },
+      {
+        "id": 61,
+        "markup": "シャープペンシル",
+        "romaji": "shaapupenshiru",
+        "meaning": "bút chì kim",
+        "group": 2
+      },
+      {
+        "id": 62,
+        "markup": "かぎ",
+        "romaji": "kagi",
+        "meaning": "chìa khoá",
+        "group": 2
+      },
+      {
+        "id": 63,
+        "markup": "{時計|とけい}",
+        "romaji": "tokei",
+        "meaning": "đồng hồ",
+        "group": 2
+      },
+      {
+        "id": 64,
+        "markup": "{傘|かさ}",
+        "romaji": "kasa",
+        "meaning": "ô, dù",
+        "group": 2
+      },
+      {
+        "id": 65,
+        "markup": "かばん",
+        "romaji": "kaban",
+        "meaning": "cặp sách, túi xách",
+        "group": 2
+      },
+      {
+        "id": 66,
+        "markup": "{CD|シーディー}",
+        "romaji": "shiidii",
+        "meaning": "đĩa CD",
+        "group": 2
+      },
+      {
+        "id": 67,
+        "markup": "テレビ",
+        "romaji": "terebi",
+        "meaning": "ti vi",
+        "group": 3
+      },
+      {
+        "id": 68,
+        "markup": "ラジオ",
+        "romaji": "rajio",
+        "meaning": "radio",
+        "group": 3
+      },
+      {
+        "id": 69,
+        "markup": "カメラ",
+        "romaji": "kamera",
+        "meaning": "máy ảnh",
+        "group": 3
+      },
+      {
+        "id": 70,
+        "markup": "コンピューター",
+        "romaji": "konpyuutaa",
+        "meaning": "máy vi tính",
+        "group": 3
+      },
+      {
+        "id": 71,
+        "markup": "{車|くるま}",
+        "romaji": "kuruma",
+        "meaning": "ô tô, xe hơi",
+        "group": 3
+      },
+      {
+        "id": 72,
+        "markup": "{机|つくえ}",
+        "romaji": "tsukue",
+        "meaning": "cái bàn",
+        "group": 3
+      },
+      {
+        "id": 73,
+        "markup": "いす",
+        "romaji": "isu",
+        "meaning": "cái ghế",
+        "group": 3
+      },
+      {
+        "id": 74,
+        "markup": "チョコレート",
+        "romaji": "chokoreeto",
+        "meaning": "sô-cô-la",
+        "group": 3
+      },
+      {
+        "id": 75,
+        "markup": "コーヒー",
+        "romaji": "koohii",
+        "meaning": "cà phê",
+        "group": 3
+      },
+      {
+        "id": 76,
+        "markup": "［お］{土産|みやげ}",
+        "romaji": "omiyage",
+        "meaning": "quà (khi đi xa về, khi đến thăm)",
+        "group": 3
+      },
+      {
+        "id": 77,
+        "markup": "{英語|えいご}",
+        "romaji": "eigo",
+        "meaning": "tiếng Anh",
+        "group": 4
+      },
+      {
+        "id": 78,
+        "markup": "{日本語|にほんご}",
+        "romaji": "nihongo",
+        "meaning": "tiếng Nhật",
+        "group": 4
+      },
+      {
+        "id": 79,
+        "markup": "～{語|ご}",
+        "romaji": "go",
+        "meaning": "tiếng ~",
+        "group": 4
+      },
+      {
+        "id": 80,
+        "markup": "あのう",
+        "romaji": "anou",
+        "meaning": "à, ừm (ngập ngừng)",
+        "group": 4
+      },
+      {
+        "id": 81,
+        "markup": "えっ",
+        "romaji": "e",
+        "meaning": "hả? (ngạc nhiên)",
+        "group": 4
+      },
+      {
+        "id": 82,
+        "markup": "あ",
+        "romaji": "a",
+        "meaning": "a (khi chợt nhận ra)",
+        "group": 4
+      },
+      {
+        "id": 83,
+        "markup": "どうぞ",
+        "romaji": "douzo",
+        "meaning": "xin mời",
+        "group": 5
+      },
+      {
+        "id": 84,
+        "markup": "［どうも］ありがとう［ございます］。",
+        "romaji": "doumo arigatou gozaimasu",
+        "meaning": "xin cảm ơn",
+        "group": 5
+      },
+      {
+        "id": 85,
+        "markup": "そうですか。",
+        "romaji": "sou desu ka",
+        "meaning": "thế à",
+        "group": 5
+      },
+      {
+        "id": 86,
+        "markup": "{違|ちが}います。",
+        "romaji": "chigaimasu",
+        "meaning": "không phải, sai rồi",
+        "group": 5
+      },
+      {
+        "id": 87,
+        "markup": "これからお{世話|せわ}になります。",
+        "romaji": "korekara osewa ni narimasu",
+        "meaning": "từ nay mong được anh/chị giúp đỡ",
+        "group": 5
+      },
+      {
+        "id": 88,
+        "markup": "こちらこそよろしく［お{願|ねが}いします］。",
+        "romaji": "kochira koso yoroshiku onegaishimasu",
+        "meaning": "chính tôi mới mong được giúp đỡ",
+        "group": 5
+      }
+    ]
+  },
+  {
+    "no": 3,
+    "title": "Nơi chốn, mua sắm",
+    "groups": [
+      "Chỗ này, chỗ kia",
+      "Phòng trong toà nhà",
+      "Toà nhà và nơi ở",
+      "Mua sắm",
+      "Giá tiền, con số",
+      "Câu giao tiếp"
+    ],
+    "words": [
+      {
+        "id": 89,
+        "markup": "ここ",
+        "romaji": "koko",
+        "meaning": "chỗ này, đây",
+        "group": 0
+      },
+      {
+        "id": 90,
+        "markup": "そこ",
+        "romaji": "soko",
+        "meaning": "chỗ đó, đó",
+        "group": 0
+      },
+      {
+        "id": 91,
+        "markup": "あそこ",
+        "romaji": "asoko",
+        "meaning": "chỗ kia, kia",
+        "group": 0
+      },
+      {
+        "id": 92,
+        "markup": "どこ",
+        "romaji": "doko",
+        "meaning": "chỗ nào, đâu",
+        "group": 0
+      },
+      {
+        "id": 93,
+        "markup": "こちら",
+        "romaji": "kochira",
+        "meaning": "phía này (lịch sự của ここ)",
+        "group": 0
+      },
+      {
+        "id": 94,
+        "markup": "そちら",
+        "romaji": "sochira",
+        "meaning": "phía đó (lịch sự của そこ)",
+        "group": 0
+      },
+      {
+        "id": 95,
+        "markup": "あちら",
+        "romaji": "achira",
+        "meaning": "phía kia (lịch sự của あそこ)",
+        "group": 0
+      },
+      {
+        "id": 96,
+        "markup": "どちら",
+        "romaji": "dochira",
+        "meaning": "phía nào (lịch sự của どこ)",
+        "group": 0
+      },
+      {
+        "id": 97,
+        "markup": "{教室|きょうしつ}",
+        "romaji": "kyoushitsu",
+        "meaning": "lớp học",
+        "group": 1
+      },
+      {
+        "id": 98,
+        "markup": "{食堂|しょくどう}",
+        "romaji": "shokudou",
+        "meaning": "nhà ăn",
+        "group": 1
+      },
+      {
+        "id": 99,
+        "markup": "{事務所|じむしょ}",
+        "romaji": "jimusho",
+        "meaning": "văn phòng",
+        "group": 1
+      },
+      {
+        "id": 100,
+        "markup": "{会議室|かいぎしつ}",
+        "romaji": "kaigishitsu",
+        "meaning": "phòng họp",
+        "group": 1
+      },
+      {
+        "id": 101,
+        "markup": "{受付|うけつけ}",
+        "romaji": "uketsuke",
+        "meaning": "bộ phận tiếp tân",
+        "group": 1
+      },
+      {
+        "id": 102,
+        "markup": "ロビー",
+        "romaji": "robii",
+        "meaning": "sảnh",
+        "group": 1
+      },
+      {
+        "id": 103,
+        "markup": "{部屋|へや}",
+        "romaji": "heya",
+        "meaning": "căn phòng",
+        "group": 1
+      },
+      {
+        "id": 104,
+        "markup": "トイレ",
+        "romaji": "toire",
+        "meaning": "nhà vệ sinh",
+        "group": 1
+      },
+      {
+        "id": 105,
+        "markup": "お{手洗|てあら}い",
+        "romaji": "otearai",
+        "meaning": "nhà vệ sinh (lịch sự)",
+        "group": 1
+      },
+      {
+        "id": 106,
+        "markup": "{階段|かいだん}",
+        "romaji": "kaidan",
+        "meaning": "cầu thang",
+        "group": 2
+      },
+      {
+        "id": 107,
+        "markup": "エレベーター",
+        "romaji": "erebeetaa",
+        "meaning": "thang máy",
+        "group": 2
+      },
+      {
+        "id": 108,
+        "markup": "エスカレーター",
+        "romaji": "esukareetaa",
+        "meaning": "thang cuốn",
+        "group": 2
+      },
+      {
+        "id": 109,
+        "markup": "{自動販売機|じどうはんばいき}",
+        "romaji": "jidouhanbaiki",
+        "meaning": "máy bán hàng tự động",
+        "group": 2
+      },
+      {
+        "id": 110,
+        "markup": "{電話|でんわ}",
+        "romaji": "denwa",
+        "meaning": "điện thoại",
+        "group": 2
+      },
+      {
+        "id": 111,
+        "markup": "［お］{国|くに}",
+        "romaji": "okuni",
+        "meaning": "đất nước (của anh/chị)",
+        "group": 2
+      },
+      {
+        "id": 112,
+        "markup": "{会社|かいしゃ}",
+        "romaji": "kaisha",
+        "meaning": "công ty",
+        "group": 2
+      },
+      {
+        "id": 113,
+        "markup": "うち",
+        "romaji": "uchi",
+        "meaning": "nhà",
+        "group": 2
+      },
+      {
+        "id": 114,
+        "markup": "{靴|くつ}",
+        "romaji": "kutsu",
+        "meaning": "giày",
+        "group": 3
+      },
+      {
+        "id": 115,
+        "markup": "ネクタイ",
+        "romaji": "nekutai",
+        "meaning": "cà vạt",
+        "group": 3
+      },
+      {
+        "id": 116,
+        "markup": "ワイン",
+        "romaji": "wain",
+        "meaning": "rượu vang",
+        "group": 3
+      },
+      {
+        "id": 117,
+        "markup": "{売|う}り{場|ば}",
+        "romaji": "uriba",
+        "meaning": "quầy bán",
+        "group": 3
+      },
+      {
+        "id": 118,
+        "markup": "{地下|ちか}",
+        "romaji": "chika",
+        "meaning": "tầng hầm",
+        "group": 3
+      },
+      {
+        "id": 119,
+        "markup": "～{階|かい}（～がい）",
+        "romaji": "kai",
+        "meaning": "tầng thứ ~",
+        "group": 3
+      },
+      {
+        "id": 120,
+        "markup": "{何階|なんがい}",
+        "romaji": "nangai",
+        "meaning": "tầng mấy",
+        "group": 3
+      },
+      {
+        "id": 121,
+        "markup": "～{円|えん}",
+        "romaji": "en",
+        "meaning": "~ yên",
+        "group": 4
+      },
+      {
+        "id": 122,
+        "markup": "いくら",
+        "romaji": "ikura",
+        "meaning": "bao nhiêu (tiền)",
+        "group": 4
+      },
+      {
+        "id": 123,
+        "markup": "{百|ひゃく}",
+        "romaji": "hyaku",
+        "meaning": "một trăm",
+        "group": 4
+      },
+      {
+        "id": 124,
+        "markup": "{千|せん}",
+        "romaji": "sen",
+        "meaning": "một nghìn",
+        "group": 4
+      },
+      {
+        "id": 125,
+        "markup": "{万|まん}",
+        "romaji": "man",
+        "meaning": "mười nghìn (một vạn)",
+        "group": 4
+      },
+      {
+        "id": 126,
+        "markup": "すみません。",
+        "romaji": "sumimasen",
+        "meaning": "xin lỗi (gọi người khác)",
+        "group": 5
+      },
+      {
+        "id": 127,
+        "markup": "どうも。",
+        "romaji": "doumo",
+        "meaning": "cảm ơn",
+        "group": 5
+      },
+      {
+        "id": 128,
+        "markup": "いらっしゃいませ。",
+        "romaji": "irasshaimase",
+        "meaning": "xin mời quý khách vào",
+        "group": 5
+      },
+      {
+        "id": 129,
+        "markup": "［～を］{見|み}せてください。",
+        "romaji": "misete kudasai",
+        "meaning": "cho tôi xem [~]",
+        "group": 5
+      },
+      {
+        "id": 130,
+        "markup": "じゃ",
+        "romaji": "ja",
+        "meaning": "thế thì, vậy thì",
+        "group": 5
+      },
+      {
+        "id": 131,
+        "markup": "［～を］ください。",
+        "romaji": "kudasai",
+        "meaning": "cho tôi [~]",
+        "group": 5
+      }
+    ]
+  }
+]
