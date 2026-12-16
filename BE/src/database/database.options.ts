@@ -10,9 +10,14 @@ const here = import.meta.dirname.replaceAll('\\', '/');
 
 /** Shared by the Nest app and the TypeORM CLI (`data-source.ts`), so both see the same schema. */
 export function databaseOptions(): DataSourceOptions {
+  const host = env('DB_HOST', 'localhost');
   return {
     type: 'mysql',
-    host: env('DB_HOST', 'localhost'),
+    host,
+    // MySQL 8 signs users in with caching_sha2_password, which on a plain (non-TLS) connection
+    // needs the server's public key. mysql2 refuses to fetch it, since on a network someone could
+    // swap the key. On the same machine (loopback) there is no network path, so allow it there only.
+    extra: { allowPublicKeyRetrieval: isLoopback(host) },
     port: Number(env('DB_PORT', '3306')),
     username: env('DB_USER'),
     password: env('DB_PASSWORD', ''),
@@ -24,4 +29,8 @@ export function databaseOptions(): DataSourceOptions {
     // Never synchronize: it can drop columns and data. Change the schema with migrations.
     synchronize: false,
   };
+}
+
+function isLoopback(host: string): boolean {
+  return ['localhost', '127.0.0.1', '::1'].includes(host);
 }
