@@ -1,5 +1,5 @@
 <template>
-  <main :data-pv="ui.pane">
+  <main v-if="ready" :data-pv="ui.pane">
     <PaneTabs v-model="ui.pane" play-label="Học" board-label="Danh sách từ" />
     <section id="vplay" class="box play" aria-label="Học từ vựng">
       <VocabStep v-if="game.m === 'run'" :g="game" />
@@ -10,9 +10,18 @@
       <VocabBoard />
     </section>
   </main>
+  <main v-else>
+    <section class="box" aria-live="polite">
+      <template v-if="failed">
+        <p class="sub">Không tải được từ vựng. Kiểm tra kết nối mạng rồi thử lại.</p>
+        <div class="btns"><button class="btn" @click="retry">Thử lại</button></div>
+      </template>
+      <p v-else class="sub">Đang tải từ vựng…</p>
+    </section>
+  </main>
 </template>
 
 <script setup lang="ts">
 definePageMeta({ section: 'vocab' })
-const { game, ui } = useVocabPage()
+const { game, ui, ready, failed, retry } = useVocabPage()
 </script>

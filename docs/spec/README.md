@@ -9,8 +9,11 @@ Tài liệu thiết kế của app. Đọc theo thứ tự:
 | [02-api.md](02-api.md) | Danh sách endpoint, request/response, mã lỗi |
 | [03-flows.md](03-flows.md) | Luồng đăng ký, đăng nhập, lưu tiến độ, chuyển dữ liệu cũ từ localStorage, deploy |
 | [04-door-animation.md](04-door-animation.md) | Animation cửa shoji mở khi vào app |
+| [05-ui.md](05-ui.md) | Giao diện mới: màu xanh nhạt sáng/tối, header và menu sticky, trang chủ 4 ô |
 
-Trạng thái: **bản nháp, chờ duyệt**. Chưa có code nào theo spec này.
+Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào theo spec này.
+
+**Việc tiếp theo:** deploy 1a lên server (code đã xong và đã kiểm tra ở máy dev ngày 16/12/2026), rồi làm **1a+** (animation cửa). Làm từng việc một theo thứ tự lộ trình ở mục 5; xong việc nào thì ghi "✅" cạnh tên giai đoạn trong bảng lộ trình.
 
 ## 1. Bối cảnh
 
@@ -70,16 +73,17 @@ Trạng thái: **bản nháp, chờ duyệt**. Chưa có code nào theo spec nà
 
 | Giai đoạn | Nội dung | Kết quả nghiệm thu |
 |---|---|---|
-| 1a | Deploy BE lên server, Apache chuyển `/api`. Đổi bảng từ vựng sang cấu trúc mới (courses/lessons/words). FE đọc từ vựng qua API | Mở web, từ vựng lấy từ API; `GET /api/health` trả 200 qua domain |
+| 1a (code ✅, chờ deploy) | Deploy BE lên server, Apache chuyển `/api`. Đổi bảng từ vựng sang cấu trúc mới (courses/lessons/words). FE đọc từ vựng qua API | Mở web, từ vựng lấy từ API; `GET /api/health` trả 200 qua domain |
 | 1a+ | Animation cửa shoji khi vào app ([04-door-animation.md](04-door-animation.md)). Chưa có tên người, lời chào riêng có từ 1b | Mở app lần đầu trong ngày thấy cửa mở, chạm để bỏ qua |
+| 1a++ | Giao diện mới ([05-ui.md](05-ui.md)): màu, header/menu sticky, thanh menu dưới trên điện thoại, cài đặt, trang chủ 4 ô, layout `focus` | Theo mục nghiệm thu trong 05-ui |
 | 1b | Bảng employees/users, đăng ký, đăng nhập, đăng xuất. FE có màn hình đăng nhập/đăng ký | 18 người đăng ký được, sai mật khẩu bị từ chối |
 | 1c | Tiến độ lưu ở BE (thống kê từng chữ/từ, bài đã xong, kỷ lục, cài đặt). Chuyển dữ liệu localStorage. Ghi log câu trả lời. Bỏ basic auth | Học trên máy A, mở máy B thấy cùng tiến độ |
-| 2 | Giao diện mới: app-shell, trang chủ (streak, mục tiêu hôm nay, "Tiếp tục học"), chế độ làm bài toàn màn hình, trang hồ sơ, cài đặt | Duyệt theo spec giao diện (viết sau) |
+| 2 | Phần giao diện cần dữ liệu từ BE: lời chào, streak, mục tiêu hôm nay trên trang chủ; trang hồ sơ | Viết spec sau |
 | 3 | Bảng xếp hạng tuần/tháng/tổng, biệt danh, ẩn tên. BE tự chấm | Duyệt theo spec xếp hạng (viết sau) |
 | 4 | Nghe: Web Speech API (`ja-JP`), dự phòng bằng file audio tạo sẵn (`audio_url`) | Bấm loa nghe được trên Chrome/Edge Windows và iPhone |
 | 5 | SRS | Viết spec sau |
 
-Thứ tự 1c trước 2: trang chủ mới cần streak và tiến độ từ BE để hiển thị.
+Phần giao diện không cần BE (1a++) làm trước đăng nhập. Phần cần streak và tiến độ từ BE (2) làm sau 1c.
 
 ## 6. Yêu cầu phi chức năng
 
@@ -99,3 +103,4 @@ Thứ tự 1c trước 2: trang chủ mới cần streak và tiến độ từ B
 | Q3 | Cột `level` của nhân viên dùng thang nào: N5/N4/… hay "mới bắt đầu/cơ bản/…"? | Bạn |
 | Q4 | Bảng xếp hạng tính điểm theo công thức nào? Bản nháp: 1 điểm/câu đúng, +5 khi một chữ/từ lần đầu đạt mục tiêu, +3 cho mỗi ngày có học. Cần BE tự chấm hay tiếp tục tin FE? | Bạn, ở giai đoạn 3 |
 | Q5 | TTS chạy trên máy người dùng, không chạy trên server. Máy Windows của mọi người đã có giọng đọc tiếng Nhật chưa? Nếu chưa, cần làm sẵn file audio | Bạn, ở giai đoạn 4 |
+| Q6 | Khi FE đọc từ vựng qua API, bản GitHub Pages không có BE nên trang từ vựng sẽ hỏng. Tắt workflow tự deploy Pages (chỉ chạy tay, hoặc xóa)? Đề xuất: tắt, server công ty là bản chính | Bạn, trước khi xong 1a |

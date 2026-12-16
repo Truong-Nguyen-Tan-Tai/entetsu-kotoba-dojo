@@ -2,9 +2,16 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  // Client-only: progress lives in localStorage and questions are random, so
-  // there is nothing useful to render on a server. Also suits GitHub Pages.
+  // Client-only: progress is per learner and questions are random, so there is
+  // nothing useful to render on a server.
   ssr: false,
+  // The API is on the same origin: in production Apache forwards /api to the backend;
+  // in development this forwards it to the backend running locally (BE/, npm run start:dev).
+  nitro: {
+    devProxy: {
+      '/api': { target: `${process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:3001'}/api`, changeOrigin: true },
+    },
+  },
   css: ['~/assets/css/main.css'],
   // Composables are grouped in sub-folders by area (common, content, kana, vocab, quiz, layout).
   imports: { dirs: ['composables/**'] },

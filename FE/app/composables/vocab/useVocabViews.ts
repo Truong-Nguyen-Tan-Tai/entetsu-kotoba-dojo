@@ -33,7 +33,14 @@ export function useVocabPage() {
     timer.reset()
   })
 
-  return { game: vg.game, ui: vg.ui }
+  return {
+    game: vg.game,
+    ui: vg.ui,
+    /** The vocabulary comes from the API; until it has arrived the page shows a loading or error box. */
+    ready: computed(() => vg.contentStatus.value === 'ready'),
+    failed: computed(() => vg.contentStatus.value === 'error'),
+    retry: () => { void vg.reloadContent() },
+  }
 }
 
 /** Header chips of the vocab section. */
@@ -57,7 +64,7 @@ export function useVocabIdle() {
     { value: 'match', title: 'Ghép cặp', desc: 'Ghép từ với nghĩa, 5 cặp mỗi lượt, 20 từ.' },
     { value: 'test', title: 'Kiểm tra', desc: `Toàn bộ ${vg.ids.value.length} từ, mỗi từ 1 lần, trộn 3 kiểu câu hỏi.` },
   ])
-  const lessons = Object.values(minna.lessons).map(l => ({ value: l.no, label: `Bài ${l.no} · ${l.title}` }))
+  const lessons = computed(() => Object.values(minna.lessons).map(l => ({ value: l.no, label: `Bài ${l.no} · ${l.title}` })))
   const lesson = computed({ get: () => vg.lessonNo.value, set: vg.setLesson })
   const weak = computed(() => vg.ids.value.filter(progress.vocabWeak))
   const doneCount = computed(() => vg.groups.value.filter((_, i) => vg.groupDone(i)).length)
@@ -156,7 +163,7 @@ export function useVocabBoard() {
   const hide = computed(() => inRun.value && !ui.open)
   const locked = computed(() => game.value.m === 'run' && game.value.kind === 'test')
   const done50 = computed(() => vg.ids.value.filter(i => progress.vocabCount(i) >= GOAL).length)
-  const lessonTitle = computed(() => `Bài ${vg.lessonNo.value} · ${minna.lessons[vg.lessonNo.value]!.title}`)
+  const lessonTitle = computed(() => `Bài ${vg.lessonNo.value} · ${minna.lessons[vg.lessonNo.value]?.title ?? ''}`)
   const tabs = computed(() => [
     { value: 'all' as const, label: 'Tất cả' },
     ...vg.groups.value.map((n, i) => ({ value: i, label: `${i + 1}. ${n}` })),

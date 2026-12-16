@@ -101,7 +101,9 @@ Response `201`, kèm header `Set-Cookie: kd_session=...` (người dùng đượ
     "nickname": "Tài",
     "level": "N5",
     "leaderboardName": "full_name",
-    "role": "learner",
+    "role": "learn
+
+    
     "localImported": false
   },
   "welcomeMessage": "Chào anh Tài! Cùng chinh phục N5 nào 🎉"
@@ -150,7 +152,7 @@ Trả toàn bộ nội dung của course trong một lần (hiện 132 từ, và
         "position": 0,
         "name": "Đại từ nhân xưng",
         "words": [
-          { "id": 0, "markup": "{私|わたし}", "romaji": "watashi", "meaning": "tôi", "audioUrl": null }
+          { "id": 0, "position": 0, "markup": "{私|わたし}", "romaji": "watashi", "meaning": "tôi", "audioUrl": null }
         ]
       }
     ]
@@ -158,7 +160,7 @@ Trả toàn bộ nội dung của course trong một lần (hiện 132 từ, và
 ]
 ```
 
-Bài sắp theo `no`, nhóm theo `position`, từ theo `position`. Lỗi: `NOT_FOUND` khi sai `code`.
+Bài sắp theo `no`, nhóm theo `position`, từ theo `position`. `position` của từ là thứ tự trong **cả bài** (không phải trong nhóm), để FE xếp lại danh sách từ của bài. Lỗi: `NOT_FOUND` khi sai `code`.
 
 ## Tiến độ
 

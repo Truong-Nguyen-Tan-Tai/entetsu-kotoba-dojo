@@ -1,7 +1,9 @@
 import type { DataSourceOptions } from 'typeorm';
 import { env } from '../config/env.js';
-import { MinnaLesson } from '../minna/minna-lesson.entity.js';
-import { MinnaWord } from '../minna/minna-word.entity.js';
+import { Course } from '../content/course.entity.js';
+import { LessonGroup } from '../content/lesson-group.entity.js';
+import { Lesson } from '../content/lesson.entity.js';
+import { Word } from '../content/word.entity.js';
 
 /** TypeORM glob patterns need forward slashes, also on Windows. */
 const here = import.meta.dirname.replaceAll('\\', '/');
@@ -17,7 +19,7 @@ export function databaseOptions(): DataSourceOptions {
     database: env('DB_NAME'),
     charset: 'utf8mb4_unicode_ci',
     timezone: 'Z',
-    entities: [MinnaLesson, MinnaWord],
+    entities: [Course, Lesson, LessonGroup, Word],
     migrations: [`${here}/../migrations/*.js`],
     // Never synchronize: it can drop columns and data. Change the schema with migrations.
     synchronize: false,

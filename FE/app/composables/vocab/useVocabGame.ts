@@ -27,9 +27,15 @@ export type VocabGame = { m: 'idle' } | VocabRun
 const minna = useMinna()
 const progress = useProgress()
 
-const lessonNo = ref(minna.lessons[+(progress.data.vbai || 1)] ? +(progress.data.vbai || 1) : 1)
+// The vocabulary arrives from the API after this module loads: keep the saved lesson,
+// and fall back to the first lesson once the list is known if it no longer exists.
+const lessonNo = ref(+(progress.data.vbai || 1))
+watch(() => minna.status, (s) => {
+  const nos = Object.keys(minna.lessons).map(Number)
+  if (s === 'ready' && nos.length && !minna.lessons[lessonNo.value]) lessonNo.value = Math.min(...nos)
+}, { immediate: true })
 const ids = computed(() => minna.idsOf(lessonNo.value))
-const groups = computed(() => minna.lessons[lessonNo.value]!.groups)
+const groups = computed(() => minna.lessons[lessonNo.value]?.groups ?? [])
 
 const game = ref<VocabGame>({ m: 'idle' })
 const ui = reactive({
@@ -272,6 +278,9 @@ const timerSpec = computed<TimerSpec | null>(() => {
 export function useVocabGame() {
   return {
     game, ui, timerSpec,
+    /** Loading state of the vocabulary; the section is usable only when 'ready'. */
+    contentStatus: computed(() => minna.status),
+    reloadContent: minna.load,
     lessonNo, ids, groups, groupDone, groupIds, nextGroup, setLesson,
     startLearn, startMatch, startTest, options, answer, match, next, wrongIds, toMenu, reveal,
     /** Resets the section when the learner leaves it. */

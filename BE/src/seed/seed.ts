@@ -1,11 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DataSource } from 'typeorm';
+import { DataSource, type EntityManager, type InsertResult } from 'typeorm';
 import { loadEnv } from '../config/env.js';
+import { Course } from '../content/course.entity.js';
+import { LessonGroup } from '../content/lesson-group.entity.js';
+import { Lesson } from '../content/lesson.entity.js';
+import { Word } from '../content/word.entity.js';
 import { databaseOptions } from '../database/database.options.js';
-import { MinnaLesson } from '../minna/minna-lesson.entity.js';
-import { MinnaWord } from '../minna/minna-word.entity.js';
 
+/** Format of seed/minna.json. A word's `group` is an index into its lesson's `groups`. */
 interface SeedLesson {
   no: number;
   title: string;
@@ -19,8 +22,15 @@ interface SeedLesson {
   }[];
 }
 
+const JA_VI = {
+  code: 'ja-vi',
+  name: 'Tiếng Nhật',
+  targetLang: 'ja',
+  uiLang: 'vi',
+};
+
 /**
- * Imports seed/minna.json into the database: `npm run seed` (after `npm run build`).
+ * Imports seed/minna.json into the `ja-vi` course: `npm run seed` (after `npm run build`).
  * It only inserts rows that are missing, so it is safe to run again and never
  * overwrites content that was edited in the database since.
  */
@@ -34,48 +44,77 @@ async function seed() {
     ) as SeedLesson[];
 
     const counts = await dataSource.transaction(async (manager) => {
-      const insertedLessons = await manager
-        .createQueryBuilder()
-        .insert()
-        .into(MinnaLesson)
-        .values(lessons.map(({ no, title, groups }) => ({ no, title, groups })))
-        .orIgnore()
-        .execute();
-      const insertedWords = await manager
-        .createQueryBuilder()
-        .insert()
-        .into(MinnaWord)
-        .values(
-          lessons.flatMap((lesson) =>
-            lesson.words.map((word, position) => ({
-              id: word.id,
-              lessonNo: lesson.no,
-              position,
-              markup: word.markup,
-              romaji: word.romaji,
-              meaning: word.meaning,
-              groupIndex: word.group,
-            })),
-          ),
-        )
-        .orIgnore()
-        .execute();
-      return {
-        lessons: affected(insertedLessons.raw),
-        words: affected(insertedWords.raw),
-      };
+      const counts = { lessons: 0, groups: 0, words: 0 };
+      await insertMissing(manager, Course, [JA_VI]);
+      const course = await manager.findOneByOrFail(Course, {
+        code: JA_VI.code,
+      });
+
+      for (const seedLesson of lessons) {
+        counts.lessons += await insertMissing(manager, Lesson, [
+          { courseId: course.id, no: seedLesson.no, title: seedLesson.title },
+        ]);
+        const lesson = await manager.findOneByOrFail(Lesson, {
+          courseId: course.id,
+          no: seedLesson.no,
+        });
+
+        counts.groups += await insertMissing(
+          manager,
+          LessonGroup,
+          seedLesson.groups.map((name, position) => ({
+            lessonId: lesson.id,
+            position,
+            name,
+          })),
+        );
+        const groups = await manager.findBy(LessonGroup, {
+          lessonId: lesson.id,
+        });
+        const groupId = new Map(groups.map((g) => [g.position, g.id]));
+
+        counts.words += await insertMissing(
+          manager,
+          Word,
+          seedLesson.words.map((word, position) => ({
+            id: word.id,
+            lessonId: lesson.id,
+            groupId: groupId.get(word.group)!,
+            position,
+            markup: word.markup,
+            romaji: word.romaji,
+            meaning: word.meaning,
+          })),
+        );
+      }
+      return counts;
     });
     console.log(
-      `Seeded ${counts.lessons} new lessons and ${counts.words} new words.`,
+      `Seeded ${counts.lessons} new lessons, ${counts.groups} new groups and ${counts.words} new words.`,
     );
   } finally {
     await dataSource.destroy();
   }
 }
 
-/** mysql2 reports the number of inserted rows as `affectedRows`. */
-function affected(raw: unknown): number {
-  return (raw as { affectedRows?: number }).affectedRows ?? 0;
+/** INSERT IGNORE: rows whose unique key already exists are skipped. Returns the number inserted. */
+async function insertMissing<T extends object>(
+  manager: EntityManager,
+  entity: new () => T,
+  rows: Partial<T>[],
+): Promise<number> {
+  if (!rows.length) return 0;
+  const result: InsertResult = await manager
+    .createQueryBuilder()
+    .insert()
+    .into(entity)
+    .values(rows as never)
+    .orIgnore()
+    // Skipped rows return no generated id, so do not read ids back into `rows`.
+    .updateEntity(false)
+    .execute();
+  /** mysql2 reports the number of inserted rows as `affectedRows`. */
+  return (result.raw as { affectedRows?: number }).affectedRows ?? 0;
 }
 
 await seed();

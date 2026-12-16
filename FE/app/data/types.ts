@@ -41,23 +41,41 @@ export interface KanaBoardLayout {
   note: string
 }
 
-/**
- * One vocabulary entry: [markup, romaji, Vietnamese meaning, group index].
- * Markup writes kanji with furigana as {漢字|かな}.
- */
-export type VocabRow = [markup: string, romaji: string, meaning: string, group: number]
-
+/** A Minna lesson as the vocab screens use it (words are looked up separately, as VocabWords). */
 export interface MinnaLesson {
   /** Lesson number in the textbook. */
   no: number
   title: string
-  /** Group names; a row's group index points into this list. */
+  /** Group names; a word's group index (`VocabWord.l`) points into this list. */
   groups: string[]
-  words: VocabRow[]
+}
+
+/** `GET /api/courses/:code/lessons` (BE `LessonDto`, docs/spec/02-api.md). */
+export interface ApiLesson {
+  id: number
+  no: number
+  title: string
+  groups: {
+    id: number
+    /** Order within the lesson, from 0. */
+    position: number
+    name: string
+    words: {
+      /** Stable id; saved progress is keyed by it. */
+      id: number
+      /** Order within the lesson (not the group), from 0. */
+      position: number
+      /** Written word with furigana markup {漢字|かな}. */
+      markup: string
+      romaji: string | null
+      meaning: string
+      audioUrl: string | null
+    }[]
+  }[]
 }
 
 export interface VocabWord {
-  /** Index into the concatenation of all lessons' words. Saved progress is keyed by it. */
+  /** Stable word id from the backend (equal to the word's index in the old built-in list). Saved progress is keyed by it. */
   id: number
   m: string
   r: string

@@ -37,14 +37,17 @@ The backend of Kotoba Dojo (the frontend is `../FE/`; read `../CLAUDE.md` for th
 
 ```
 npm run start:dev                                     # API at http://localhost:3001/api, Swagger UI at /api/docs
-npm run build && npm run seed                         # import seed/minna.json (inserts missing rows only)
+npm run build && npm run seed                         # import seed/minna.json into the ja-vi course (inserts missing rows only)
 npm run migration:generate -- src/migrations/<Name>   # after changing an entity; read the SQL before committing
 npm test && npm run test:e2e && npm run lint
 ```
 
 - **Config:** `.env` (copy `.env.example`), loaded by `src/config/env.ts`. Variables already in the environment win.
 - **Database:** TypeORM. `src/database/database.options.ts` is shared by the app and the TypeORM CLI (`data-source.ts`, run from `dist/`). `synchronize` is always off: every schema change is a migration in `src/migrations/`, applied at startup (`migrationsRun`).
-- **Every route is under `/api`** (global prefix). CORS allows only `CORS_ORIGINS`.
-- **Minna vocabulary** (`src/minna/`): `minna_lessons` (key: lesson number) and `minna_words`. A word's `id` is assigned by hand and never reused or renumbered, because the frontend keys saved progress by it. The seed ids equal each word's index in the old `FE/app/data/ja/minna.ts`, so progress already saved in browsers still matches. Order within a lesson is `position`, not `id`.
+- **Every route is under `/api`** (global prefix). The browser reaches the API on the frontend's own origin (Nuxt dev proxy locally, Apache in production), so `CORS_ORIGINS` is normally empty. The app listens on `HOST` (127.0.0.1 by default).
+- **Errors** are `{ statusCode, code, message }` (`src/common/api-exception.filter.ts`, registered in `main.ts`). Throw `ApiException(status, code, message)` with a code from `docs/spec/02-api.md`; plain Nest exceptions get a code from their status.
+- **Content** (`src/content/`): `courses` → `lessons` → `lesson_groups` → `words`, served by `GET /api/courses` and `GET /api/courses/:code/lessons`. A word's `id` is assigned by hand and never reused or renumbered, because saved progress is keyed by it. The seed ids equal each word's index in the old built-in frontend list, so progress already saved in browsers still matches. Order within a lesson is `position`, not `id`.
+- **Specs:** `../docs/spec/` (DB, API, flows). Change the spec with the code.
+- Swagger UI is on only when `NODE_ENV` is not `production`.
 - Responses are DTO classes with `@ApiProperty` (`*.dto.ts`), never entities, so the OpenAPI spec at `/api/docs-json` describes them and the frontend can generate types from it.
-- Deploy target: the company dev server, behind nginx (HTTPS and the basic auth the PM requires), the app run by pm2.
+- Deploy target: the company dev server, behind Apache (HTTPS, and basic auth until the app's own login is live), the app run by pm2.

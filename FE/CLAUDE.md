@@ -10,13 +10,15 @@ Nuxt 4, Vue 3 and TypeScript, managed with npm. App code lives under `app/` (the
 
 ```
 npm run dev          # dev server at http://localhost:3000
-npm run generate     # static build into .output/public (used for GitHub Pages)
-npm run build        # server build (for a future deploy on a server)
+npm run build        # server build (.output/server/index.mjs), what the company server runs
+npm run generate     # static build into .output/public (not used: the app needs the API)
 npm run preview      # serve the last build locally
 npx nuxi typecheck   # type check (vue-tsc)
 ```
 
-There is no test or lint setup yet. The app is client-only (`ssr: false` in `nuxt.config.ts`): progress lives in localStorage and questions are random, so nothing is rendered on a server.
+There is no test or lint setup yet. The app is client-only (`ssr: false` in `nuxt.config.ts`): nothing is rendered on a server.
+
+The vocabulary comes from the backend (`../BE/`), so run it too (`npm run start:dev` in `BE/`). The API is always on the same origin under `/api`: in development `nitro.devProxy` forwards `/api` to `http://127.0.0.1:3001` (override with `API_PROXY_TARGET`); in production Apache forwards it. Design specs are in `../docs/spec/`.
 
 ## Code organization
 
@@ -26,7 +28,7 @@ Every `.vue` file is ordered **`<template>` → `<style>` → `<script setup>`**
 
 Routes are grouped by edition: `/ja/hiragana`, `/ja/katakana` and `/ja/vocab` (`app/pages/ja/`). `/ja/kana` redirects to `/ja/katakana` (the old address). `/` redirects to the last section used. The Vietnamese edition belongs under `/vi/`.
 
-- **Content** (`app/data/`): raw typed data, with types in `app/data/types.ts`. Learning content is stored as files for now, so that it can move to a database later without UI changes. Components never import `app/data/` directly; they read through `useKana()` (builds the kana catalog, lessons and chart layouts for each script) and `useMinna()` (flattens lessons into `VocabWord`s), in `app/composables/content/`. Only these two change when content moves to the backend.
+- **Content** is read only through `app/composables/content/`. `useKana()` builds the kana catalog, lessons and chart layouts for each script from `app/data/ja/kana.ts` (kana stays in the frontend). `useMinna()` loads the Minna vocabulary from `GET /api/courses/ja-vi/lessons` (types `ApiLesson`, `MinnaLesson`, `VocabWord` in `app/data/types.ts`) and flattens it into `VocabWord`s. `plugins/content.client.ts` starts that load when the app opens, without blocking: kana pages never wait for it, and `/ja/vocab` shows a loading box, or an error box with a retry, until `useMinna().status` is `ready`. `useMinna()` exposes getters over the loaded catalog (empty before that), so read its properties when needed instead of destructuring them once.
 - **Two scripts, one section.** Kana rows are written once, in katakana, in `app/data/ja/kana.ts`; `useKana` converts them to hiragana, with hiragana's own basic mnemonics (`HIRAGANA_BASE`, same order as `KANA_BASE`) and look-alikes. The script being studied is module state in `useKana`; each page calls `useKanaPage('hira' | 'kata')`, which switches it before the components are created, and both pages render `<KanaSection>`. `useKana()` exposes the catalog through getters, so read its properties when needed instead of destructuring them once. `KanaItem.other` is the same sound in the other script.
 - **Game state** (`useKanaGame`, `useVocabGame`): each section is a state machine held in module-level refs. These are safe only because the app is client-only; enabling SSR would require moving them to `useState`. `game.m` selects the screen: kana `idle | learn | fill | match | test`, vocab `idle | run | end`. Components render from `game` and call the composable's actions to change it. They write directly only to view flags in `ui` (tab, pane, open, detail) and to the fill-mode answer boxes (`v-model` on `items[i].v`). Each page calls `useKanaPage(script)` or `useVocabPage()`, which bind the timer and keyboard and, on unmount, reset the section to idle (`leave()`). Switching sections therefore abandons the round in progress.
 - **Timer** (`useQuestionTimer`): one countdown shared by every mode. Each game exposes a computed `timerSpec` (key, ms, running, onExpire), and the page composable passes it to `timer.apply()`. The countdown restarts only when the key changes, so build keys from the run's `uid` and the question index. `<QuizTimerBar>` reads the countdown by the same key.
@@ -39,9 +41,9 @@ Routes are grouped by edition: `/ja/hiragana`, `/ja/katakana` and `/ja/vocab` (`
 
 `useProgress()` holds everything in one reactive object, saved to localStorage under `katakana-dojo-v3` on every change. The key and shape are kept from the old site, so progress carries over on the same origin. Old shapes are migrated in `load()`. Kana stats are keyed by character, so hiragana and katakana are tracked apart. Katakana keeps the old top-level `best`, `test` and lesson ids (`b0`…); hiragana has `hira.best`, `hira.test` and lesson ids prefixed `h-`. Read them through `kanaRecords(script)`. Each item has a weakness score `s` (0–6, +2 when wrong, −1 when right; "weak" when it is 3 or more), which drives weighted sampling, plus right/wrong counts toward `GOAL = 50`.
 
-Vocab progress is keyed by a word's **index in the concatenation of `MINNA_LESSONS`**. Add a Minna lesson only by appending a `MinnaLesson` at the end of `app/data/ja/minna.ts`; never insert or reorder words in an existing lesson.
+Vocab progress is keyed by the word's **id from the backend**. Those ids equal each word's index in the old built-in list (`app/data/ja/minna.ts`, now removed), so progress saved before the switch still matches. The backend never reuses or renumbers an id.
 
 ## Deployment
 
-- **Now:** a static site on GitHub Pages, built with `npm run generate`. Pages serves the site from a sub-path, so set the base URL to the repo name (`NUXT_APP_BASE_URL=/<repo>/ npm run generate`, or `app.baseURL` in `nuxt.config.ts`). Features must work without a server: no `server/` API routes that the static site depends on. `.github/workflows/deploy-fe.yml` (at the repo root) builds and deploys it on every push to `main` that touches `FE/`. When building with a base URL locally in Git Bash, prefix `MSYS_NO_PATHCONV=1`, or Git Bash rewrites `/<repo>/` into a Windows path and the build silently breaks.
-- **Later:** the company dev server. Content and progress will come from the backend in `../BE/`; only the `content/` composables and `useProgress` should change for that.
+- The company dev server runs `npm run build` output with pm2, behind Apache, which also forwards `/api` to the backend (`../docs/spec/03-flows.md`, section 5). Deploy the backend first: the vocab page needs it.
+- The GitHub Pages deploy was removed (it has no backend). Progress will move to the backend in phase 1c; then only `useProgress` changes.

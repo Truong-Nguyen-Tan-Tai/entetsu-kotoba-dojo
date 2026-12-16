@@ -1,0 +1,116 @@
+import { Test } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
+import { ApiException } from '../common/api-exception.js';
+import { ContentService } from './content.service.js';
+import { Course } from './course.entity.js';
+import { Lesson } from './lesson.entity.js';
+
+const course = {
+  id: 1,
+  code: 'ja-vi',
+  name: 'Tiếng Nhật',
+  targetLang: 'ja',
+  uiLang: 'vi',
+  isActive: true,
+} as Course;
+
+const lesson = {
+  id: 10,
+  courseId: 1,
+  no: 1,
+  title: 'Giới thiệu bản thân',
+  groups: [
+    {
+      id: 100,
+      lessonId: 10,
+      position: 0,
+      name: 'Xưng hô',
+      words: [
+        {
+          id: 0,
+          lessonId: 10,
+          groupId: 100,
+          position: 0,
+          markup: '{私|わたし}',
+          romaji: 'watashi',
+          meaning: 'tôi',
+          audioUrl: null,
+        },
+      ],
+    },
+  ],
+} as unknown as Lesson;
+
+describe('ContentService', () => {
+  const courses = { find: vi.fn(), findOneBy: vi.fn() };
+  const lessons = { find: vi.fn() };
+  let service: ContentService;
+
+  beforeEach(async () => {
+    vi.resetAllMocks();
+    const app = await Test.createTestingModule({
+      providers: [
+        ContentService,
+        { provide: getRepositoryToken(Course), useValue: courses },
+        { provide: getRepositoryToken(Lesson), useValue: lessons },
+      ],
+    }).compile();
+    service = app.get(ContentService);
+  });
+
+  it('lists active courses without internal ids', async () => {
+    courses.find.mockResolvedValue([course]);
+    await expect(service.findCourses()).resolves.toEqual([
+      { code: 'ja-vi', name: 'Tiếng Nhật', targetLang: 'ja', uiLang: 'vi' },
+    ]);
+    expect(courses.find).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { isActive: true } }),
+    );
+  });
+
+  it('returns lessons → groups → words in the API shape and order', async () => {
+    courses.findOneBy.mockResolvedValue(course);
+    lessons.find.mockResolvedValue([lesson]);
+    await expect(service.findLessons('ja-vi')).resolves.toEqual([
+      {
+        id: 10,
+        no: 1,
+        title: 'Giới thiệu bản thân',
+        groups: [
+          {
+            id: 100,
+            position: 0,
+            name: 'Xưng hô',
+            words: [
+              {
+                id: 0,
+                position: 0,
+                markup: '{私|わたし}',
+                romaji: 'watashi',
+                meaning: 'tôi',
+                audioUrl: null,
+              },
+            ],
+          },
+        ],
+      },
+    ]);
+    expect(lessons.find).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { courseId: 1 },
+        order: {
+          no: 'ASC',
+          groups: { position: 'ASC', words: { position: 'ASC' } },
+        },
+      }),
+    );
+  });
+
+  it('throws NOT_FOUND for an unknown course', async () => {
+    courses.findOneBy.mockResolvedValue(null);
+    const error = await service.findLessons('xx-yy').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiException);
+    expect((error as ApiException).getStatus()).toBe(404);
+    expect((error as ApiException).code).toBe('NOT_FOUND');
+  });
+});
