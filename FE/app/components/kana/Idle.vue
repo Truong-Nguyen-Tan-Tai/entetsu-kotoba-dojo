@@ -1,8 +1,8 @@
 <template>
-  <h2>Luyện nhận mặt chữ</h2>
-  <p class="sub">Mỗi lượt 20 chữ ngẫu nhiên, trộn chữ đơn, chữ ghép, âm đục và bán đục.</p>
+  <h2>Luyện nhận mặt chữ {{ name }}</h2>
+  <p class="sub">Mỗi lượt {{ roundSize }} chữ ngẫu nhiên, trộn chữ đơn, chữ ghép, âm đục và bán đục. Muốn ôn hết thì chọn <b>Luyện cả bảng</b>: mọi chữ của các loại đã chọn, mỗi chữ một lần.</p>
   <TimeNote v-slot="{ tlim: t }">
-    cho mọi chế độ. Điền phát âm: {{ t * 20 }} giây cho cả lượt 20 chữ. Ghép cặp: {{ t * 3 }} giây cho mỗi lượt 5 cặp. Hết giờ thì câu đó tính là sai.
+    cho mọi chế độ. Điền phát âm: {{ t }} giây mỗi chữ, cộng dồn cho cả lượt ({{ t * roundSize }} giây cho {{ roundSize }} chữ). Ghép cặp: {{ t * 3 }} giây cho mỗi lượt 5 cặp. Hết giờ thì câu đó tính là sai.
   </TimeNote>
   <div class="lbl">Cách làm bài</div>
   <QuizModeCards v-model="ui.mode" :modes="modes" cols="four" />
@@ -30,17 +30,18 @@
     <div class="lbl">Loại chữ</div>
     <KanaSetPicker />
     <div class="btns">
-      <button class="btn" :disabled="!size" @click="startRound">Bắt đầu · {{ Math.min(20, size) }} chữ</button>
-      <button v-if="weak.length" class="btn ghost" @click="reviewWeak">Ôn {{ Math.min(20, weak.length) }} chữ hay sai</button>
+      <button class="btn" :disabled="!size" @click="startRound">Bắt đầu · {{ Math.min(roundSize, size) }} chữ</button>
+      <button v-if="size > roundSize" class="btn ghost" @click="startFull">Luyện cả bảng · {{ size }} chữ</button>
+      <button v-if="weak.length" class="btn ghost" @click="reviewWeak">Ôn {{ Math.min(roundSize, weak.length) }} chữ hay sai</button>
     </div>
   </template>
 
   <div class="note">
     <b>Chữ hay sai được xử lý thế nào?</b> Mỗi lần sai, chữ đó bị tăng "độ khó"; mỗi lần đúng thì giảm dần. Chữ khó sẽ xuất hiện nhiều hơn ở các lượt sau,
-    có gợi ý Hiragana khi điền (được 5 điểm thay vì 10), được đánh dấu đỏ trong bảng chữ, và sau mỗi lượt bạn sẽ thấy chữ mình đã nhầm sang để so sánh.
+    có gợi ý {{ otherName }} khi điền (được 5 điểm thay vì 10), được đánh dấu đỏ trong bảng chữ, và sau mỗi lượt bạn sẽ thấy chữ mình đã nhầm sang để so sánh.
   </div>
 </template>
 
 <script setup lang="ts">
-const { modes, ui, size, weak, last, lastPct, tlim, startRound, startTest, reviewWeak } = useKanaIdle()
+const { name, otherName, modes, ui, size, weak, last, lastPct, tlim, roundSize, startRound, startFull, startTest, reviewWeak } = useKanaIdle()
 </script>

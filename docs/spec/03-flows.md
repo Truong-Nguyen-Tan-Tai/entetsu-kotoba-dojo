@@ -1,0 +1,170 @@
+# 03. Các luồng chính
+
+## 1. Đăng ký
+
+```mermaid
+sequenceDiagram
+  actor U as Người dùng
+  participant FE
+  participant BE
+  participant DB
+
+  U->>FE: Mở /register, bước 1: gõ họ tên
+  FE->>BE: POST /api/auth/check-name
+  BE->>DB: Chuẩn hóa tên, tìm employees theo name_key
+  alt Không khớp, hoặc is_active = 0
+    BE-->>FE: 404 EMPLOYEE_NOT_FOUND
+    FE->>U: "Không tìm thấy tên trong danh sách. Kiểm tra lại cách viết hoặc báo người quản lý"
+  else Người này đã có tài khoản
+    BE-->>FE: 409 EMPLOYEE_ALREADY_REGISTERED
+    FE->>U: Gợi ý đăng nhập
+  else Khớp
+    BE-->>FE: greetingName
+    FE->>U: Bước 2: "Chào anh Tài! Đặt tài khoản để bắt đầu nhé"
+  end
+  U->>FE: Nhập username, mật khẩu, biệt danh
+  FE->>FE: Kiểm tra định dạng (giống quy tắc ở BE)
+  FE->>BE: POST /api/auth/register (gửi lại cả họ tên)
+  BE->>DB: Kiểm tra lại họ tên như bước 1
+  alt Không khớp, hoặc is_active = 0
+    BE-->>FE: 404 EMPLOYEE_NOT_FOUND
+  else Đã có users.employee_id này
+    BE-->>FE: 409 EMPLOYEE_ALREADY_REGISTERED
+  else Username đã có
+    BE-->>FE: 409 USERNAME_TAKEN
+  else Hợp lệ
+    BE->>BE: bcrypt hash mật khẩu
+    BE->>DB: Transaction: INSERT users, user_settings, auth_sessions
+    BE->>DB: Lấy lời chúc (xem dưới)
+    BE-->>FE: 201 + Set-Cookie + user + welcomeMessage
+    FE->>U: Màn hình chào mừng với lời chúc
+    FE->>FE: Có dữ liệu localStorage cũ? Chạy luồng 3
+    FE->>U: Vào trang chủ
+  end
+```
+
+Hai người đăng ký cùng lúc với cùng họ tên hoặc cùng username: ràng buộc UNIQUE của DB chặn người thứ hai, BE đổi lỗi DB thành 409 tương ứng.
+
+**Chọn lời chúc** (không có if/else theo tên người, D7):
+
+1. `employees.welcome_message` khác NULL: dùng câu này.
+2. Không thì chọn ngẫu nhiên một câu đang hoạt động trong `welcome_messages` có `level` = level của nhân viên.
+3. Không có câu nào: chọn ngẫu nhiên trong các câu `level = '*'`.
+4. Thay `{name}` bằng `greeting_name` (ví dụ `anh Tài`).
+
+**Có người đăng ký nhầm tên người khác:** người thật sẽ gặp lỗi `EMPLOYEE_ALREADY_REGISTERED` và báo người quản lý. Người quản lý xóa tài khoản sai trong DB (tiến độ của tài khoản đó bị xóa theo), người thật đăng ký lại.
+
+## 2. Đăng nhập và phiên
+
+**Đăng nhập:**
+
+1. `POST /api/auth/login`. BE tìm user theo username (chữ thường), kiểm tra `employees.is_active` và so mật khẩu bằng bcrypt.
+2. Sai bất kỳ điều gì: `401 INVALID_CREDENTIALS`, cùng một thông báo.
+3. Đúng: tạo token ngẫu nhiên 32 byte, lưu SHA-256 của nó vào `auth_sessions`, cập nhật `last_login_at`, trả cookie.
+
+**Cookie `kd_session`:** `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000` (30 ngày). Khi chạy dev bằng http, bỏ `Secure`.
+
+**Mỗi request cần đăng nhập** (một guard dùng chung cho cả app):
+
+1. Đọc cookie, tính SHA-256, tìm trong `auth_sessions` có `expires_at > now`.
+2. Không thấy: `401 UNAUTHENTICATED`.
+3. Thấy: gắn user vào request. Nếu phiên còn dưới 15 ngày thì gia hạn thêm 30 ngày và gửi lại cookie. Gia hạn thưa như vậy để không phải ghi DB ở mọi request.
+
+**Đăng xuất:** xóa dòng `auth_sessions`, gửi cookie rỗng có `Max-Age=0`.
+
+**Dọn phiên hết hạn:** mỗi lần đăng nhập, xóa các phiên đã hết hạn của chính user đó. Không cần cron.
+
+**Giới hạn thử:** login và register tối đa 10 lần mỗi phút cho mỗi IP.
+
+**Quên mật khẩu** (tạm thời, chưa có màn hình admin): người quản lý chạy lệnh trên server `npm run user:reset-password -- <username>`. Lệnh in ra mật khẩu tạm và xóa mọi phiên của user đó. Người dùng đổi lại mật khẩu sau (màn hình đổi mật khẩu thuộc giai đoạn 2).
+
+**Ở FE:**
+
+- Khi mở app, gọi `GET /api/auth/me`. `401` thì chuyển tới `/login`, nhớ trang đang định mở để quay lại sau khi đăng nhập.
+- Mọi request nhận `401` giữa chừng (phiên hết hạn) cũng chuyển tới `/login`.
+- `/login` và `/register` là hai trang duy nhất không cần đăng nhập.
+
+## 3. Chuyển dữ liệu cũ từ localStorage
+
+Chạy **một lần cho mỗi tài khoản**, ngay sau lần đăng nhập/đăng ký đầu tiên trên một máy có dữ liệu cũ.
+
+```mermaid
+flowchart TD
+  A[Đăng nhập xong] --> B{user.localImported?}
+  B -- true --> Z[Dùng dữ liệu BE]
+  B -- false --> C{localStorage có katakana-dojo-v3?}
+  C -- không --> Z
+  C -- có --> D[Hỏi: Chuyển tiến độ trên máy này vào tài khoản?]
+  D -- Bỏ qua --> Z
+  D -- Đồng ý --> E[POST /api/me/import-local]
+  E -- 200 --> F[Đổi tên key thành katakana-dojo-v3.imported]
+  E -- 409 ALREADY_IMPORTED --> F
+  F --> Z
+```
+
+- Hỏi trước khi chuyển, vì máy dùng chung có thể chứa tiến độ của người khác.
+- Không xóa localStorage mà **đổi tên key**, để còn khôi phục được nếu việc chuyển có lỗi.
+- Bấm "Bỏ qua" thì lần đăng nhập sau sẽ hỏi lại, cho tới khi tài khoản đã chuyển một lần.
+- Cách chuyển từng trường: bảng ánh xạ cuối [01-data-model.md](01-data-model.md#ánh-xạ-localstorage--bảng).
+
+**Giới hạn:** localStorage gắn với domain. Chỉ chuyển được dữ liệu đã học trên chính `kotoba.entetsu.org`. Tiến độ trên bản GitHub Pages hoặc trang katakana-dojo cũ nằm ở domain khác, nên không chuyển được. Với khoảng 18 người và app mới chạy vài ngày, chấp nhận mất phần này.
+
+## 4. Học và lưu tiến độ
+
+```mermaid
+sequenceDiagram
+  participant FE
+  participant BE
+
+  FE->>BE: GET /api/me/progress (sau khi đăng nhập)
+  BE-->>FE: settings, stats, completions, records
+  Note over FE: Giữ trong bộ nhớ, thay cho useProgress đọc localStorage
+  loop Mỗi câu trả lời
+    FE->>FE: Cập nhật stats trong bộ nhớ ngay (để chọn câu tiếp và tô màu không phải chờ mạng)
+    FE->>FE: Thêm câu vào danh sách answers của lượt
+  end
+  FE->>BE: POST /api/study-sessions (khi kết thúc lượt)
+  BE-->>FE: stats chính thức của các chữ/từ trong lượt, record
+  FE->>FE: Ghi đè stats trong bộ nhớ bằng số của BE
+```
+
+- **Thuật toán chọn câu** (chữ hay sai ra nhiều hơn) vẫn chạy ở FE, dùng `stats` lấy từ BE.
+- **Quy tắc cập nhật stats** có ở cả FE (để hiện ngay) và BE (số chính thức). Hai bên phải giống nhau; viết unit test cho cả hai với cùng bộ dữ liệu mẫu.
+- **Gửi lỗi** (mất mạng, server khởi động lại): FE lưu lượt đó vào localStorage key `kd-pending-sessions`, thử gửi lại khi mở app hoặc khi có mạng. Gửi lại an toàn nhờ `clientId`.
+- **Bỏ ngang giữa lượt** (đóng tab, chuyển trang): các câu đã trả lời của lượt đó không được lưu. Chấp nhận vì một lượt chỉ vài phút.
+- **Cài đặt** (giới hạn giây, mục đang mở, bài đang chọn): FE gọi `PATCH /api/me/settings` khi người dùng đổi, có debounce 500 ms.
+- **Hết phiên giữa lượt:** `POST` trả 401 thì lưu lượt vào `kd-pending-sessions`, chuyển tới `/login`, đăng nhập xong thì gửi lại. Pending chỉ gửi khi đúng user đã tạo ra nó (lưu kèm `userId`).
+
+## 5. Deploy
+
+### Sơ đồ trên server
+
+```mermaid
+flowchart LR
+  B[Trình duyệt] -->|https| A[Apache kotoba.entetsu.org]
+  A -->|/api/*| BE[NestJS, pm2, 127.0.0.1:3090]
+  A -->|còn lại| FE[Nuxt, pm2, 127.0.0.1:3089]
+  BE --> M[(MySQL của công ty)]
+```
+
+- Thêm vào vhost hiện có một `ProxyPass /api/ http://127.0.0.1:3090/api/` (đặt trước dòng chuyển `/` sang FE). Cổng 3090 chờ PM xác nhận (Q1).
+- BE chỉ nghe trên `127.0.0.1`, không mở ra ngoài.
+- pm2 thêm app thứ hai trong `ecosystem.config.cjs` hiện có: `cwd` là `BE`, chạy `dist/main.js`. File `.env` của BE chỉ nằm trên server.
+- Migration chạy tự động khi BE khởi động (`migrationsRun: true`).
+- Khi chạy dev trên máy: FE cấu hình `nitro.devProxy` chuyển `/api` sang `http://localhost:3001`, để FE và BE trông như chung một domain giống production.
+
+### Nạp dữ liệu
+
+| Dữ liệu | Cách nạp | Có trong git? |
+|---|---|---|
+| courses, lessons, lesson_groups, words | `npm run seed` (từ `BE/seed/minna.json`) | Có |
+| welcome_messages | `npm run seed` (từ `BE/seed/welcome-messages.json`) | Có |
+| employees | `npm run seed:employees -- <đường dẫn file>`: file JSON/CSV đặt trên server, ngoài thư mục repo | **Không** (D12) |
+
+Các lệnh seed chạy lại nhiều lần không tạo dòng trùng.
+
+### Thứ tự lên production
+
+1. **1a:** deploy BE, thêm `ProxyPass /api`. Basic auth vẫn bật, áp dụng cho cả `/api`. Kiểm tra `https://kotoba.entetsu.org/api/health`.
+2. **1b, 1c:** deploy auth và tiến độ. Nạp employees. Một hai người thử đăng ký, học, đổi máy.
+3. Thử xong: **bỏ basic auth** khỏi vhost (D2), báo mọi người đăng ký.

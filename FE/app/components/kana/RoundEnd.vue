@@ -22,7 +22,7 @@
   </template>
   <div class="btns">
     <button v-if="g.wrong.length" class="btn" @click="retry">Ôn lại {{ g.wrong.length }} chữ sai</button>
-    <button class="btn" :class="{ ghost: g.wrong.length }" @click="newRound">Lượt mới</button>
+    <button class="btn" :class="{ ghost: g.wrong.length }" @click="newRound">{{ newRoundLabel }}</button>
     <button class="btn ghost" @click="toMenu">Đổi cách làm bài</button>
   </div>
 </template>
@@ -32,5 +32,5 @@ import type { FillGame, MatchGame } from '~/composables/kana/useKanaGame'
 
 /** After a fill or match round: what was missed and what to do next. */
 const props = defineProps<{ g: FillGame | MatchGame }>()
-const { kana, help, verb, retry, newRound, toMenu } = useKanaRoundEnd(props)
+const { kana, help, verb, retry, newRound, newRoundLabel, toMenu } = useKanaRoundEnd(props)
 </script>

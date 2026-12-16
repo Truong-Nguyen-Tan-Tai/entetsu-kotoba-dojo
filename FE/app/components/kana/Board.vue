@@ -1,7 +1,7 @@
 <template>
   <div class="bh">
     <div>
-      <h2>Bảng chữ Katakana <span class="done50">{{ done50 }}/{{ total }} chữ đạt {{ GOAL }} lần</span></h2>
+      <h2>Bảng chữ {{ name }} <span class="done50">{{ done50 }}/{{ total }} chữ đạt {{ GOAL }} lần</span></h2>
       <p class="sub">{{ note }}</p>
     </div>
     <button v-if="headerButton === 'hide'" class="btn ghost sm" @click="ui.open = false">Che bảng</button>
@@ -70,9 +70,9 @@
 </template>
 
 <script setup lang="ts">
-/** The katakana chart: 4 tabs, covered during rounds, with a mode to pick characters to learn. */
+/** The kana chart of the current script: 4 tabs, covered during rounds, with a mode to pick characters to learn. */
 const {
-  ui, layout, hide, selecting, isTest, done50, note, headerButton, gridColumns, coverText, tabs, columns, total,
+  ui, name, layout, hide, selecting, isTest, done50, note, headerButton, gridColumns, coverText, tabs, columns, total,
   stateOf, press, rowLabel, pickRow, pickCol, toggleSelecting, clearSelection, memorize, reveal,
 } = useKanaBoard()
 </script>

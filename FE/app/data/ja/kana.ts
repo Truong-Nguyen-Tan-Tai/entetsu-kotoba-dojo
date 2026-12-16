@@ -133,3 +133,72 @@ export const CHART_COLUMNS: Record<KanaSet, string[]> = {
   han: ['a', 'i', 'u', 'e', 'o'],
   yoon: ['ya', 'yu', 'yo'],
 }
+
+/* ---------- hiragana ---------- */
+
+/**
+ * The 46 basic hiragana: [character, romaji, mnemonic], in the same order as KANA_BASE.
+ * Dakuten, handakuten and yōon hiragana are derived from the katakana rows above.
+ */
+export const HIRAGANA_BASE: [string, string, string][] = [
+  ['あ', 'a', 'Dấu cộng và một vòng xoáy bên dưới — người há miệng kêu "A!".'],
+  ['い', 'i', 'Hai nét dọc đứng cạnh nhau, hơi cong vào nhau — như hai con lươn.'],
+  ['う', 'u', 'Chấm trên đầu và một nét cong như cái tai đang nghe "u~".'],
+  ['え', 'e', 'Chấm trên đầu, nét gập zíc zắc và đuôi lượn sóng — như con chim kêu "ê!".'],
+  ['お', 'o', 'Giống あ nhưng có thêm chấm nhỏ ở góc trên bên phải: "Ô!".'],
+  ['か', 'ka', 'Giống カ có thêm chấm bên phải — người vung dao (ka) hét lên.'],
+  ['き', 'ki', 'Chìa khoá (key): hai gạch ngang, nét xiên và nét cong bên dưới.'],
+  ['く', 'ku', 'Một nét gập như dấu < — mỏ chim cu đang mở.'],
+  ['け', 'ke', 'Nét dọc bên trái, bên phải là dấu cộng có nét dọc dài cong xuống.'],
+  ['こ', 'ko', 'Hai nét ngang cong, nằm song song như hai con cá koi.'],
+  ['さ', 'sa', 'Giống き nhưng chỉ có MỘT gạch ngang; nét dưới cong như chữ c.'],
+  ['し', 'shi', 'Một nét như lưỡi câu chữ J — cái móc.'],
+  ['す', 'su', 'Gạch ngang, nét dọc thắt một vòng ở giữa — như sợi mì xoắn.'],
+  ['せ', 'se', 'Gạch ngang dài, hai nét dọc, nét bên trái gập ngang ở chân.'],
+  ['そ', 'so', 'Nét zíc zắc rồi uốn cong — như sợi chỉ khâu (sew).'],
+  ['た', 'ta', 'Bên trái là chữ t (nét ngang và nét xiên), bên phải là こ: t + a.'],
+  ['ち', 'chi', 'Gạch ngang, nét xiên, phần dưới phồng sang phải như số 5.'],
+  ['つ', 'tsu', 'Một nét cong nằm ngang — con sóng tsunami.'],
+  ['て', 'te', 'Gạch ngang và nét cong xuống — cánh tay (te) duỗi ra.'],
+  ['と', 'to', 'Nét ngắn xiên và một nét cong — ngón chân (toe) bị dằm đâm.'],
+  ['な', 'na', 'Dấu cộng bên trái, chấm và nét thắt vòng bên phải — quả na treo cành.'],
+  ['に', 'ni', 'Nét dọc bên trái và hai gạch ngang bên phải (như ニ).'],
+  ['ぬ', 'nu', 'Như め nhưng đuôi thắt một vòng nút nhỏ — sợi mì (noodle) cuộn lại.'],
+  ['ね', 'ne', 'Nét dọc và nét lượn có vòng ở đuôi — con mèo (neko) cuộn đuôi.'],
+  ['の', 'no', 'Một vòng xoáy — biển cấm "No!".'],
+  ['は', 'ha', 'Nét dọc bên trái, bên phải một gạch ngang và nét dọc thắt vòng ở chân.'],
+  ['ひ', 'hi', 'Một nét cong như cái miệng cười "hi hi".'],
+  ['ふ', 'fu', 'Bốn nét rời — núi Phú Sĩ (Fuji) và các chấm xung quanh.'],
+  ['へ', 'he', 'Mái nhà nhọn — y hệt ヘ.'],
+  ['ほ', 'ho', 'Như は nhưng bên phải có HAI gạch ngang.'],
+  ['ま', 'ma', 'Hai gạch ngang và một nét dọc thắt vòng ở chân — cột buồm (mast).'],
+  ['み', 'mi', 'Như số 21 viết liền: nét lượn có vòng và một nét xiên cắt qua.'],
+  ['む', 'mu', 'Dấu cộng, nét dọc thắt vòng rồi vòng sang phải, chấm nhỏ bên phải — bò kêu "mu".'],
+  ['め', 'me', 'Hai nét cắt nhau, đuôi để trơn không có vòng — con mắt (me).'],
+  ['も', 'mo', 'Lưỡi câu có hai gạch ngang cắt qua — câu thêm (more) cá.'],
+  ['や', 'ya', 'Giống ヤ có thêm chấm nhỏ — đầu con bò Tây Tạng (yak) có sừng.'],
+  ['ゆ', 'yu', 'Nét vòng và một nét dọc xuyên qua giữa — con cá có vây.'],
+  ['よ', 'yo', 'Gạch ngang ngắn, nét dọc thắt vòng ở chân — người chơi yo-yo.'],
+  ['ら', 'ra', 'Chấm xiên trên đầu, nét dọc xuống rồi uốn cong như số 5.'],
+  ['り', 'ri', 'Hai nét dọc, nét phải dài hơn hẳn — dòng sông (river).'],
+  ['る', 'ru', 'Như ろ nhưng đuôi thắt một vòng nút nhỏ.'],
+  ['れ', 're', 'Nét dọc bên trái, bên phải nét lượn rồi hất RA ngoài ở đuôi.'],
+  ['ろ', 'ro', 'Như số 3 — đuôi để hở, không có vòng.'],
+  ['わ', 'wa', 'Nét dọc bên trái, bên phải cong tròn rồi khép VÀO trong.'],
+  ['を', 'wo', 'Người lướt sóng — ít dùng, chủ yếu làm trợ từ.'],
+  ['ん', 'n', 'Như chữ n viết tay.'],
+]
+
+/** Hiragana that look alike, with how to tell them apart. */
+export const HIRAGANA_CONFUSABLE_GROUPS: ConfusableGroup[] = [
+  { c: 'ぬめ', t: 'め: hai nét cắt nhau, đuôi trơn. ぬ: giống め nhưng đuôi thắt một vòng nút nhỏ.' },
+  { c: 'われね', t: 'Cùng nét dọc bên trái. わ: bên phải cong tròn khép vào trong. れ: đuôi hất ra ngoài. ね: đuôi thắt vòng.' },
+  { c: 'るろ', t: 'ろ: đuôi để hở như số 3. る: đuôi thắt một vòng nút nhỏ.' },
+  { c: 'はほ', t: 'は: bên phải một gạch ngang. ほ: bên phải hai gạch ngang.' },
+  { c: 'さち', t: 'さ: nét dưới cong như chữ c, mở sang phải. ち: nét dưới phồng sang phải như số 5.' },
+  { c: 'きさ', t: 'き: hai gạch ngang. さ: chỉ một gạch ngang.' },
+  { c: 'あお', t: 'あ: không có chấm. お: có chấm nhỏ ở góc trên bên phải.' },
+  { c: 'いり', t: 'い: hai nét gần bằng nhau, cong vào nhau. り: nét phải dài hơn hẳn, kéo xuống.' },
+  { c: 'しつ', t: 'し: nét dọc móc lên như chữ J. つ: nét nằm ngang cong như con sóng.' },
+  { c: 'たな', t: 'た: bên phải là こ (hai nét ngang). な: bên phải là chấm và nét thắt vòng.' },
+]

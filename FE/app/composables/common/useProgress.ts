@@ -1,3 +1,5 @@
+import type { KanaScript } from '~/data/types'
+
 /**
  * All learning progress, kept in one localStorage object.
  *
@@ -25,17 +27,23 @@ export interface TestRecord {
   best: number
 }
 
-export interface Progress {
-  /** Kana stats, by character. */
-  s: Record<string, Stat>
-  /** Kana: right answers toward GOAL, by character. */
-  n: Record<string, number>
-  /** Finished kana lessons, by lesson id. */
-  done: Record<string, boolean>
+/** Round record and last test of one kana script. */
+export interface KanaRecords {
   /** Best round score in fill and match modes. */
   best: number
   /** Last kana test. */
   test?: TestRecord
+}
+
+export interface Progress extends KanaRecords {
+  /** Kana stats, by character (hiragana and katakana are different keys). */
+  s: Record<string, Stat>
+  /** Kana: right answers toward GOAL, by character. */
+  n: Record<string, number>
+  /** Finished kana lessons, by lesson id (hiragana ids start with "h-"). */
+  done: Record<string, boolean>
+  /** `best` and `test` above are katakana's (the old site had only katakana); these are hiragana's. */
+  hira: KanaRecords
   /** Vocab stats, by word id. */
   v: Record<string, Stat>
   /** Finished vocab groups, keyed '<lesson>-<group>'. */
@@ -44,20 +52,21 @@ export interface Progress {
   vtests: Record<string, TestRecord>
   /** Chosen vocab lesson. */
   vbai?: number
-  /** Last opened section. */
-  sec?: 'kana' | 'vocab'
+  /** Last opened section; 'kana' is katakana (the name is kept from old saves). */
+  sec?: 'kana' | 'hira' | 'vocab'
   /** Seconds per question; 0 means no limit. */
   tlim?: number
 }
 
 function load(): Progress {
-  const d: Progress & { vtest?: TestRecord } = { s: {}, n: {}, done: {}, best: 0, v: {}, vdone: {}, vtests: {} }
+  const d: Progress & { vtest?: TestRecord } = { s: {}, n: {}, done: {}, best: 0, hira: { best: 0 }, v: {}, vdone: {}, vtests: {} }
   if (import.meta.client) {
     try {
       const x = JSON.parse(localStorage.getItem(KEY) ?? 'null')
       if (x) Object.assign(d, x)
     } catch { /* corrupt storage: start fresh */ }
   }
+  d.hira ??= { best: 0 }
   d.v ??= {}
   d.vdone ??= {}
   d.vtests ??= {}
@@ -123,6 +132,8 @@ export function useProgress() {
       if (good) data.n[k] = (data.n[k] ?? 0) + 1
       record(data.s, k, good)
     },
+    /** Round record and last test of a script. Katakana keeps the original top-level fields. */
+    kanaRecords: (script: KanaScript): KanaRecords => (script === 'hira' ? data.hira : data),
     sampleKana: (pool: readonly string[], n: number) => weightedSample(pool, n, k => weightOf(data.s[k])),
 
     vocabStat,

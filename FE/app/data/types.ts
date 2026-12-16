@@ -1,8 +1,11 @@
+/** The two kana alphabets. */
+export type KanaScript = 'hira' | 'kata'
+
 /** Kana groups: basic, dakuten ゛, handakuten ゜, yōon (combined sounds). */
 export type KanaSet = 'base' | 'dak' | 'han' | 'yoon'
 
 export interface KanaItem {
-  /** The katakana character(s). */
+  /** The character(s), in the script being studied. */
   k: string
   /** Canonical romaji. */
   r: string
@@ -13,8 +16,8 @@ export interface KanaItem {
   alt: string[]
   /** For dakuten/handakuten/yōon: the base character it is built from. */
   base: string | null
-  /** The matching hiragana. */
-  h: string
+  /** The same sound in the other script (hiragana for katakana, and the reverse). */
+  other: string
 }
 
 /** Characters that are easy to mix up, with a tip that tells them apart. */

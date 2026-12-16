@@ -1,4 +1,4 @@
-import type { KanaLesson, KanaSet } from '~/data/types'
+import type { KanaLesson, KanaScript, KanaSet } from '~/data/types'
 import type { TimerSpec } from '../common/useQuestionTimer'
 
 export type KanaMode = 'learn' | 'fill' | 'match' | 'test'
@@ -21,7 +21,8 @@ export interface LearnGame {
 /** A mistake shown after a round: what was answered and what it was confused with. */
 export interface WrongAnswer { k: string, v: string, conf: string | null }
 
-interface RoundBase { uid: number, done: boolean, peek: boolean, score: number, wrong: WrongAnswer[], rec: boolean, list: string[] }
+/** full: the round covers every character of the chosen sets, not a sample. */
+interface RoundBase { uid: number, done: boolean, peek: boolean, score: number, wrong: WrongAnswer[], rec: boolean, list: string[], full: boolean }
 export interface FillItem { k: string, hint: boolean, v: string, good?: boolean }
 export interface FillGame extends RoundBase { m: 'fill', items: FillItem[], to: boolean }
 export interface MatchGame extends RoundBase {
@@ -176,11 +177,14 @@ function learnNext() {
 
 /* ---------- fill & match rounds ---------- */
 
-function startRound(list: string[]) {
+/** Characters in a normal round. Only rounds of at most this size can set the score record. */
+export const ROUND_SIZE = 20
+
+function startRound(list: string[], full = false) {
   if (!list.length) return
   ui.pane = 'play'
   ui.open = false
-  const base = { uid: ++uid, done: false, peek: false, score: 0, wrong: [], rec: false, list }
+  const base = { uid: ++uid, done: false, peek: false, score: 0, wrong: [], rec: false, list, full }
   if (ui.mode === 'fill') {
     game.value = { ...base, m: 'fill', to: false, items: shuffle(list).map(k => ({ k, hint: progress.kanaWeak(k), v: '' })) }
   } else {
@@ -198,11 +202,15 @@ function startRound(list: string[]) {
   }
 }
 
-const newRound = () => startRound(progress.sampleKana(pool(), 20))
+const newRound = () => startRound(progress.sampleKana(pool(), ROUND_SIZE))
+/** Every character of the chosen sets, in random order. */
+const fullRound = () => startRound(pool(), true)
 
 function endRound(g: FillGame | MatchGame) {
-  if (g.score > progress.data.best) {
-    progress.data.best = g.score
+  // Longer rounds score more, so they would make the record meaningless.
+  const rec = progress.kanaRecords(kana.script)
+  if (g.list.length <= ROUND_SIZE && g.score > rec.best) {
+    rec.best = g.score
     g.rec = true
   }
   ui.open = true
@@ -428,8 +436,9 @@ function testNext() {
     const ok = Object.values(g.res).filter(x => x.ok).length
     g.score = ok
     const pct = Math.round(ok / g.n * 100)
-    const old = progress.data.test
-    progress.data.test = { ok, n: g.n, best: Math.max(pct, old ? old.best : 0) }
+    const rec = progress.kanaRecords(kana.script)
+    const old = rec.test
+    rec.test = { ok, n: g.n, best: Math.max(pct, old ? old.best : 0) }
     g.rec = !old || pct > old.best
   }
 }
@@ -488,15 +497,28 @@ const inRound = computed(() => {
   return ((g.m === 'fill' || g.m === 'match' || g.m === 'test') && !g.done) || (g.m === 'learn' && g.ph === 'quiz')
 })
 
-/** State and actions of the katakana section. State lives for the whole visit. */
+/**
+ * Switches the alphabet being studied. Rounds and chart selections belong to one script,
+ * so they are dropped; the chosen mode, sets and time limit are kept.
+ */
+function setScript(s: KanaScript) {
+  if (kana.script === s) return
+  toMenu()
+  ui.detail = null
+  ui.selection = []
+  ui.selecting = false
+  kana.setScript(s)
+}
+
+/** State and actions of the kana section (hiragana or katakana). State lives for the whole visit. */
 export function useKanaGame() {
   return {
     game, ui, inRound, timerSpec,
     pool, doneChars, nextLesson,
     learnById, learnCustom, learnOptions, learnPick, learnNext,
-    newRound, startRound, grade, matchClick, reveal,
+    newRound, fullRound, startRound, grade, matchClick, reveal,
     startTest, testOptions, testAnswer, testMatch, testNext, testWrong,
-    toggleSet, toggleMany, memorizeSelection, toMenu,
+    toggleSet, toggleMany, memorizeSelection, toMenu, setScript,
     /** Resets the section when the learner leaves it. */
     leave() {
       toMenu()

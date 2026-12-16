@@ -1,15 +1,18 @@
+import type { KanaScript } from '~/data/types'
+
 /**
- * Wiring of the /ja/kana page: drives the shared timer, handles the keyboard
+ * Wiring of a kana page (/ja/hiragana, /ja/katakana): chooses the script, drives the shared timer, handles the keyboard
  * (1–4 picks an option, Enter continues, Escape closes the dialog) and resets
  * the section when the learner leaves it. Call once, from the page.
  */
-export function useKanaPage() {
+export function useKanaPage(script: KanaScript) {
   const kg = useKanaGame()
   const { game, ui } = kg
   const progress = useProgress()
   const timer = useQuestionTimer()
 
-  progress.data.sec = 'kana'
+  kg.setScript(script)
+  progress.data.sec = script === 'hira' ? 'hira' : 'kana'
   watch(kg.timerSpec, spec => timer.apply(spec), { immediate: true })
 
   function onKey(e: KeyboardEvent) {
@@ -47,4 +50,11 @@ export function useKanaPage() {
   })
 
   return { game, ui }
+}
+
+/** What the kana section renders: the game, view flags and the script's name. */
+export function useKanaSection() {
+  const { game, ui } = useKanaGame()
+  const kana = useKana()
+  return { game, ui, name: computed(() => kana.name) }
 }

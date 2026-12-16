@@ -4,7 +4,7 @@
     <div class="igrid">
       <div v-for="k in g.les.chars" :key="k" class="ic">
         <div class="ik kana">{{ k }}</div>
-        <div class="ir">{{ kana.item(k).r }} <span class="kana">· {{ kana.item(k).h }}</span></div>
+        <div class="ir">{{ kana.item(k).r }} <span class="kana">· {{ kana.item(k).other }}</span></div>
         <div class="im kana">{{ kana.item(k).m }}</div>
       </div>
     </div>

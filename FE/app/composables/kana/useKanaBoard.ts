@@ -1,6 +1,6 @@
 import type { KanaSet } from '~/data/types'
 
-/** The katakana chart: tabs, cover during rounds, and picking characters to learn. */
+/** The kana chart of the current script: tabs, cover during rounds, and picking characters to learn. */
 export function useKanaBoard() {
   const kg = useKanaGame()
   const { game, ui, inRound } = kg
@@ -47,6 +47,7 @@ export function useKanaBoard() {
   return {
     ui, kana, layout, hide, selecting, isTest, done50, note, headerButton, gridColumns, coverText, tabs,
     columns: computed(() => kana.chartColumns[ui.tab]),
+    name: computed(() => kana.name),
     total: kana.all.length,
     stateOf, press, rowLabel, pickRow, pickCol,
     toggleSelecting: () => { ui.selecting = !ui.selecting },
@@ -84,5 +85,6 @@ export function useKanaDetail() {
     return `Đúng ${s.c} lần · sai ${s.w} lần${k.value && progress.kanaWeak(k.value) ? ' · đang trong nhóm hay sai' : ''}`
   })
   const split = (s: string) => s.split('').join(' / ')
-  return { k, item, tips, count, summary, split, close: () => { ui.detail = null } }
+  const otherName = computed(() => kana.otherName)
+  return { k, item, otherName, tips, count, summary, split, close: () => { ui.detail = null } }
 }

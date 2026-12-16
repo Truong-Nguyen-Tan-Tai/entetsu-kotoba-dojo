@@ -3,7 +3,7 @@
     <div class="hd">
       <div class="brand">
         <SamuraiSeal />
-        <span>Nihongo <span class="kana bj"><ruby>日本語<rt>にほんご</rt></ruby><ruby>道場<rt>どうじょう</rt></ruby></span></span>
+        <span>Nihongo <span class="kana bj">にほんご どうじょう</span></span>
       </div>
       <div class="hr">
         <label class="tsel">
@@ -13,7 +13,7 @@
           </select>
         </label>
         <div class="stats">
-          <KanaStats v-if="section === 'kana'" />
+          <KanaStats v-if="isKana" />
           <VocabStats v-else-if="section === 'vocab'" />
         </div>
       </div>
@@ -23,5 +23,5 @@
 
 <script setup lang="ts">
 const { options, seconds } = useTimeLimit()
-const { section } = useAppNav()
+const { section, isKana } = useAppNav()
 </script>

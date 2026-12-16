@@ -82,7 +82,8 @@ export function useKanaRoundEnd(props: { g: FillGame | MatchGame }) {
   return {
     kana, help, verb,
     retry: () => kg.startRound(props.g.wrong.map(w => w.k)),
-    newRound: kg.newRound,
+    newRound: () => (props.g.full ? kg.fullRound() : kg.newRound()),
+    newRoundLabel: computed(() => (props.g.full ? 'Luyện lại cả bảng' : 'Lượt mới')),
     toMenu: kg.toMenu,
   }
 }
@@ -132,7 +133,7 @@ export function useKanaTestResult(props: { g: TestGame }) {
   const keys = computed(() => Object.keys(props.g.res))
   const pct = computed(() => Math.round(props.g.score / props.g.n * 100))
   const grade = computed(() => (pct.value >= 95 ? 'Xuất sắc' : pct.value >= 80 ? 'Tốt' : pct.value >= 60 ? 'Khá' : 'Cần ôn thêm'))
-  const best = computed(() => progress.data.test?.best ?? 0)
+  const best = computed(() => progress.kanaRecords(kana.script).test?.best ?? 0)
   const timedOut = computed(() => keys.value.filter(k => props.g.res[k]!.to).length)
   const wrong = computed(() => kg.testWrong(props.g))
 

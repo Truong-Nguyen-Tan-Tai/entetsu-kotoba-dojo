@@ -21,5 +21,6 @@ One repository, two independent parts. Each has its own `package.json`, `node_mo
 | `BE/` | Backend: NestJS 12 (TypeScript, ESM), TypeORM, MySQL. Serves Minna vocabulary at `/api/minna/lessons` | `BE/AGENTS.md` |
 
 - The Minna no Nihongo vocabulary is in the backend database (seeded from `BE/seed/minna.json`), but the frontend still reads its own copy in `FE/app/data/` until it is switched to the API. Kana data stays in the frontend. User progress (now in localStorage) and username/password login are planned for the backend.
-- The backend goes to the company dev server first, behind HTTP basic auth (required by the PM).
+- The backend goes to the company dev server first, behind HTTP basic auth until the app's own login is live; then basic auth is removed.
+- Design specs (scope, decisions, DB, API, flows, roadmap) are in `docs/spec/`, in Vietnamese. Read them before changing auth, the database, the API or progress tracking, and keep them in step with the code. Work is spec first: the owner approves a spec before it is implemented.
 - Skills live only in `.claude/skills/` folders (Claude Code does not read `.agents/`). At the root: `code-organization` (our frontend conventions) and `nuxt` (third-party, from `onmax/nuxt-skills`, recorded in `skills-lock.json`; written for Nuxt 5, so check its advice against Nuxt 4). In `BE/.claude/skills/`: the official NestJS skills. Installers that also write an `.agents/` copy (for example `npx @nestjs/skills add --agent all`) create duplicates: delete the `.agents/` folder afterwards.

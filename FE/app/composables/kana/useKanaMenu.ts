@@ -1,5 +1,5 @@
 import type { KanaLesson, KanaSet } from '~/data/types'
-import type { KanaMode } from './useKanaGame'
+import { ROUND_SIZE, type KanaMode } from './useKanaGame'
 
 /** Header chips of the kana section. */
 export function useKanaStats() {
@@ -11,7 +11,7 @@ export function useKanaStats() {
     if ((g.m === 'fill' || g.m === 'match' || g.m === 'test') && g.done) return g.score
     return g.m === 'match' ? Math.round(g.score) : 0
   })
-  const best = computed(() => progress.data.best)
+  const best = computed(() => progress.kanaRecords(kana.script).best)
   const weakCount = computed(() => kana.all.filter(progress.kanaWeak).length)
   return { score, best, weakCount }
 }
@@ -30,10 +30,12 @@ export function useKanaIdle() {
   const progress = useProgress()
   const size = computed(() => kg.pool().length)
   const weak = computed(() => kana.all.filter(progress.kanaWeak))
-  const last = computed(() => progress.data.test)
+  const last = computed(() => progress.kanaRecords(kana.script).test)
   const lastPct = computed(() => (last.value ? Math.round(last.value.ok / last.value.n * 100) : 0))
   const tlim = computed(() => progress.data.tlim || 0)
   return {
+    name: computed(() => kana.name),
+    otherName: computed(() => kana.otherName),
     modes: MODES,
     ui: kg.ui,
     size,
@@ -41,9 +43,11 @@ export function useKanaIdle() {
     last,
     lastPct,
     tlim,
+    roundSize: ROUND_SIZE,
     startRound: kg.newRound,
+    startFull: kg.fullRound,
     startTest: kg.startTest,
-    reviewWeak: () => kg.startRound(progress.sampleKana(weak.value, 20)),
+    reviewWeak: () => kg.startRound(progress.sampleKana(weak.value, ROUND_SIZE)),
   }
 }
 

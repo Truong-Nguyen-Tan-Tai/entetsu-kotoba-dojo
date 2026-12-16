@@ -3,7 +3,7 @@
     class="cell" :class="[flags, state]"
     :tabindex="hidden ? -1 : undefined" :aria-pressed="selecting ? state === 'pick' : undefined" @click="$emit('press', k)"
   >
-    <span class="k kana">{{ k }}</span><span class="r">{{ item.r }}</span><span class="h kana">{{ item.h }}</span>
+    <span class="k kana">{{ k }}</span><span class="r">{{ item.r }}</span><span class="h kana">{{ item.other }}</span>
     <GoalBar :count="count" />
     <span v-if="wrongs" class="wc" :title="`Sai ${wrongs} lần`">{{ wrongs > 99 ? '99+' : wrongs }}</span>
   </button>

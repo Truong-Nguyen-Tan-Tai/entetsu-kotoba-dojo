@@ -5,7 +5,7 @@
         <div class="pbig kana">{{ k }}</div>
         <div class="pills">
           <span class="pill r">{{ item.r }}</span>
-          <span class="pill">Hiragana <span class="kana">{{ item.h }}</span></span>
+          <span class="pill">{{ otherName }} <span class="kana">{{ item.other }}</span></span>
         </div>
         <div class="tip"><b>Mẹo nhớ</b><span class="kana">{{ item.m }}</span></div>
         <div v-for="t in tips" :key="t.c" class="tip warn">
@@ -24,5 +24,5 @@
 
 <script setup lang="ts">
 /** Dialog with a character's mnemonic, look-alikes and progress. Escape (page handler) or a click outside closes it. */
-const { k, item, tips, count, summary, split, close } = useKanaDetail()
+const { k, item, otherName, tips, count, summary, split, close } = useKanaDetail()
 </script>
