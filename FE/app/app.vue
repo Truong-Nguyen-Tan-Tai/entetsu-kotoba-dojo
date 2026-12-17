@@ -1,5 +1,6 @@
 <template>
   <NuxtRouteAnnouncer />
+  <DojoDoor />
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>

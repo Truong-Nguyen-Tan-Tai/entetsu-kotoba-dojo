@@ -1,5 +1,6 @@
 <template>
   <main :data-pv="ui.pane">
+    <PageHead to="/ja/kana" label="Chữ cái"><KanaStats /></PageHead>
     <PaneTabs v-model="ui.pane" play-label="Luyện tập" board-label="Bảng chữ cái" />
     <section id="play" class="box play" :aria-label="`Luyện ${name}`">
       <KanaLearn v-if="game.m === 'learn'" :g="game" />

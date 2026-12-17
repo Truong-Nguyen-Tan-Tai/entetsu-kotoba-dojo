@@ -50,7 +50,7 @@ FE dựa vào `code` để hiện thông báo, không dựa vào `message`.
 
 Endpoint cũ `GET /api/minna/lessons` bị bỏ, thay bằng `/api/courses/ja-vi/lessons`. FE chưa dùng endpoint cũ nên đổi không ảnh hưởng gì.
 
-Ở giai đoạn 1a chưa có đăng nhập, nên hai endpoint `/api/courses…` tạm thời công khai. Lúc đó basic auth của Apache vẫn còn nên nội dung chưa bị lộ. Sang 1b thì thêm yêu cầu đăng nhập.
+Ở giai đoạn 1a chưa có đăng nhập, nên hai endpoint `/api/courses…` công khai. Apache không còn basic auth (D2); từ vựng vốn đã công khai trong repo (`BE/seed/minna.json`). Sang 1b thì thêm yêu cầu đăng nhập.
 
 ## Auth
 

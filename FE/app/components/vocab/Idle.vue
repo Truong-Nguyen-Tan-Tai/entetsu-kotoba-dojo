@@ -8,7 +8,7 @@
       </select>
     </label>
   </div>
-  <p class="sub">Bài {{ lessonNo }}: {{ ids.length }} từ và mẫu câu (giáo trình bản 2). Chữ Hán luôn có furigana.</p>
+  <p class="sub">Bài {{ lessonNo }}: {{ ids.length }} từ và mẫu câu (giáo trình bản 2).</p>
   <TimeNote>(ghép cặp gấp 3). Hết giờ thì câu đó tính là sai.</TimeNote>
   <div class="lbl">Cách học</div>
   <QuizModeCards v-model="ui.mode" :modes="modes" cols="three" />

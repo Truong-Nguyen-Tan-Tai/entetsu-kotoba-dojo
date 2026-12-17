@@ -1,19 +1,16 @@
-/** Top navigation, and which section's stats the header shows. */
+import type { IconName } from './useAppIcon'
+
+interface NavLink { to: string, label: string, icon: IconName, match: RegExp }
+
+/** The main menu. "Chữ cái" stays highlighted on the hiragana and katakana screens too. */
 export function useAppNav() {
   const route = useRoute()
-  const links = [
-    { to: '/ja/hiragana', label: 'Hiragana' },
-    { to: '/ja/katakana', label: 'Katakana' },
-    { to: '/ja/vocab', label: 'Từ vựng' },
+  const links: NavLink[] = [
+    { to: '/', label: 'Trang chủ', icon: 'home', match: /^\/$/ },
+    { to: '/ja/kana', label: 'Chữ cái', icon: 'kana', match: /^\/ja\/(kana|hiragana|katakana)/ },
+    { to: '/ja/vocab', label: 'Từ vựng', icon: 'vocab', match: /^\/ja\/vocab/ },
+    { to: '/settings', label: 'Cài đặt', icon: 'settings', match: /^\/settings/ },
   ]
-  const section = computed(() => route.meta.section)
-  const isKana = computed(() => section.value === 'hira' || section.value === 'kata')
-  return { links, section, isKana }
-}
-
-/** Opens the section the learner used last. */
-export async function useResumeSection() {
-  const { data } = useProgress()
-  const to = data.sec === 'vocab' ? '/ja/vocab' : data.sec === 'hira' ? '/ja/hiragana' : '/ja/katakana'
-  await navigateTo(to, { replace: true })
+  const isOn = (l: NavLink) => l.match.test(route.path)
+  return { links, isOn }
 }

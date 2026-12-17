@@ -13,7 +13,7 @@ Tài liệu thiết kế của app. Đọc theo thứ tự:
 
 Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào theo spec này.
 
-**Việc tiếp theo:** deploy 1a lên server (code đã xong và đã kiểm tra ở máy dev ngày 16/12/2026), rồi làm **1a+** (animation cửa). Làm từng việc một theo thứ tự lộ trình ở mục 5; xong việc nào thì ghi "✅" cạnh tên giai đoạn trong bảng lộ trình.
+**Việc tiếp theo:** deploy 1a++ (chỉ FE); chốt U1–U3 trong [05-ui.md](05-ui.md) (U3: chia nhỏ màn Chữ cái và Từ vựng, kèm layout `focus`); rồi làm **1b** (đăng nhập). Làm từng việc một theo thứ tự lộ trình ở mục 5; xong việc nào thì ghi "✅" cạnh tên giai đoạn trong bảng lộ trình.
 
 ## 1. Bối cảnh
 
@@ -27,7 +27,7 @@ Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào t
 
 | Phần | Công nghệ | Tình trạng |
 |---|---|---|
-| FE | Nuxt 4 + Vue 3 + TypeScript, SPA (`ssr:false`) | Đã deploy: `https://kotoba.entetsu.org` (pm2, cổng 3089, sau Apache + basic auth) |
+| FE | Nuxt 4 + Vue 3 + TypeScript, SPA (`ssr:false`) | Đã deploy: `https://kotoba.entetsu.org` (pm2, cổng 3089, sau Apache; đã bỏ basic auth) |
 | BE | NestJS 12 + TypeORM + MySQL | Có API từ vựng `/api/minna/lessons` (bài 1–3, 132 từ), **chưa deploy** |
 | Dữ liệu từ vựng | `FE/app/data/ja/minna.ts`, bản sao trong DB của BE | FE vẫn đọc file của chính nó |
 | Dữ liệu kana | `FE/app/data/ja/kana.ts` (mẹo nhớ, nhóm chữ dễ nhầm) | Chỉ có ở FE |
@@ -56,7 +56,7 @@ Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào t
 | # | Quyết định | Lý do |
 |---|---|---|
 | D1 | Dùng **MySQL** | Server công ty đã có MySQL. BE đã dùng MySQL và có migration |
-| D2 | **Bỏ basic auth của Apache** khi app login lên production | Login của app đủ để biết ai đang dùng. Không có dữ liệu nhạy cảm. Giữ basic auth tới đúng ngày login lên server, để nội dung không bị public trước đó |
+| D2 | **Bỏ basic auth của Apache** ngay từ 1a++ (chủ dự án quyết định 2026-12-17, sớm hơn kế hoạch cũ là chờ login) | Không có dữ liệu nhạy cảm: từ vựng đã công khai trong repo GitHub. Bỏ sớm để FE ở máy dev gọi thẳng API staging, và đồng nghiệp vào thẳng không cần tài khoản chung. Từ 1b, login của app cho biết ai đang dùng |
 | D3 | Phiên đăng nhập bằng **session cookie httpOnly**, lưu trong DB | Đơn giản, đăng xuất được thật (xóa session). Không đụng header `Authorization` |
 | D4 | FE và BE **chung một domain**: Apache chuyển `/api/*` sang BE | Cookie không cần cấu hình cross-site, không cần CORS ở production |
 | D5 | **Bắt buộc đăng nhập** mới dùng app (không có chế độ khách) | Tiến độ chỉ có một nơi lưu là BE. Nội dung Minna không public ra internet |
@@ -73,11 +73,11 @@ Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào t
 
 | Giai đoạn | Nội dung | Kết quả nghiệm thu |
 |---|---|---|
-| 1a (code ✅, chờ deploy) | Deploy BE lên server, Apache chuyển `/api`. Đổi bảng từ vựng sang cấu trúc mới (courses/lessons/words). FE đọc từ vựng qua API | Mở web, từ vựng lấy từ API; `GET /api/health` trả 200 qua domain |
-| 1a+ | Animation cửa shoji khi vào app ([04-door-animation.md](04-door-animation.md)). Chưa có tên người, lời chào riêng có từ 1b | Mở app lần đầu trong ngày thấy cửa mở, chạm để bỏ qua |
-| 1a++ | Giao diện mới ([05-ui.md](05-ui.md)): màu, header/menu sticky, thanh menu dưới trên điện thoại, cài đặt, trang chủ 4 ô, layout `focus` | Theo mục nghiệm thu trong 05-ui |
+| 1a ✅ | Deploy BE lên server, Apache chuyển `/api`. Đổi bảng từ vựng sang cấu trúc mới (courses/lessons/words). FE đọc từ vựng qua API | Mở web, từ vựng lấy từ API; `GET /api/health` trả 200 qua domain |
+| 1a+ ✅ | Animation cửa shoji khi vào app ([04-door-animation.md](04-door-animation.md)). Chưa có tên người, lời chào riêng có từ 1b | Mở app lần đầu trong ngày thấy cửa mở, chạm để bỏ qua |
+| 1a++ (code ✅, chờ deploy) | Giao diện mới ([05-ui.md](05-ui.md)): màu, header/menu sticky, thanh menu dưới trên điện thoại, cài đặt, trang chủ 4 ô. Layout `focus` làm cùng U3 | Theo mục nghiệm thu trong 05-ui |
 | 1b | Bảng employees/users, đăng ký, đăng nhập, đăng xuất. FE có màn hình đăng nhập/đăng ký | 18 người đăng ký được, sai mật khẩu bị từ chối |
-| 1c | Tiến độ lưu ở BE (thống kê từng chữ/từ, bài đã xong, kỷ lục, cài đặt). Chuyển dữ liệu localStorage. Ghi log câu trả lời. Bỏ basic auth | Học trên máy A, mở máy B thấy cùng tiến độ |
+| 1c | Tiến độ lưu ở BE (thống kê từng chữ/từ, bài đã xong, kỷ lục, cài đặt). Chuyển dữ liệu localStorage. Ghi log câu trả lời | Học trên máy A, mở máy B thấy cùng tiến độ |
 | 2 | Phần giao diện cần dữ liệu từ BE: lời chào, streak, mục tiêu hôm nay trên trang chủ; trang hồ sơ | Viết spec sau |
 | 3 | Bảng xếp hạng tuần/tháng/tổng, biệt danh, ẩn tên. BE tự chấm | Duyệt theo spec xếp hạng (viết sau) |
 | 4 | Nghe: Web Speech API (`ja-JP`), dự phòng bằng file audio tạo sẵn (`audio_url`) | Bấm loa nghe được trên Chrome/Edge Windows và iPhone |

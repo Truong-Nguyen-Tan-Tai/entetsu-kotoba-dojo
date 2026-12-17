@@ -45,7 +45,8 @@ All composables are auto-imported from every sub-folder of `app/composables/` (`
 | `content/` | **The only access to learning content.** `useKana`, `useMinna`. Today they read `app/data/`; when content moves to the backend, only these files change to call the API |
 | `kana/`, `vocab/`, later `vi-*` | One section each. `use<Section>Game.ts` is the state machine and its actions. `use<Section>Page` wires the page (timer, keyboard, leaving). The remaining files hold view composables for that section's components |
 | `quiz/` | View logic of the shared quiz components in `components/quiz/` |
-| `layout/` | Header, navigation, pane tabs, document head, redirects |
+| `layout/` | Header, menu, icons, pane tabs, document head, theme (light/dark), settings screen, entrance doors |
+| `home/` | Home and alphabet chooser tiles |
 
 Naming: a component's composable is `use<ComponentName>` or `use<ComponentName>View`, for example `KanaBoard` → `useKanaBoard`, `KanaTest` → `useKanaTestView`. Group the view composables of one section in a few files by screen (`useKanaMenu.ts`, `useKanaPlayViews.ts`, `useKanaBoard.ts`) rather than one file per tiny component.
 

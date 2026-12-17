@@ -1,0 +1,14 @@
+export type IconName = 'home' | 'kana' | 'vocab' | 'settings' | 'back'
+
+/** Line icons on a 24×24 grid, drawn with the current text colour. */
+const PATHS: Record<IconName, string[]> = {
+  home: ['M3 11l9-7 9 7', 'M5 10v10h5v-6h4v6h5V10'],
+  kana: ['M4 4h16v16H4z', 'M4 12h16', 'M12 4v16'],
+  vocab: ['M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z', 'M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z'],
+  settings: ['M4 6h9', 'M17 6h3', 'M4 12h3', 'M11 12h9', 'M4 18h11', 'M19 18h1', 'M17 6a2 2 0 1 1-4 0a2 2 0 1 1 4 0', 'M11 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0', 'M19 18a2 2 0 1 1-4 0a2 2 0 1 1 4 0'],
+  back: ['M15 5l-7 7 7 7'],
+}
+
+export function useAppIcon(props: { name: IconName }) {
+  return { paths: computed(() => PATHS[props.name]) }
+}

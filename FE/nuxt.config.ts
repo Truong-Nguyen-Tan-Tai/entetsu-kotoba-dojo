@@ -6,7 +6,8 @@ export default defineNuxtConfig({
   // nothing useful to render on a server.
   ssr: false,
   // The API is on the same origin: in production Apache forwards /api to the backend;
-  // in development this forwards it to the backend running locally (BE/, npm run start:dev).
+  // in development this forwards it to the backend running locally (BE/, npm run start:dev),
+  // or, with API_PROXY_TARGET=https://kotoba.entetsu.org in FE/.env, to the staging server.
   nitro: {
     devProxy: {
       '/api': { target: `${process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:3001'}/api`, changeOrigin: true },
@@ -23,6 +24,8 @@ export default defineNuxtConfig({
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'author', content: 'Tài đẹp trai' },
       ],
+      // Applies the saved light/dark choice before the app starts, so the page does not flash (useTheme).
+      script: [{ innerHTML: "try{var t=localStorage.getItem('kd-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}" }],
     },
   },
 })

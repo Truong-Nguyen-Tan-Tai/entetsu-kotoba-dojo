@@ -1,6 +1,6 @@
 # 04. Animation "bước vào dojo"
 
-Trạng thái: **đã chốt hướng, chưa code**. Làm ngay sau giai đoạn 1a (xem lộ trình trong README).
+Trạng thái: **đã code** (16/12/2026): `components/DojoDoor.vue`, `composables/layout/useDojoDoor.ts`. Chưa có công tắc tắt trong màn hình cài đặt: màn hình này làm ở 1a++ (05-ui), nó chỉ cần ghi `kd-door-off = 1`. Thêm `?door` vào địa chỉ để xem lại cửa bất cứ lúc nào.
 
 ## Mục tiêu
 
@@ -51,7 +51,7 @@ Không cần bảng hay API mới.
 | Ngày gần nhất đã hiện cửa | localStorage `kd-door-last` (dạng `2026-12-16`, giờ Việt Nam) | Theo từng máy, đủ dùng |
 | Tắt animation | Trước giai đoạn 1c: localStorage `kd-door-off`. Từ 1c: chuyển vào `user_settings` (thêm cột `door_animation BOOLEAN DEFAULT 1`) | Màn hình cài đặt có công tắc |
 
-## Vị trí trong code FE (dự kiến)
+## Vị trí trong code FE
 
 - Component `components/DojoDoor.vue`, đặt trong `app.vue` phía trên `<NuxtLayout>`.
 - Logic (khi nào hiện, bỏ qua, ghi ngày) trong composable `composables/layout/useDojoDoor.ts`, theo quy ước của skill `code-organization`.

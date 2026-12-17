@@ -50,4 +50,4 @@ npm test && npm run test:e2e && npm run lint
 - **Specs:** `../docs/spec/` (DB, API, flows). Change the spec with the code.
 - Swagger UI is on only when `NODE_ENV` is not `production`.
 - Responses are DTO classes with `@ApiProperty` (`*.dto.ts`), never entities, so the OpenAPI spec at `/api/docs-json` describes them and the frontend can generate types from it.
-- Deploy target: the company dev server, behind Apache (HTTPS, and basic auth until the app's own login is live), the app run by pm2.
+- Deploy target: the company dev server, behind Apache (HTTPS, no basic auth), the app run by pm2.

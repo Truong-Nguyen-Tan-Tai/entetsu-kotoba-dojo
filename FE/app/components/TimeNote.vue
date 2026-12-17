@@ -4,7 +4,7 @@
       Đang giới hạn <b>{{ seconds }} giây mỗi câu</b>{{ " " }}<slot :tlim="seconds" />
     </template>
     <template v-else>
-      Không giới hạn thời gian. Bạn có thể bật ở ô <b>Thời gian mỗi câu</b> trên header.
+      Không giới hạn thời gian. Bạn có thể bật trong <NuxtLink to="/settings">Cài đặt</NuxtLink>.
     </template>
   </p>
 </template>

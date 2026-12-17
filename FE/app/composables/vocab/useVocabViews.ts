@@ -11,6 +11,9 @@ export function useVocabPage() {
   const timer = useQuestionTimer()
 
   progress.data.sec = 'vocab'
+  // The home tiles open this page on a given mode (?mode=learn | test).
+  const mode = useRoute().query.mode
+  if (mode === 'learn' || mode === 'match' || mode === 'test') vg.ui.mode = mode
   watch(vg.timerSpec, spec => timer.apply(spec), { immediate: true })
 
   function onKey(e: KeyboardEvent) {

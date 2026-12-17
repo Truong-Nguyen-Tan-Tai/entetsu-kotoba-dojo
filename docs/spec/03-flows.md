@@ -165,6 +165,6 @@ Các lệnh seed chạy lại nhiều lần không tạo dòng trùng.
 
 ### Thứ tự lên production
 
-1. **1a:** deploy BE, thêm `ProxyPass /api`. Basic auth vẫn bật, áp dụng cho cả `/api`. Kiểm tra `https://kotoba.entetsu.org/api/health`.
+1. **1a:** deploy BE, thêm `ProxyPass /api`. Kiểm tra `https://kotoba.entetsu.org/api/health`. Sau đó (1a++) **bỏ basic auth** khỏi vhost (D2): trang và API công khai.
 2. **1b, 1c:** deploy auth và tiến độ. Nạp employees. Một hai người thử đăng ký, học, đổi máy.
-3. Thử xong: **bỏ basic auth** khỏi vhost (D2), báo mọi người đăng ký.
+3. Thử xong: báo mọi người đăng ký.
