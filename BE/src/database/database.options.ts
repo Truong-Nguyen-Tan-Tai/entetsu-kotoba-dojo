@@ -3,6 +3,8 @@ import { env } from '../config/env.js';
 import { Course } from '../content/course.entity.js';
 import { LessonGroup } from '../content/lesson-group.entity.js';
 import { Lesson } from '../content/lesson.entity.js';
+import { PatternExample } from '../content/pattern-example.entity.js';
+import { Pattern } from '../content/pattern.entity.js';
 import { Word } from '../content/word.entity.js';
 import { AuthSession } from '../auth/auth-session.entity.js';
 import { Employee } from '../users/employee.entity.js';
@@ -44,6 +46,8 @@ export function databaseOptions(): DataSourceOptions {
       Lesson,
       LessonGroup,
       Word,
+      Pattern,
+      PatternExample,
       Employee,
       WelcomeMessage,
       User,

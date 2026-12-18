@@ -6,16 +6,23 @@ import { Course } from '../content/course.entity.js';
 import { hasKanji, kanaOfMarkup, romajiOf } from '../content/kana.js';
 import { LessonGroup } from '../content/lesson-group.entity.js';
 import { Lesson } from '../content/lesson.entity.js';
+import { PatternExample } from '../content/pattern-example.entity.js';
+import { Pattern } from '../content/pattern.entity.js';
+import { patternsOf, toPatternDto } from '../content/patterns.js';
 import { Word } from '../content/word.entity.js';
 import type {
   AdminGroupDto,
   AdminLessonDto,
+  AdminPatternDto,
   AdminWordDto,
 } from './content-admin.dto.js';
 import type {
   CreateLesson,
+  CreatePattern,
   CreateWord,
+  PatternExampleBody,
   UpdateLesson,
+  UpdatePattern,
   UpdateWord,
 } from './content-admin.schemas.js';
 
@@ -42,7 +49,12 @@ export class ContentAdminService {
         groups: { position: 'ASC', words: { position: 'ASC' } },
       },
     });
-    return lessons.map(toLessonDto);
+    const patterns = await patternsOf(
+      this.dataSource.manager,
+      lessons.map((l) => l.id),
+      false,
+    );
+    return lessons.map((l) => toLessonDto(l, patterns.get(l.id)));
   }
 
   /** A new draft lesson (or topic), numbered after the last one. */
@@ -71,7 +83,7 @@ export class ContentAdminService {
       });
       await manager.save(lesson);
       lesson.groups = [];
-      return toLessonDto(lesson);
+      return toLessonDto(lesson, []);
     });
   }
 
@@ -88,7 +100,8 @@ export class ContentAdminService {
       relations: { groups: { words: true } },
       order: { groups: { position: 'ASC', words: { position: 'ASC' } } },
     });
-    return toLessonDto(full);
+    const patterns = await patternsOf(manager, [id], false);
+    return toLessonDto(full, patterns.get(id));
   }
 
   /** A new group at the end of the lesson. */
@@ -223,6 +236,71 @@ export class ContentAdminService {
     });
   }
 
+  /** A sentence pattern at the end of the lesson, with its examples (spec 07, 7c). */
+  createPattern(body: CreatePattern, userId: number): Promise<AdminPatternDto> {
+    return this.dataSource.transaction(async (manager) => {
+      const lesson = await manager.findOneBy(Lesson, { id: body.lessonId });
+      if (!lesson) throw notFound('Lesson');
+      const last = await maxOf(
+        manager,
+        'SELECT MAX(`position`) AS max FROM `patterns` WHERE `lesson_id` = ? FOR UPDATE',
+        [body.lessonId],
+      );
+      const pattern = manager.create(Pattern, {
+        lessonId: body.lessonId,
+        position: last === null ? 0 : last + 1,
+        structure: body.structure,
+        meaning: body.meaning,
+        note: body.note ?? null,
+        isActive: true,
+        updatedAt: new Date(),
+        updatedBy: userId,
+      });
+      await manager.save(pattern);
+      pattern.examples = await saveExamples(manager, pattern.id, body.examples);
+      return toAdminPatternDto(pattern);
+    });
+  }
+
+  /** Changes a pattern; `examples`, when sent, replace the old ones. */
+  updatePattern(
+    id: number,
+    body: UpdatePattern,
+    userId: number,
+  ): Promise<AdminPatternDto> {
+    return this.dataSource.transaction(async (manager) => {
+      const pattern = await manager.findOne(Pattern, {
+        where: { id },
+        relations: { examples: true },
+        order: { examples: { position: 'ASC' } },
+      });
+      if (!pattern) throw notFound('Pattern');
+      if (body.structure !== undefined) pattern.structure = body.structure;
+      if (body.meaning !== undefined) pattern.meaning = body.meaning;
+      if (body.note !== undefined) pattern.note = body.note;
+      if (body.isActive !== undefined) pattern.isActive = body.isActive;
+      pattern.updatedAt = new Date();
+      pattern.updatedBy = userId;
+      await manager.update(
+        Pattern,
+        { id },
+        {
+          structure: pattern.structure,
+          meaning: pattern.meaning,
+          note: pattern.note,
+          isActive: pattern.isActive,
+          updatedAt: pattern.updatedAt,
+          updatedBy: pattern.updatedBy,
+        },
+      );
+      if (body.examples !== undefined) {
+        await manager.delete(PatternExample, { patternId: id });
+        pattern.examples = await saveExamples(manager, id, body.examples);
+      }
+      return toAdminPatternDto(pattern);
+    });
+  }
+
   private async course(manager: EntityManager, code: string): Promise<Course> {
     const course = await manager.findOneBy(Course, { code, isActive: true });
     if (!course) throw notFound(`Course ${code}`);
@@ -286,7 +364,30 @@ function toWordDto(w: Word): AdminWordDto {
   };
 }
 
-function toLessonDto(l: Lesson): AdminLessonDto {
+/** Saves a pattern's examples in order, their romaji made from the kana. */
+async function saveExamples(
+  manager: EntityManager,
+  patternId: number,
+  examples: PatternExampleBody[],
+): Promise<PatternExample[]> {
+  const rows = examples.map((e, position) =>
+    manager.create(PatternExample, {
+      patternId,
+      position,
+      jp: e.jp,
+      romaji: romajiOf(e.jp).slice(0, 300),
+      vi: e.vi,
+    }),
+  );
+  if (rows.length) await manager.insert(PatternExample, rows);
+  return rows;
+}
+
+function toAdminPatternDto(p: Pattern): AdminPatternDto {
+  return { ...toPatternDto(p), isActive: p.isActive };
+}
+
+function toLessonDto(l: Lesson, patterns: Pattern[] = []): AdminLessonDto {
   return {
     id: l.id,
     no: l.no,
@@ -299,5 +400,6 @@ function toLessonDto(l: Lesson): AdminLessonDto {
       name: g.name,
       words: g.words.map(toWordDto),
     })),
+    patterns: patterns.map(toAdminPatternDto),
   };
 }

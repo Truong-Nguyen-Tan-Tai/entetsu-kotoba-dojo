@@ -9,7 +9,8 @@
   <div class="tabs">
     <button v-for="t in tabs" :key="t.value" class="tab" :class="{ on: ui.tab === t.value }" @click="ui.tab = t.value">{{ t.label }}</button>
   </div>
-  <div class="vlist" :class="{ hid: hide }">
+  <PatternList v-if="showPatterns" :class="{ hid: hide }" :patterns="patterns" />
+  <div v-else class="vlist" :class="{ hid: hide }">
     <div v-for="r in rows" :key="r.id" class="vrow" :class="r.flags">
       <span v-if="r.wrongs" class="wc">{{ r.wrongs }}</span>
       <div class="vj kana"><JpText :markup="r.word.m" /></div>
@@ -32,5 +33,5 @@
 
 <script setup lang="ts">
 /** Word list of the chosen lesson, by group; covered during practice and locked during a test. */
-const { ui, hide, locked, done50, lessonTitle, tabs, rows, total, canHide, reveal } = useVocabBoard()
+const { ui, hide, locked, done50, lessonTitle, tabs, rows, total, canHide, reveal, showPatterns, patterns } = useVocabBoard()
 </script>

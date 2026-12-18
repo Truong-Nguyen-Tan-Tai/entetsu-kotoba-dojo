@@ -2,6 +2,24 @@
 
 Ghi theo ngày, mới nhất ở trên. Đánh dấu `[x]` khi xong; việc chưa xong thì chép sang ngày sau hoặc để nguyên ở ngày cũ. Thiết kế chi tiết nằm trong `spec/`.
 
+## Tuần sau (từ 21/12/2026)
+
+Làm theo thứ tự:
+
+1. [ ] **Chạy thử 7c-1** (đã code, chưa thử): build BE và FE, restart BE (migration `Patterns`), vào `/admin/patterns`, thêm `N1 ha N2 desu` kèm 2 ví dụ ở bài 1; xem thẻ "Mẫu câu" ở màn Từ vựng bài 1. Ổn thì deploy (trên server: pull, build, restart; migration tự chạy).
+2. [ ] **Duyệt 7c+** (`spec/07-content-editor.md`, mục 7c+, P1–P4): import file mẫu câu trong `dictionary/verbs/`, ô "Tìm mẫu" ở màn Nhập mẫu câu. Duyệt xong thì code.
+3. [ ] **7c-2: Chia động từ** (spec đã duyệt, E2): bảng `verb_forms`, chọn động từ trong từ vựng, nhập 5 thể (từ điển, ます, て, ない, た), app kiểm tra theo quy tắc nhóm I/II/III và nhắc khi khác.
+4. [ ] Nhập nội dung bài 4 trở đi bằng màn soạn bài; ghi lại chỗ nào nhập còn bất tiện.
+
+Để sau:
+
+- [ ] Sửa các dòng `vocab:import` còn bỏ qua (`ICカード`); thêm nghĩa trong ngoặc cho các ô "Trái nghĩa" chưa có (`小さい（ちいさい） (nhỏ)`) để tìm được bằng tiếng Việt.
+- [ ] Chỉnh lại lời chào trên cửa (hiện chỉ hiện khi đăng nhập; học tự do thì không có cửa).
+- [ ] Gợi ý gần/xa cho この/その/あの ở bài 2.
+- [ ] Cân nhắc đưa `BE/seed/minna.json` ra khỏi repo public.
+- [ ] Xoá dữ liệu test (nhân viên "Test Một", "Test Hai" và tài khoản của họ).
+- Tạm gác (cần tài khoản người học, xem `spec/08-public-learning.md`): bảng xếp hạng (`spec/06`, L1–L4), thách đấu, cờ đăng ký tự do (`REGISTER_OPEN`, H1–H4).
+
 ## 18/12/2026
 
 ### Đã xong trong ngày
@@ -11,27 +29,15 @@ Ghi theo ngày, mới nhất ở trên. Đánh dấu `[x]` khi xong; việc chư
 - [x] Bỏ kiểm tra định dạng ở form đăng ký (chỉ tối đa 50 ký tự), bỏ ô nhập lại mật khẩu, thêm popup chào mừng.
 - [x] Header: bỏ menu trên máy tính, thêm nút tài khoản (Cài đặt, Đăng xuất).
 - [x] Sửa lỗi `read ECONNRESET` khi kết nối MySQL để lâu.
-- [x] Chốt làm Soạn bài trước bảng xếp hạng; mẫu câu là menu riêng. Viết và duyệt `spec/07-content-editor.md`.
-- [x] Soạn bài 7a: Nhập từ mới (BE + FE), quyền admin, lệnh `user:set-role` và `content:export`.
-- [x] Soạn bài 7a+: tìm từ theo nghĩa tiếng Việt từ 3 file N5–N3 tự soạn (thư mục `dictionary/`, không vào git), lệnh `vocab:import`. Bỏ JMdict.
-
-### Cần làm
-
-- [ ] Chạy thử 7b (đã code): `/admin/counting` → "Tạo chủ đề Số đếm", nhập vài mục mỗi nhóm (đánh dấu ⚠ ついたち, しがつ…), Xuất bản; ở phần học chọn "Số đếm" trong danh sách bài.
-
-- [ ] Học tự do (spec 08, đã code): thêm `PUBLIC_LEARNING=1` vào `BE/.env`, restart; mở app ở cửa sổ ẩn danh: học được không cần đăng nhập. Vào `/admin`: đăng nhập bằng tài khoản admin rồi nhập từ.
-
-- [ ] Cờ mở soạn bài (`CONTENT_EDIT_OPEN=1` trong `BE/.env`, đã code): thử bằng tài khoản không phải admin: thấy hàng Soạn bài, thêm được từ, không thấy nút Bài mới, Xuất bản, Ẩn.
-- [ ] Duyệt spec cờ đăng ký tự do (`REGISTER_OPEN`, `spec/03-flows.md`, H1–H4) rồi code.
-
-- [ ] Chạy thử 7a+: khởi động lại BE (migration `RefWords`), `npm run build` rồi `npm run vocab:import -- ../dictionary`; ở màn Nhập từ mới gõ `cong ty` ở ô "Tìm theo nghĩa", bấm Dùng, lưu; gõ romaji `kaisha` xem dòng ✓.
-- [ ] Sửa 14 dòng `vocab:import` bỏ qua (bảng kính ngữ N4, bảng hậu tố 〜さん, `ICカード`, `ブー / ヴォー`) nếu muốn có trong danh sách.
-- [ ] Deploy: đưa thư mục `dictionary/` lên server (ngoài git) rồi chạy `vocab:import` ở đó.
-
-- [ ] Chạy thử: đăng ký bằng tên trong danh sách, xem đai ở bước 2, ở cửa chào (`/?door`) và ở Cài đặt; thử cả chế độ sáng và tối.
-- [ ] Chạy thử 7a: đặt quyền admin cho tài khoản của mình, tạo bài 4 (nháp), nhập vài từ, thử hỏi nhanh, sửa, ẩn, xuất bản.
-- [ ] Soạn bài 7b (Nhập số đếm), 7c (Nhập mẫu câu).
-- [ ] Các việc còn mở của ngày 17/12 bên dưới.
+- [x] Viết và duyệt `spec/07-content-editor.md` (soạn bài; mẫu câu là menu riêng).
+- [x] 7a: Nhập từ mới, quyền admin, lệnh `user:set-role`, `content:export`. Footer dính dưới màn hình.
+- [x] 7a+: tìm từ theo nghĩa tiếng Việt từ các file tự soạn trong `dictionary/` (không vào git), lệnh `vocab:import`; bỏ JMdict. Lệnh import đọc được bảng nhiều cột (số đếm, kính trọng, thể ます, trái nghĩa, ô có `/`). Đã import N5 v2, N4, N3 (khoảng 1.040 từ).
+- [x] Cờ `CONTENT_EDIT_OPEN` (mở soạn bài cho mọi người; hiện không dùng vì chỉ admin đăng nhập).
+- [x] Spec 08: học tự do không cần đăng nhập (`PUBLIC_LEARNING=1`), soạn bài chuyển hẳn sang `/admin`, chỉ admin đăng nhập ở `/admin/login`.
+- [x] 7b: Nhập số đếm (`/admin/counting`), chủ đề "Số đếm" ở phần học, nhãn ⚠ cách đọc đặc biệt.
+- [x] Deploy lên server: 7a, 7a+, 7b, spec 08; đã chạy thử ổn.
+- [x] 7c-1 (code xong, chưa chạy thử): Nhập mẫu câu (`/admin/patterns`), thẻ "Mẫu câu" ở bảng từ của bài.
+- [x] Viết spec 7c+ (chờ duyệt).
 
 ## 17/12/2026
 

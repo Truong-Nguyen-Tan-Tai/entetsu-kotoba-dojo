@@ -58,6 +58,7 @@ function build(lessons: ApiLesson[]): Catalog {
       no: l.no,
       kind: l.kind ?? 'lesson',
       title: l.title,
+      patterns: l.patterns ?? [],
       groups: [...l.groups].sort((a, b) => a.position - b.position).map(g => g.name),
     }])),
   }

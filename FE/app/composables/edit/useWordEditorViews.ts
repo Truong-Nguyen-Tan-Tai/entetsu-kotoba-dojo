@@ -1,5 +1,6 @@
-/** View logic of the editor screens "Nhập từ mới" and "Nhập số đếm" (`pages/admin/`, `components/edit/`). */
+/** View logic of the editor screens "Nhập từ mới", "Nhập số đếm" and "Nhập mẫu câu" (`pages/admin/`, `components/edit/`). */
 import type { AdminWord, RefWord } from '~/data/types'
+import { MAX_EXAMPLES } from './usePatternEditor'
 import { QUIZ_EVERY, wordsOf } from './useWordEditor'
 
 /** The page: loads the lessons, and on leaving reloads learners' vocabulary if it changed. */
@@ -231,5 +232,55 @@ export function useEditQuiz() {
     answer: ed.answerQuiz,
     next: ed.nextQuiz,
     stop: ed.stopQuiz,
+  }
+}
+
+/** "Nhập mẫu câu" (`pages/admin/patterns.vue`, spec 07, 7c): a new lesson clears the form. */
+export function useEditPatternsPage() {
+  const ed = useWordEditor()
+  const pe = usePatternEditor()
+  onMounted(() => { void ed.load('words') })
+  onBeforeUnmount(() => {
+    ed.leave()
+    pe.resetForm()
+  })
+  watch(ed.lessonId, () => pe.resetForm())
+  return { status: ed.status, lesson: ed.lesson, retry: () => ed.load('words') }
+}
+
+/** The form that adds or edits one pattern. */
+export function useEditPatternForm() {
+  const ed = useWordEditor()
+  const pe = usePatternEditor()
+  return {
+    form: pe.form,
+    focusKey: pe.focusKey,
+    structureKana: pe.structureKana,
+    /** Letters left that are not kana or a placeholder yet. */
+    structureBad: computed(() => !!pe.structureKana.value && !isPatternText(pe.structureKana.value)),
+    editing: computed(() => pe.form.id !== null),
+    canAddExample: computed(() => pe.form.examples.length < MAX_EXAMPLES),
+    ready: pe.ready,
+    busy: ed.busy,
+    error: ed.error,
+    notice: ed.notice,
+    save: pe.save,
+    cancel: pe.resetForm,
+    addExample: pe.addExample,
+    removeExample: pe.removeExample,
+  }
+}
+
+/** The patterns of the lesson, hidden ones faded. */
+export function useEditPatternList() {
+  const ed = useWordEditor()
+  const pe = usePatternEditor()
+  return {
+    patterns: computed(() => ed.lesson.value?.patterns ?? []),
+    edit: pe.edit,
+    toggleActive: pe.toggleActive,
+    busy: ed.busy,
+    /** Hiding patterns is for admins only. */
+    isAdmin: computed(() => useAuth().user?.role === 'admin'),
   }
 }

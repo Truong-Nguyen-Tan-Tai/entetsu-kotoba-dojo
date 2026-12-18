@@ -61,7 +61,9 @@ const lesson = {
 
 describe('ContentService', () => {
   const courses = { find: vi.fn(), findOneBy: vi.fn() };
-  const lessons = { find: vi.fn() };
+  /** Patterns are read through the repository's manager. */
+  const manager = { find: vi.fn() };
+  const lessons = { find: vi.fn(), manager };
   let service: ContentService;
 
   beforeEach(async () => {
@@ -89,6 +91,24 @@ describe('ContentService', () => {
   it('returns published lessons → groups → active words in the API shape and order', async () => {
     courses.findOneBy.mockResolvedValue(course);
     lessons.find.mockResolvedValue([lesson]);
+    manager.find.mockResolvedValue([
+      {
+        id: 5,
+        lessonId: 10,
+        position: 0,
+        structure: 'N1 は N2 です',
+        meaning: 'N1 là N2',
+        note: null,
+        isActive: true,
+        examples: [
+          {
+            jp: 'わたしは がくせいです',
+            romaji: 'watashi ha gakusei desu',
+            vi: 'Tôi là sinh viên.',
+          },
+        ],
+      },
+    ]);
     await expect(service.findLessons('ja-vi')).resolves.toEqual([
       {
         id: 10,
@@ -110,6 +130,22 @@ describe('ContentService', () => {
                 audioUrl: null,
                 note: null,
                 irregular: false,
+              },
+            ],
+          },
+        ],
+        patterns: [
+          {
+            id: 5,
+            position: 0,
+            structure: 'N1 は N2 です',
+            meaning: 'N1 là N2',
+            note: null,
+            examples: [
+              {
+                jp: 'わたしは がくせいです',
+                romaji: 'watashi ha gakusei desu',
+                vi: 'Tôi là sinh viên.',
               },
             ],
           },

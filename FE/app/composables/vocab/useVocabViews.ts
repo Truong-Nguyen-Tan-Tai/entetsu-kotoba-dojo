@@ -173,11 +173,13 @@ export function useVocabBoard() {
   const locked = computed(() => game.value.m === 'run' && game.value.kind === 'test')
   const done50 = computed(() => vg.ids.value.filter(i => progress.vocabCount(i) >= GOAL).length)
   const lessonTitle = computed(() => minna.lessonLabel(vg.lessonNo.value))
+  const patterns = computed(() => minna.lessons[vg.lessonNo.value]?.patterns ?? [])
   const tabs = computed(() => [
     { value: 'all' as const, label: 'Tất cả' },
     ...vg.groups.value.map((n, i) => ({ value: i, label: `${i + 1}. ${n}` })),
+    ...(patterns.value.length ? [{ value: 'patterns' as const, label: `Mẫu câu (${patterns.value.length})` }] : []),
   ])
-  const rows = computed(() => (ui.tab === 'all' ? vg.ids.value : vg.ids.value.filter(i => minna.word(i).l === ui.tab)).map(id => {
+  const rows = computed(() => (ui.tab === 'patterns' ? [] : ui.tab === 'all' ? vg.ids.value : vg.ids.value.filter(i => minna.word(i).l === ui.tab)).map(id => {
     const count = progress.vocabCount(id)
     const wrongs = progress.vocabStat(id).w
     return {
@@ -188,6 +190,9 @@ export function useVocabBoard() {
   }))
   return {
     ui, hide, locked, done50, lessonTitle, tabs, rows,
+    /** The "Mẫu câu" tab (spec 07, 7c): read only. */
+    showPatterns: computed(() => ui.tab === 'patterns'),
+    patterns,
     total: computed(() => vg.ids.value.length),
     canHide: computed(() => inRun.value && ui.open && !locked.value),
     reveal: vg.reveal,

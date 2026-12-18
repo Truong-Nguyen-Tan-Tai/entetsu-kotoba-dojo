@@ -49,6 +49,14 @@ function api<T>(path: string, options: { method?: 'POST' | 'PATCH', body?: objec
   })
 }
 
+/** For the other editor screens (`usePatternEditor`): the same API helper, busy flag and errors. */
+export const editorApi = api
+
+/** Learners' content changed: their vocabulary is loaded again when leaving the editor. */
+export function markChanged() {
+  changed = true
+}
+
 const lesson = computed(() => lessons.value.find(l => l.id === lessonId.value) ?? null)
 
 /** A lesson's words in lesson order, across its groups. */
@@ -73,6 +81,10 @@ function placeWord(saved: AdminWord) {
     ?? lesson.value?.groups.find(g => g.id === saved.groupId)
   if (found) found.group.words.splice(found.group.words.indexOf(found.word), 1)
   target?.words.push(saved)
+}
+
+export async function editorRun(work: () => Promise<void>) {
+  return run(work)
 }
 
 async function run(work: () => Promise<void>) {

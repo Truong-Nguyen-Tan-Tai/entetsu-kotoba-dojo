@@ -5,6 +5,7 @@ import { ApiException } from '../common/api-exception.js';
 import { Course } from './course.entity.js';
 import type { CourseDto, LessonDto } from './content.dto.js';
 import { Lesson } from './lesson.entity.js';
+import { patternsOf, toPatternDto } from './patterns.js';
 
 @Injectable()
 export class ContentService {
@@ -29,7 +30,8 @@ export class ContentService {
   }
 
   /**
-   * Every published lesson of a course, with its groups and active words, in textbook order.
+   * Every published lesson of a course, with its groups and active words, and its active
+   * sentence patterns (spec 07, 7c), in textbook order.
    * Drafts and hidden words are only seen in the editor (docs/spec/07-content-editor.md).
    */
   async findLessons(courseCode: string): Promise<LessonDto[]> {
@@ -52,6 +54,11 @@ export class ContentService {
         groups: { position: 'ASC', words: { position: 'ASC' } },
       },
     });
+    const patterns = await patternsOf(
+      this.lessons.manager,
+      lessons.map((l) => l.id),
+      true,
+    );
     return lessons.map((lesson) => ({
       id: lesson.id,
       no: lesson.no,
@@ -74,6 +81,7 @@ export class ContentService {
             irregular: word.irregular,
           })),
       })),
+      patterns: (patterns.get(lesson.id) ?? []).map(toPatternDto),
     }));
   }
 }

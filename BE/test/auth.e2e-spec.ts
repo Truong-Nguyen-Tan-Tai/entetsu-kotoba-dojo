@@ -80,7 +80,11 @@ describe('Auth (e2e)', () => {
   let app: INestApplication<App>;
   let sessions: ReturnType<typeof fakeSessions>;
   let user: User;
-  const editor = { findLessons: vi.fn(), createWord: vi.fn() };
+  const editor = {
+    findLessons: vi.fn(),
+    createWord: vi.fn(),
+    createPattern: vi.fn(),
+  };
   const refWords = { search: vi.fn(), byKana: vi.fn() };
   const content = { findCourses: vi.fn(), findLessons: vi.fn() };
 
@@ -242,6 +246,33 @@ describe('Auth (e2e)', () => {
       } finally {
         delete process.env.CONTENT_EDIT_OPEN;
       }
+    });
+
+    it('checks a pattern: kana and placeholders, kana examples', async () => {
+      user.role = 'admin';
+      const agent = await signedIn();
+      const bad = await agent
+        .post('/api/admin/patterns')
+        .send({
+          lessonId: 1,
+          structure: 'N1 は N2 です',
+          meaning: 'N1 là N2',
+          examples: [{ jp: '私は がくせいです', vi: 'Tôi là sinh viên.' }],
+        })
+        .expect(400);
+      expect(bad.body.errors).toEqual([
+        expect.objectContaining({ field: 'examples.0.jp' }),
+      ]);
+      editor.createPattern.mockResolvedValue({ id: 5 });
+      await agent
+        .post('/api/admin/patterns')
+        .send({
+          lessonId: 1,
+          structure: 'N1 は N2 です',
+          meaning: 'N1 là N2',
+          examples: [{ jp: 'わたしは がくせいです', vi: 'Tôi là sinh viên.' }],
+        })
+        .expect(201);
     });
 
     it('searches the word list for admins only', async () => {

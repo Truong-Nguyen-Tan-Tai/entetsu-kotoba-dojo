@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isKanaText } from '../content/kana.js';
+import { isPatternText } from '../content/patterns.js';
 
 // Rules from docs/spec/07-content-editor.md, "API". Unknown fields are refused (strictObject).
 
@@ -61,3 +62,50 @@ export const updateWordSchema = z.strictObject({
   isActive: z.boolean().optional(),
 });
 export type UpdateWord = z.infer<typeof updateWordSchema>;
+
+const exampleSchema = z.strictObject({
+  jp: z
+    .string()
+    .trim()
+    .min(1)
+    .max(300)
+    .refine(
+      isKanaText,
+      'Chỉ nhận hiragana, katakana (không kanji, không chữ Latin)',
+    ),
+  vi: z.string().trim().min(1).max(300),
+});
+export type PatternExampleBody = z.infer<typeof exampleSchema>;
+
+const structure = z
+  .string()
+  .trim()
+  .min(1)
+  .max(200)
+  .refine(isPatternText, 'Chỉ nhận kana và ký hiệu như N1, V, A (không kanji)');
+const patternMeaning = z.string().trim().min(1).max(1000);
+const patternNote = z
+  .string()
+  .trim()
+  .max(500)
+  .transform((v) => v || null)
+  .nullable()
+  .optional();
+
+export const createPatternSchema = z.strictObject({
+  lessonId: ref,
+  structure,
+  meaning: patternMeaning,
+  note: patternNote,
+  examples: z.array(exampleSchema).max(10).default([]),
+});
+export type CreatePattern = z.infer<typeof createPatternSchema>;
+
+export const updatePatternSchema = z.strictObject({
+  structure: structure.optional(),
+  meaning: patternMeaning.optional(),
+  note: patternNote,
+  isActive: z.boolean().optional(),
+  examples: z.array(exampleSchema).max(10).optional(),
+});
+export type UpdatePattern = z.infer<typeof updatePatternSchema>;

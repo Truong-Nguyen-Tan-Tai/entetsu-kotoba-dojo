@@ -24,16 +24,21 @@ import type { AuthUser } from '../auth/auth-user.js';
 import {
   AdminGroupDto,
   AdminLessonDto,
+  AdminPatternDto,
   AdminWordDto,
   CreateLessonRequestDto,
+  CreatePatternRequestDto,
   CreateWordRequestDto,
   GroupRequestDto,
   UpdateLessonRequestDto,
+  UpdatePatternRequestDto,
   UpdateWordRequestDto,
 } from './content-admin.dto.js';
 import {
   type CreateLesson,
   createLessonSchema,
+  type CreatePattern,
+  createPatternSchema,
   type CreateWord,
   createWordSchema,
   type GroupBody,
@@ -41,6 +46,8 @@ import {
   idSchema,
   type UpdateLesson,
   updateLessonSchema,
+  type UpdatePattern,
+  updatePatternSchema,
   type UpdateWord,
   updateWordSchema,
 } from './content-admin.schemas.js';
@@ -141,5 +148,35 @@ export class ContentAdminController {
       throw new ApiException(403, 'FORBIDDEN', 'Chỉ quản trị viên được ẩn từ');
     }
     return this.editor.updateWord(id, body, user.id);
+  }
+
+  @Post('patterns')
+  @ApiBody({ type: CreatePatternRequestDto })
+  @ApiCreatedResponse({ type: AdminPatternDto })
+  @ApiNotFoundResponse({ description: 'No such lesson.' })
+  createPattern(
+    @Body({ schema: createPatternSchema }) body: CreatePattern,
+    @CurrentUser() user: AuthUser,
+  ): Promise<AdminPatternDto> {
+    return this.editor.createPattern(body, user.id);
+  }
+
+  @Patch('patterns/:id')
+  @ApiBody({ type: UpdatePatternRequestDto })
+  @ApiOkResponse({ type: AdminPatternDto })
+  @ApiNotFoundResponse()
+  updatePattern(
+    @Param('id', { schema: idSchema }) id: number,
+    @Body({ schema: updatePatternSchema }) body: UpdatePattern,
+    @CurrentUser() user: AuthUser,
+  ): Promise<AdminPatternDto> {
+    if (body.isActive !== undefined && user.role !== 'admin') {
+      throw new ApiException(
+        403,
+        'FORBIDDEN',
+        'Chỉ quản trị viên được ẩn mẫu câu',
+      );
+    }
+    return this.editor.updatePattern(id, body, user.id);
   }
 }

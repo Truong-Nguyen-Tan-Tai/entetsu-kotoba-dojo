@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { WordDto } from '../content/content.dto.js';
+import { PatternDto, WordDto } from '../content/content.dto.js';
 import type { LessonKind, LessonStatus } from '../content/lesson.entity.js';
 
 // Shapes of the editor's API (docs/spec/07-content-editor.md). Request bodies are validated
@@ -48,6 +48,62 @@ export class AdminLessonDto {
 
   @ApiProperty({ type: [AdminGroupDto] })
   groups: AdminGroupDto[];
+
+  @ApiProperty({
+    type: () => [AdminPatternDto],
+    description: 'Every pattern, hidden ones included.',
+  })
+  patterns: AdminPatternDto[];
+}
+
+export class AdminPatternDto extends PatternDto {
+  @ApiProperty({ description: 'False when hidden from learners.' })
+  isActive: boolean;
+}
+
+export class PatternExampleRequestDto {
+  @ApiProperty({ example: 'わたしは がくせいです' })
+  jp: string;
+
+  @ApiProperty({ example: 'Tôi là sinh viên.' })
+  vi: string;
+}
+
+export class CreatePatternRequestDto {
+  @ApiProperty()
+  lessonId: number;
+
+  @ApiProperty({ example: 'N1 は N2 です' })
+  structure: string;
+
+  @ApiProperty({ example: 'N1 là N2' })
+  meaning: string;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  note?: string | null;
+
+  @ApiProperty({ type: [PatternExampleRequestDto] })
+  examples: PatternExampleRequestDto[];
+}
+
+export class UpdatePatternRequestDto {
+  @ApiPropertyOptional()
+  structure?: string;
+
+  @ApiPropertyOptional()
+  meaning?: string;
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  note?: string | null;
+
+  @ApiPropertyOptional({ description: 'Admins only.' })
+  isActive?: boolean;
+
+  @ApiPropertyOptional({
+    type: [PatternExampleRequestDto],
+    description: 'Replaces every example.',
+  })
+  examples?: PatternExampleRequestDto[];
 }
 
 export class CreateLessonRequestDto {

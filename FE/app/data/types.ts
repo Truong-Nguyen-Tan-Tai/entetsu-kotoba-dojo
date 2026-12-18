@@ -48,6 +48,8 @@ export interface MinnaLesson {
   /** A textbook lesson, or a topic such as "Số đếm", shown by its title alone. */
   kind: 'lesson' | 'topic'
   title: string
+  /** Sentence patterns, shown in the "Mẫu câu" tab (spec 07, 7c). */
+  patterns: ApiPattern[]
   /** Group names; a word's group index (`VocabWord.l`) points into this list. */
   groups: string[]
 }
@@ -78,6 +80,23 @@ export interface ApiLesson {
       irregular?: boolean
     }[]
   }[]
+  /** Sentence patterns (spec 07, 7c). Missing from older backends. */
+  patterns?: ApiPattern[]
+}
+
+/** A sentence pattern of a lesson (BE `PatternDto`, docs/spec/07-content-editor.md, 7c). */
+export interface ApiPattern {
+  id: number
+  position: number
+  /** Kana and placeholders: `N1 は N2 です`. */
+  structure: string
+  meaning: string
+  note: string | null
+  examples: { jp: string, romaji: string, vi: string }[]
+}
+
+export interface AdminPattern extends ApiPattern {
+  isActive: boolean
 }
 
 /** A word in the editor (BE `AdminWordDto`, docs/spec/07-content-editor.md): hidden ones included. */
@@ -108,6 +127,7 @@ export interface AdminLesson {
   kind: 'lesson' | 'topic'
   status: 'draft' | 'published'
   groups: AdminGroup[]
+  patterns: AdminPattern[]
 }
 
 export interface VocabWord {

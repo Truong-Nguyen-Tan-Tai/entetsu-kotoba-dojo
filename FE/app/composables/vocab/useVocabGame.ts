@@ -40,8 +40,8 @@ const groups = computed(() => minna.lessons[lessonNo.value]?.groups ?? [])
 const game = ref<VocabGame>({ m: 'idle' })
 const ui = reactive({
   mode: 'learn' as VocabMode,
-  /** Word list tab: 'all' or a group index. */
-  tab: 'all' as 'all' | number,
+  /** Word list tab: 'all', a group index, or the lesson's sentence patterns. */
+  tab: 'all' as 'all' | number | 'patterns',
   open: true,
   pane: 'play' as 'play' | 'board',
 })

@@ -18,7 +18,7 @@
       </form>
     </div>
 
-    <div v-if="lessonId !== null" class="erow">
+    <div v-if="lessonId !== null && !patterns" class="erow">
       <label class="fld esel">
         <span>Nhóm</span>
         <select v-model="groupId">
@@ -45,8 +45,8 @@
 </template>
 
 <script setup lang="ts">
-/** `counting`: the "Số đếm" topic is fixed, so no lesson picker (spec 07, 7b). */
-defineProps<{ counting?: boolean }>()
+/** `counting`: the "Số đếm" topic is fixed, so no lesson picker (spec 07, 7b). `patterns`: no groups (7c). */
+defineProps<{ counting?: boolean, patterns?: boolean }>()
 const {
   lessonOptions, lessonId, groupOptions, groupId, draft, wordCount, nextNo, newLesson, newGroup, addingLesson, addingGroup,
   openLesson, closeLesson, openGroup, closeGroup, createLesson, createGroup, publish, busy, isAdmin,

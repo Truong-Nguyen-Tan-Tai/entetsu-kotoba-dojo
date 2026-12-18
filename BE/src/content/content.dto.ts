@@ -99,4 +99,44 @@ export class LessonDto {
 
   @ApiProperty({ type: [LessonGroupDto] })
   groups: LessonGroupDto[];
+
+  @ApiProperty({
+    type: () => [PatternDto],
+    description: 'Sentence patterns, in lesson order (spec 07, 7c).',
+  })
+  patterns: PatternDto[];
+}
+
+export class PatternExampleDto {
+  @ApiProperty({ example: 'わたしは がくせいです' })
+  jp: string;
+
+  @ApiProperty({ example: 'watashi wa gakusei desu' })
+  romaji: string;
+
+  @ApiProperty({ example: 'Tôi là sinh viên.' })
+  vi: string;
+}
+
+export class PatternDto {
+  @ApiProperty()
+  id: number;
+
+  @ApiProperty({ description: 'Order within the lesson, from 0.' })
+  position: number;
+
+  @ApiProperty({
+    description: 'Kana and placeholders (N1, V, A).',
+    example: 'N1 は N2 です',
+  })
+  structure: string;
+
+  @ApiProperty({ example: 'N1 là N2' })
+  meaning: string;
+
+  @ApiProperty({ type: String, nullable: true })
+  note: string | null;
+
+  @ApiProperty({ type: [PatternExampleDto] })
+  examples: PatternExampleDto[];
 }

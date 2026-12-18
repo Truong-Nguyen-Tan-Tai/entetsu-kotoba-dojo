@@ -1,6 +1,6 @@
 # 07. Soạn bài: nhập từ mới, số đếm, mẫu câu
 
-Trạng thái: **đã duyệt** (18/12/2026, E1–E6 theo đề xuất). **7a đã code** (Nhập từ mới, quyền admin, `user:set-role`, `content:export`); **7b đã code** (18/12/2026); 7c chưa làm. Mục **7a+ (tìm từ theo nghĩa tiếng Việt)** đã duyệt (18/12/2026, G1–G5 theo đề xuất) và **đã code**; phần JMdict làm trước đó đã gỡ.
+Trạng thái: **đã duyệt** (18/12/2026, E1–E6 theo đề xuất). **7a đã code** (Nhập từ mới, quyền admin, `user:set-role`, `content:export`); **7b đã code** (18/12/2026); **7c-1 đã code** (cấu trúc câu, câu ví dụ, thẻ "Mẫu câu"); 7c-2 (chia động từ) chưa làm. Mục **7a+ (tìm từ theo nghĩa tiếng Việt)** đã duyệt (18/12/2026, G1–G5 theo đề xuất) và **đã code**; phần JMdict làm trước đó đã gỡ.
 
 ## Mục tiêu
 
@@ -69,7 +69,7 @@ Hai thẻ trong màn hình:
 **a. Cấu trúc câu** (theo bài):
 
 - Chọn bài (như Nhập từ mới).
-- Mỗi mẫu: **cấu trúc** (`N1 は N2 です`; gõ romaji cho phần tiếng Nhật, chữ Latin như `N1`, `V`, `A` giữ nguyên), **ý nghĩa và cách dùng** (tiếng Việt), **ghi chú** (không bắt buộc).
+- Mỗi mẫu: **cấu trúc** (`N1 は N2 です`; gõ romaji cho phần tiếng Nhật, ký hiệu viết HOA như `N1`, `V`, `A` giữ nguyên, kể cả dính với romaji: `Vte` → `Vて`; `~` ra `〜`), **ý nghĩa và cách dùng** (tiếng Việt), **ghi chú** (không bắt buộc).
 - Mỗi mẫu có **câu ví dụ** (một hoặc nhiều): câu tiếng Nhật (gõ romaji, có dấu cách giữa các từ để dễ đọc) và nghĩa tiếng Việt. Câu ví dụ do chủ dự án **tự đặt**, không chép từ sách.
 
 **b. Chia động từ**:
@@ -94,7 +94,7 @@ Thay đổi bảng hiện có (một migration):
 | `words` | `is_active` BOOLEAN NOT NULL, mặc định true | Ẩn thay cho xóa (C5) |
 | `words` | `updated_at`, `updated_by` (FK `users`, NULL) | Biết ai sửa, lúc nào |
 
-Các cột trên có ở migration `ContentEditor` (7a). Bảng `patterns`, `pattern_examples`, `verb_forms` thêm ở 7c.
+Các cột trên có ở migration `ContentEditor` (7a). Bảng `patterns`, `pattern_examples` có ở migration `Patterns` (7c-1); `verb_forms` thêm ở 7c-2.
 
 Bảng mới:
 
@@ -227,6 +227,42 @@ Migration mới xóa luôn các bảng `dict_*` của bản JMdict nếu đã c�
 - Tài khoản không phải admin gọi `/api/admin/ref-words` nhận 403.
 - Không còn bảng `dict_*`, lệnh `dict:import` và dòng ghi nguồn JMdict.
 
+## 7c+. Tìm mẫu câu từ file tự soạn (chờ duyệt)
+
+Giống 7a+ (tìm từ theo nghĩa), cho màn Nhập mẫu câu. Nguồn: file Markdown chủ dự án soạn trong `dictionary/verbs/` (không vào git), ví dụ `Chia-dong-tu-va-mau-cau-tieng-Nhat.md`.
+
+### Lấy gì từ file
+
+- Chỉ các bảng có tiêu đề `| Mẫu | Nghĩa | Ví dụ | Dịch / Đọc |` (khoảng 49 mẫu, mục 3.1–3.11). Các bảng quy tắc chia (2.1, 2.2) và bảng chia mẫu **không lấy**: 7c-2 tự tính theo quy tắc.
+- Mỗi dòng: **mẫu** (`〜てください`, `A は B に 〜れる`), **nghĩa**, **câu ví dụ** (giữ nguyên chữ trong file), **dịch** (phần trước dấu `–` ở cột "Dịch / Đọc"), **nhóm** (tiêu đề `###` phía trên: "3.2 Thể て").
+- Câu ví dụ đổi được hết sang kana (mọi chữ Hán có cách đọc trong ngoặc) thì lưu thêm bản kana. Hiện chỉ 8/49 câu đổi được; còn lại chữ Hán không ghi cách đọc (`一緒（いっしょ）に食べませんか`).
+
+### Dữ liệu
+
+Bảng mới `ref_patterns` (tham khảo, người học không thấy), lệnh `npm run pattern:import -- <thư mục>` xóa hết rồi ghi lại, in các dòng bỏ qua:
+
+| Cột | Ghi chú |
+|---|---|
+| id, topic | Nhóm: "3.2 Thể て" |
+| structure | Như trong file |
+| meaning, meaning_key | Nghĩa; bản bỏ dấu để tìm không dấu |
+| example | Câu ví dụ như trong file (có thể có chữ Hán) |
+| example_kana | Bản kana, NULL nếu không đổi được |
+| example_vi | Bản dịch |
+
+### Màn hình
+
+Ô **"Tìm mẫu"** ở đầu form Nhập mẫu câu: gõ `phai lam` ra `〜なければなりません · Phải làm`. Bấm **Dùng**: điền cấu trúc (nếu đúng dạng kana và ký hiệu), nghĩa, và câu ví dụ 1 (bản kana nếu có). Câu chưa có bản kana: ô ví dụ để trống, hiện "Câu gốc: 一緒に食べませんか: gõ lại bằng romaji" để gõ lại (vừa gõ vừa học).
+
+### Câu hỏi cần duyệt
+
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| P1 | Câu ví dụ có chữ Hán chưa ghi cách đọc: lưu nguyên để tham khảo và gõ lại khi dùng (không bắt sửa file)? | Có. Muốn điền sẵn thì bổ sung cách đọc trong file rồi import lại |
+| P2 | Lệnh `pattern:import`, đọc thư mục `dictionary/verbs/`? | Có |
+| P3 | Tìm theo nghĩa (không dấu), theo mẫu (kana hoặc romaji)? | Có |
+| P4 | Chỉ lấy bảng có cột `Mẫu`; bỏ bảng quy tắc và bảng chia mẫu? | Có |
+
 ## Mở soạn bài cho mọi người (cờ `CONTENT_EDIT_OPEN`)
 
 Chủ dự án quyết định 18/12/2026: có thể tạm mở màn soạn bài cho mọi người cùng nhập từ. Sửa C1: quyền soạn bài là `role = admin` **hoặc** cờ đang bật.
@@ -259,7 +295,8 @@ Như vậy mọi người chỉ nhập vào bài có sẵn (kể cả bài nháp
 | 7a ✅ | Quyền admin (C1), migration, ô nhập romaji, **Nhập từ mới** (bài nháp, xuất bản, hỏi nhanh), hàng "Soạn bài" ở trang chủ (2 ô còn lại hiện "Sắp ra mắt"), `user:set-role`, `content:export` |
 | 7a+ ✅ | Tìm từ theo nghĩa tiếng Việt từ danh sách tự soạn: bảng `ref_words`, `vocab:import`, ô "Tìm theo nghĩa"; bỏ phần JMdict |
 | 7b ✅ | **Nhập số đếm** và chủ đề "Số đếm" ở phần học. Chủ đề tạo bằng một nút (nháp, nhóm Thứ, Ngày, Tháng); xuất bản như bài thường |
-| 7c | **Nhập mẫu câu** (cấu trúc câu, chia động từ) và thẻ "Mẫu câu" ở phần học |
+| 7c-1 ✅ | **Nhập mẫu câu** (`/admin/patterns`): cấu trúc câu, câu ví dụ, ẩn (chỉ admin); thẻ "Mẫu câu" ở bảng từ của bài |
+| 7c-2 | **Chia động từ** (bảng `verb_forms`, kiểm tra theo quy tắc E2) |
 | Sau | Bài luyện mẫu câu, chia động từ |
 
 Trước 7a: đặt `role = admin` cho tài khoản của chủ dự án (một câu SQL, hoặc thêm lệnh `npm run user:set-role`).

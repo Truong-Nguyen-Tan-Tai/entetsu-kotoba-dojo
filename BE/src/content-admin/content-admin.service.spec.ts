@@ -72,6 +72,19 @@ function fakeManager() {
     }),
     insert: vi.fn(() => Promise.resolve()),
     update: vi.fn(() => Promise.resolve()),
+    delete: vi.fn(() => Promise.resolve()),
+    findOne: vi.fn(() =>
+      Promise.resolve({
+        id: 5,
+        lessonId: 4,
+        position: 0,
+        structure: 'N1 は N2 です',
+        meaning: 'N1 là N2',
+        note: null,
+        isActive: true,
+        examples: [],
+      }),
+    ),
   };
   return manager;
 }
@@ -210,6 +223,45 @@ describe('ContentAdminService', () => {
         markup: '{会社|かいしゃ}いん',
         meaning: 'nhân viên',
       });
+    });
+  });
+
+  describe('patterns', () => {
+    it('adds a pattern after the last one, with romaji made for each example', async () => {
+      const saved = await service.createPattern(
+        {
+          lessonId: 4,
+          structure: 'N1 は N2 です',
+          meaning: 'N1 là N2',
+          note: null,
+          examples: [{ jp: 'わたしは がくせいです', vi: 'Tôi là sinh viên.' }],
+        },
+        7,
+      );
+      expect(saved).toMatchObject({
+        position: 2,
+        structure: 'N1 は N2 です',
+        isActive: true,
+        examples: [
+          {
+            jp: 'わたしは がくせいです',
+            romaji: 'watashiha gakuseidesu',
+            vi: 'Tôi là sinh viên.',
+          },
+        ],
+      });
+    });
+
+    it('replaces the examples only when they are sent', async () => {
+      await service.updatePattern(5, { meaning: 'là' }, 7);
+      expect(manager.delete).not.toHaveBeenCalled();
+      const saved = await service.updatePattern(
+        5,
+        { examples: [{ jp: 'これは ほんです', vi: 'Đây là sách.' }] },
+        7,
+      );
+      expect(manager.delete).toHaveBeenCalledTimes(1);
+      expect(saved.examples.map((e) => e.jp)).toEqual(['これは ほんです']);
     });
   });
 });
