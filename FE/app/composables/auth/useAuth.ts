@@ -15,6 +15,8 @@ export interface AuthUser {
   level: string
   leaderboardName: 'full_name' | 'nickname' | 'hidden'
   role: 'learner' | 'admin'
+  /** May use the content editor: an admin, or anyone while the server opens it (spec 07). */
+  canEdit: boolean
   localImported: boolean
 }
 

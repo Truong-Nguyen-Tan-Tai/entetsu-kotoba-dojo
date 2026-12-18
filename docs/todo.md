@@ -17,6 +17,9 @@ Ghi theo ngày, mới nhất ở trên. Đánh dấu `[x]` khi xong; việc chư
 
 ### Cần làm
 
+- [ ] Cờ mở soạn bài (`CONTENT_EDIT_OPEN=1` trong `BE/.env`, đã code): thử bằng tài khoản không phải admin: thấy hàng Soạn bài, thêm được từ, không thấy nút Bài mới, Xuất bản, Ẩn.
+- [ ] Duyệt spec cờ đăng ký tự do (`REGISTER_OPEN`, `spec/03-flows.md`, H1–H4) rồi code.
+
 - [ ] Chạy thử 7a+: khởi động lại BE (migration `RefWords`), `npm run build` rồi `npm run vocab:import -- ../dictionary`; ở màn Nhập từ mới gõ `cong ty` ở ô "Tìm theo nghĩa", bấm Dùng, lưu; gõ romaji `kaisha` xem dòng ✓.
 - [ ] Sửa 14 dòng `vocab:import` bỏ qua (bảng kính ngữ N4, bảng hậu tố 〜さん, `ICカード`, `ブー / ヴォー`) nếu muốn có trong danh sách.
 - [ ] Deploy: đưa thư mục `dictionary/` lên server (ngoài git) rồi chạy `vocab:import` ở đó.

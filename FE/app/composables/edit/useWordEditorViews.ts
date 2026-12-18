@@ -132,6 +132,8 @@ export function useEditLessonBar() {
     createGroup,
     publish: ed.publish,
     busy: ed.busy,
+    /** New lessons and publishing are for admins only, also while the editor is open to all. */
+    isAdmin: computed(() => useAuth().user?.role === 'admin'),
   }
 }
 
@@ -180,6 +182,8 @@ export function useEditWordList() {
     saveEdit: ed.saveEdit,
     toggleActive: ed.toggleActive,
     busy: ed.busy,
+    /** Hiding words is for admins only. */
+    isAdmin: computed(() => useAuth().user?.role === 'admin'),
   }
 }
 

@@ -1,3 +1,4 @@
+import { contentEditOpen } from '../config/flags.js';
 import type { Employee } from '../users/employee.entity.js';
 import type { LeaderboardName, Role, User } from '../users/user.entity.js';
 
@@ -11,6 +12,8 @@ export interface AuthUser {
   level: string;
   leaderboardName: LeaderboardName;
   role: Role;
+  /** May use the content editor: an admin, or anyone while `CONTENT_EDIT_OPEN=1`. */
+  canEdit: boolean;
   localImported: boolean;
 }
 
@@ -32,6 +35,7 @@ export function toAuthUser(user: User, employee: Employee): AuthUser {
     level: employee.level,
     leaderboardName: user.leaderboardName,
     role: user.role,
+    canEdit: user.role === 'admin' || contentEditOpen(),
     localImported: user.localImportedAt !== null,
   };
 }

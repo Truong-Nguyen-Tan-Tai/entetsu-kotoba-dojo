@@ -28,7 +28,7 @@ FE dựa vào `code` để hiện thông báo, không dựa vào `message`.
 | `USERNAME_TAKEN` | 409 | Username đã có người dùng |
 | `ALREADY_IMPORTED` | 409 | Dữ liệu localStorage đã chuyển rồi |
 | `TOO_MANY_REQUESTS` | 429 | Thử đăng nhập/đăng ký quá nhiều lần |
-| `FORBIDDEN` | 403 | Đã đăng nhập nhưng không có quyền (API soạn bài khi không phải admin) |
+| `FORBIDDEN` | 403 | Đã đăng nhập nhưng không có quyền (API soạn bài khi `canEdit = false`, hoặc việc chỉ admin được làm) |
 | `WORD_DUPLICATE` | 409 | Soạn bài: bài đã có từ cùng kana. Kèm `wordId` |
 | `WORD_HAS_KANJI` | 409 | Soạn bài: đổi kana của từ có kanji (chỉ sửa được nghĩa, nhóm) |
 | `LESSON_LIMIT` | 409 | Soạn bài: hết số bài (bài 1–99, chủ đề từ 100) |
@@ -110,6 +110,7 @@ Response `201`, kèm header `Set-Cookie: __Host-sid=...` (người dùng đượ
     "level": "N5",
     "leaderboardName": "full_name",
     "role": "learner",
+    "canEdit": false,
     "localImported": false
   },
   "welcomeMessage": "Chào anh Tài! Cùng chinh phục N5 nào 🎉"

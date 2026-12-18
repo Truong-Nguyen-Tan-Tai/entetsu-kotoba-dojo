@@ -9,7 +9,7 @@ export interface Tile {
   to: string | null
 }
 
-/** The four choices on the home screen (docs/spec/05-ui.md, section 3), and for admins the editor row (spec 07). */
+/** The four choices on the home screen (docs/spec/05-ui.md, section 3), and for whoever may edit content the editor row (spec 07). */
 export function useHome() {
   const tiles: Tile[] = [
     { key: 'learn', title: 'Ôn từ mới', text: 'Học từ vựng Minna theo từng nhóm nhỏ', art: 'vocab', to: '/ja/vocab?mode=learn' },
@@ -23,7 +23,7 @@ export function useHome() {
     { key: 'edit-pattern', title: 'Nhập mẫu câu', text: 'Cấu trúc câu và chia động từ', art: 'editPattern', to: null },
   ]
   const auth = useAuth()
-  return { tiles, editTiles: computed(() => (auth.user?.role === 'admin' ? editTiles : [])) }
+  return { tiles, editTiles: computed(() => (auth.user?.canEdit ? editTiles : [])) }
 }
 
 /** The alphabet screen: pick hiragana or katakana. */

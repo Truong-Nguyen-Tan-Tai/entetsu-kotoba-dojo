@@ -203,6 +203,40 @@ describe('Auth (e2e)', () => {
       );
     });
 
+    it('opens adding words to everyone with CONTENT_EDIT_OPEN=1, not lessons or hiding', async () => {
+      process.env.CONTENT_EDIT_OPEN = '1';
+      try {
+        const agent = await signedIn();
+        const me = await agent.get('/api/auth/me').expect(200);
+        expect(me.body.user).toMatchObject({ role: 'learner', canEdit: true });
+
+        editor.findLessons.mockResolvedValue([]);
+        await agent.get('/api/admin/courses/ja-vi/lessons').expect(200);
+        editor.createWord.mockResolvedValue({ id: 132 });
+        await agent
+          .post('/api/admin/words')
+          .send({
+            lessonId: 1,
+            groupId: 1,
+            kana: 'かいしゃ',
+            meaning: 'công ty',
+          })
+          .expect(201);
+
+        const lesson = await agent
+          .post('/api/admin/lessons')
+          .send({ courseCode: 'ja-vi', title: 'Bài 4' })
+          .expect(403);
+        expect(lesson.body.code).toBe('FORBIDDEN');
+        await agent
+          .patch('/api/admin/words/132')
+          .send({ isActive: false })
+          .expect(403);
+      } finally {
+        delete process.env.CONTENT_EDIT_OPEN;
+      }
+    });
+
     it('searches the word list for admins only', async () => {
       const agent = await signedIn();
       await agent

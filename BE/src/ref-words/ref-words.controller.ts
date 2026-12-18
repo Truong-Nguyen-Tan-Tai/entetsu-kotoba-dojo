@@ -7,7 +7,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { z } from 'zod';
-import { AdminGuard } from '../auth/admin.guard.js';
+import { EditorGuard } from '../auth/editor.guard.js';
 import { ApiException } from '../common/api-exception.js';
 import { isKanaText } from '../content/kana.js';
 import { RefWordsDto } from './ref-words.dto.js';
@@ -22,10 +22,12 @@ const kanaSchema = z
   .refine(isKanaText, 'Chỉ nhận hiragana, katakana')
   .optional();
 
-/** The owner's word list, for the content editor (docs/spec/07-content-editor.md, 7a+). Admins only. */
+/** The owner's word list, for the content editor (docs/spec/07-content-editor.md, 7a+). For whoever may use the editor. */
 @ApiTags('admin')
-@ApiForbiddenResponse({ description: 'FORBIDDEN: not an admin.' })
-@UseGuards(AdminGuard)
+@ApiForbiddenResponse({
+  description: 'FORBIDDEN: the editor is not open to this user.',
+})
+@UseGuards(EditorGuard)
 @Controller('admin/ref-words')
 export class RefWordsController {
   constructor(private readonly refWords: RefWordsService) {}

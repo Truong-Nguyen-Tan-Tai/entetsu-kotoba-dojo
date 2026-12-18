@@ -18,6 +18,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { AdminGuard } from '../auth/admin.guard.js';
+import { EditorGuard } from '../auth/editor.guard.js';
+import { ApiException } from '../common/api-exception.js';
 import type { AuthUser } from '../auth/auth-user.js';
 import {
   AdminGroupDto,
@@ -44,10 +46,14 @@ import {
 } from './content-admin.schemas.js';
 import { ContentAdminService } from './content-admin.service.js';
 
-/** The content editor's API (docs/spec/07-content-editor.md). Admins only. */
+/**
+ * The content editor's API (docs/spec/07-content-editor.md). Admins, and everyone signed in
+ * while `CONTENT_EDIT_OPEN=1` (`EditorGuard`); new lessons, publishing, renaming and hiding
+ * words are for admins only (`AdminGuard`, "Mở soạn bài").
+ */
 @ApiTags('admin')
-@ApiForbiddenResponse({ description: 'FORBIDDEN: not an admin.' })
-@UseGuards(AdminGuard)
+@ApiForbiddenResponse({ description: 'FORBIDDEN: not allowed to this user.' })
+@UseGuards(EditorGuard)
 @Controller('admin')
 export class ContentAdminController {
   constructor(private readonly editor: ContentAdminService) {}
@@ -60,6 +66,7 @@ export class ContentAdminController {
   }
 
   @Post('lessons')
+  @UseGuards(AdminGuard)
   @ApiBody({ type: CreateLessonRequestDto })
   @ApiCreatedResponse({ type: AdminLessonDto, description: 'A draft.' })
   createLesson(
@@ -69,6 +76,7 @@ export class ContentAdminController {
   }
 
   @Patch('lessons/:id')
+  @UseGuards(AdminGuard)
   @ApiBody({ type: UpdateLessonRequestDto })
   @ApiOkResponse({ type: AdminLessonDto })
   @ApiNotFoundResponse()
@@ -91,6 +99,7 @@ export class ContentAdminController {
   }
 
   @Patch('groups/:id')
+  @UseGuards(AdminGuard)
   @ApiBody({ type: GroupRequestDto })
   @ApiOkResponse({ type: AdminGroupDto })
   @ApiNotFoundResponse()
@@ -128,6 +137,9 @@ export class ContentAdminController {
     @Body({ schema: updateWordSchema }) body: UpdateWord,
     @CurrentUser() user: AuthUser,
   ): Promise<AdminWordDto> {
+    if (body.isActive !== undefined && user.role !== 'admin') {
+      throw new ApiException(403, 'FORBIDDEN', 'Chỉ quản trị viên được ẩn từ');
+    }
     return this.editor.updateWord(id, body, user.id);
   }
 }

@@ -72,6 +72,12 @@ export class AuthUserDto {
   role: string;
 
   @ApiProperty({
+    description:
+      'May use the content editor: an admin, or anyone while CONTENT_EDIT_OPEN=1.',
+  })
+  canEdit: boolean;
+
+  @ApiProperty({
     description: 'Old localStorage progress already imported (phase 1c).',
   })
   localImported: boolean;

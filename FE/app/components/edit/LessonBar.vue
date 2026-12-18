@@ -7,8 +7,8 @@
           <option v-for="o in lessonOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
         </select>
       </label>
-      <button v-if="!addingLesson" class="btn ghost sm" type="button" @click="openLesson">+ Bài mới</button>
-      <form v-else class="einline" @submit.prevent="createLesson">
+      <button v-if="isAdmin && !addingLesson" class="btn ghost sm" type="button" @click="openLesson">+ Bài mới</button>
+      <form v-else-if="isAdmin" class="einline" @submit.prevent="createLesson">
         <label class="fld">
           <span>Tên bài {{ nextNo }}</span>
           <input v-model="newLesson" v-autofocus maxlength="100" placeholder="Ví dụ: Thời gian">
@@ -37,9 +37,9 @@
     </div>
 
     <p v-if="lessonId !== null" class="estate">
-      <span class="etag" :class="{ draft }">{{ draft ? 'Nháp: chỉ bạn thấy' : 'Đã xuất bản' }}</span>
+      <span class="etag" :class="{ draft }">{{ draft ? 'Nháp: người học chưa thấy' : 'Đã xuất bản' }}</span>
       {{ wordCount }} từ
-      <button v-if="draft" class="btn sm" type="button" :disabled="busy || !wordCount" @click="publish">Xuất bản</button>
+      <button v-if="draft && isAdmin" class="btn sm" type="button" :disabled="busy || !wordCount" @click="publish">Xuất bản</button>
     </p>
   </section>
 </template>
@@ -47,6 +47,6 @@
 <script setup lang="ts">
 const {
   lessonOptions, lessonId, groupOptions, groupId, draft, wordCount, nextNo, newLesson, newGroup, addingLesson, addingGroup,
-  openLesson, closeLesson, openGroup, closeGroup, createLesson, createGroup, publish, busy,
+  openLesson, closeLesson, openGroup, closeGroup, createLesson, createGroup, publish, busy, isAdmin,
 } = useEditLessonBar()
 </script>

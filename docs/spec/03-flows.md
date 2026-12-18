@@ -54,6 +54,33 @@ Hai người đăng ký cùng lúc với cùng họ tên hoặc cùng username: 
 
 **Có người đăng ký nhầm tên người khác:** người thật sẽ gặp lỗi `EMPLOYEE_ALREADY_REGISTERED` và báo người quản lý. Người quản lý xóa tài khoản sai trong DB (tiến độ của tài khoản đó bị xóa theo), người thật đăng ký lại.
 
+### Đăng ký tự do (cờ `REGISTER_OPEN`, chờ duyệt)
+
+Chủ dự án yêu cầu 18/12/2026: có công tắc cho người **không có trong danh sách nhân viên** cũng đăng ký được.
+
+- Bật: `REGISTER_OPEN=1` trong `.env` của BE rồi restart. Tắt: xóa dòng đó rồi restart. Tắt rồi thì tài khoản đã tạo vẫn đăng nhập bình thường, chỉ không ai đăng ký tự do thêm được.
+- Tên **có** trong danh sách: như cũ (lời chào, trình độ, lời chúc theo danh sách).
+- Tên **không** có trong danh sách, khi cờ bật: BE tạo luôn một dòng `employees` cho người đó lúc đăng ký (bước 2), rồi tạo tài khoản như thường:
+
+| Cột | Giá trị |
+|---|---|
+| `full_name`, `name_key` | Tên đã gõ |
+| `greeting_name` | `bạn` + chữ cuối của tên: `Trương Văn Nam` → `bạn Nam` |
+| `level` | `N5` (đai trắng) |
+| `welcome_message` | NULL: lời chúc chọn ngẫu nhiên như mục "Chọn lời chúc" |
+| `self_registered` | **cột mới**, `1`: biết ai tự đăng ký |
+
+- Bước 1 (`check-name`) trả thêm `listed: false`; bước 2 hiện "Chào bạn Nam! Tên bạn chưa có trong danh sách nhân viên, vẫn đăng ký được."
+- Tên có trong danh sách nhưng `is_active = 0` (đã nghỉ): vẫn `404 EMPLOYEE_NOT_FOUND`, kể cả khi cờ bật.
+- Sau này thêm người đó vào file danh sách rồi chạy `seed:employees`: lệnh cập nhật đúng dòng đó theo tên (lời chào, trình độ thật) và đặt `self_registered = 0`.
+
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| H1 | Người ngoài danh sách: lời chào `bạn <tên>`, trình độ N5? | Có |
+| H2 | Thêm cột `employees.self_registered` để biết ai tự đăng ký? | Có |
+| H3 | Bước 2 có dòng báo "tên chưa có trong danh sách"? | Có |
+| H4 | Người đã nghỉ (`is_active = 0`) vẫn bị chặn khi cờ bật? | Có |
+
 ## 2. Đăng nhập và phiên
 
 **Đăng nhập:**

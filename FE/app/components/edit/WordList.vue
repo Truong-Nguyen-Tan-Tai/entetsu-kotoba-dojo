@@ -30,7 +30,7 @@
           <span class="emean">{{ r.word.meaning }}<small>{{ r.word.romaji }} · {{ r.group }}</small></span>
           <span class="eact">
             <button class="linkbtn" type="button" @click="startEdit(r.word)">Sửa</button>
-            <button class="linkbtn" type="button" :disabled="busy" @click="toggleActive(r.word)">{{ r.word.isActive ? 'Ẩn' : 'Hiện lại' }}</button>
+            <button v-if="isAdmin" class="linkbtn" type="button" :disabled="busy" @click="toggleActive(r.word)">{{ r.word.isActive ? 'Ẩn' : 'Hiện lại' }}</button>
           </span>
         </template>
       </li>
@@ -39,5 +39,5 @@
 </template>
 
 <script setup lang="ts">
-const { rows, editing, isEditing, groupOptions, startEdit, cancelEdit, saveEdit, toggleActive, busy } = useEditWordList()
+const { rows, editing, isEditing, groupOptions, startEdit, cancelEdit, saveEdit, toggleActive, busy, isAdmin } = useEditWordList()
 </script>

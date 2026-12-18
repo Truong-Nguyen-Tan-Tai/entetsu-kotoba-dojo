@@ -18,7 +18,7 @@ Ba menu riêng:
 
 | # | Quyết định | Lý do |
 |---|---|---|
-| C1 | **Chỉ `role = admin` được nhập và sửa** (chủ dự án quyết định 2026-12-17). Người khác không thấy các menu này; gọi API soạn bài thì nhận `403 FORBIDDEN` | Nội dung 18 người cùng học: một người gõ sai là cả nhóm học sai. Muốn cho thêm người thì đổi `role` của họ |
+| C1 | **Chỉ `role = admin` được nhập và sửa** (chủ dự án quyết định 2026-12-17). Từ 18/12/2026 có thể tạm mở cho mọi người bằng cờ `CONTENT_EDIT_OPEN` (mục "Mở soạn bài cho mọi người"). Người khác không thấy các menu này; gọi API soạn bài thì nhận `403 FORBIDDEN` | Nội dung 18 người cùng học: một người gõ sai là cả nhóm học sai. Muốn cho thêm người thì đổi `role` của họ |
 | C2 | **Gõ romaji, app đổi sang kana** ngay khi gõ. Chữ thường ra hiragana, CHỮ HOA ra katakana, `-` ra `ー`; có nút gạt Hiragana/Katakana | Chủ dự án chưa quen gõ bàn phím tiếng Nhật |
 | C3 | Dùng thư viện **wanakana** (MIT) để đổi romaji ↔ kana, ở cả FE (ô nhập) và BE (BE tự sinh `romaji` từ kana khi lưu) | Thư viện phổ biến, xử lý đủ `っ`, `ん`, `ー`, katakana. Một nguồn quy tắc cho cả hai phía, nên romaji lưu trong DB luôn khớp với kana |
 | C4 | **Không nhập kanji**: từ nhập qua app chỉ có kana (`SHOW_KANJI = false` từ trước). Từ cũ có kanji trong `markup` thì chỉ sửa được nghĩa và nhóm, không sửa chữ, để không mất kanji | Người học ở N5–N4 |
@@ -226,6 +226,25 @@ Migration mới xóa luôn các bảng `dict_*` của bản JMdict nếu đã c�
 - Gõ romaji `kaisha` thấy `✓ Có trong danh sách: Công ty (N5)`.
 - Tài khoản không phải admin gọi `/api/admin/ref-words` nhận 403.
 - Không còn bảng `dict_*`, lệnh `dict:import` và dòng ghi nguồn JMdict.
+
+## Mở soạn bài cho mọi người (cờ `CONTENT_EDIT_OPEN`)
+
+Chủ dự án quyết định 18/12/2026: có thể tạm mở màn soạn bài cho mọi người cùng nhập từ. Sửa C1: quyền soạn bài là `role = admin` **hoặc** cờ đang bật.
+
+- Bật: thêm dòng `CONTENT_EDIT_OPEN=1` vào `.env` của BE rồi restart. Tắt: xóa dòng đó (hoặc để giá trị khác `1`) rồi restart. Không phải sửa code, không phải deploy lại.
+- `user` trong API đăng nhập (`/api/auth/me`…) có thêm `canEdit`: `true` khi là admin hoặc cờ đang bật. FE dùng `canEdit` để hiện hàng "Soạn bài" và cho vào `/ja/edit/…`.
+- Đai không đổi: đai sư phụ vẫn chỉ của admin.
+- Mỗi lần sửa từ vẫn ghi `updated_by`, `updated_at`, nên biết ai sửa gì.
+
+| Việc | Admin | Người khác khi cờ bật |
+|---|---|---|
+| Xem bài (cả bài nháp), tìm theo nghĩa | ✅ | ✅ |
+| Thêm từ, sửa từ (kana, nghĩa, nhóm) | ✅ | ✅ |
+| Thêm nhóm | ✅ | ✅ |
+| Tạo bài mới, đổi tên bài, **xuất bản**, đổi tên nhóm | ✅ | ❌ `403 FORBIDDEN` (FE ẩn nút) |
+| Ẩn / hiện lại từ | ✅ | ❌ `403 FORBIDDEN` (FE ẩn nút) |
+
+Như vậy mọi người chỉ nhập vào bài có sẵn (kể cả bài nháp); admin xem lại rồi mới xuất bản cho cả nhóm.
 
 ## Bản quyền
 
