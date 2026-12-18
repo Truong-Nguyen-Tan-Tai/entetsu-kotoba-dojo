@@ -1,6 +1,6 @@
 # 07. Soạn bài: nhập từ mới, số đếm, mẫu câu
 
-Trạng thái: **đã duyệt** (18/12/2026, E1–E6 theo đề xuất). **7a đã code** (Nhập từ mới, quyền admin, `user:set-role`, `content:export`); 7b, 7c chưa làm.
+Trạng thái: **đã duyệt** (18/12/2026, E1–E6 theo đề xuất). **7a đã code** (Nhập từ mới, quyền admin, `user:set-role`, `content:export`); 7b, 7c chưa làm. Mục **7a+ (tìm từ theo nghĩa tiếng Việt)** đã duyệt (18/12/2026, G1–G5 theo đề xuất) và **đã code**; phần JMdict làm trước đó đã gỡ.
 
 ## Mục tiêu
 
@@ -159,6 +159,74 @@ API học (`GET /api/courses/:code/lessons`) thay đổi:
 - Mỗi bài thêm `kind`, `patterns: [{ id, structure, meaning, note, examples }]`.
 - Mỗi từ thêm `note`, `irregular`, và `verbForms` nếu có.
 
+## 7a+. Tìm từ theo nghĩa tiếng Việt
+
+Thay cho bản kiểm tra bằng JMdict (đã code ngày 18/12/2026, chủ dự án quyết định bỏ cùng ngày: JMdict chỉ có nghĩa tiếng Anh, lại phải ghi nguồn và cập nhật hằng tháng).
+
+### Vấn đề
+
+Gõ romaji đôi khi ra kana khác với từ định nhập (`konnya` ra `こんにゃ`, `sensee` ra `せんせえ`). Chủ dự án có sẵn danh sách từ N5–N3 tự soạn, gồm nghĩa tiếng Việt, kana và romaji. Tìm theo nghĩa rồi bấm chọn thì không phải gõ romaji, nên không lệch.
+
+### Nguồn dữ liệu
+
+| | |
+|---|---|
+| File | Các file Markdown `Tu-vung-N5-…md`, `…N4…`, `…N3…` do chủ dự án soạn, để trong thư mục `dictionary/` ở gốc repo. Thư mục này **không vào git** (`.gitignore`) |
+| Dạng dòng | Bảng `\| Tiếng Việt \| Tiếng Nhật \| Romaji \| Đọc \|`. Cột Tiếng Nhật viết `会社（かいしゃ）`, `休み（やすみ）`, `お待（ま）ちください` hoặc chỉ kana (`パソコン`) |
+| Lấy gì | **Nghĩa tiếng Việt** (cột 1), **kana** (tách từ cột 2: thay chữ Hán và phần ngay sau nó bằng cách đọc trong ngoặc), **cấp** (N5/N4/N3, lấy từ tên file), **chủ đề** (tiêu đề `##` phía trên bảng). Romaji tự sinh từ kana như khi lưu từ (C3), không lấy cột Romaji của file. **Không lấy kanji** (C4) và cột "Đọc" |
+| Dòng không đọc được | Kana tách ra còn chữ Hán hoặc chữ Latin (ví dụ `ICカード`, bảng kính ngữ ghi `いらっしゃる – i-rát-sa-rư`, bảng hậu tố `〜さん`): bỏ qua và **in ra** khi import để sửa file |
+
+Lệnh `npm run vocab:import -- <thư mục>`: đọc mọi file `.md` trong thư mục, **xóa hết rồi ghi lại** (sửa file thì chạy lại). In ra số từ mỗi file, các dòng bỏ qua, và các kana trùng nhau giữa các file (chỉ để biết, vẫn nạp).
+
+### Dữ liệu
+
+Bảng mới **`ref_words`** (từ tham khảo, không phải nội dung học; người học không thấy):
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | INT UNSIGNED PK AUTO_INCREMENT | Đổi mỗi lần import, không ai lưu |
+| level | VARCHAR(5) | `N5`, `N4`, `N3` |
+| topic | VARCHAR(100) | Chủ đề: "Công ty & văn phòng" |
+| meaning | VARCHAR(200) | Nghĩa tiếng Việt, giữ nguyên chữ trong file |
+| meaning_key | VARCHAR(200) | Nghĩa viết thường, bỏ dấu, `đ` → `d`: để tìm `cong ty` |
+| kana | VARCHAR(100), collation `utf8mb4_bin` | Có index. So sánh đúng từng ký tự (collation mặc định coi は, ば, ぱ là một) |
+| romaji | VARCHAR(100) | Sinh từ kana |
+
+Migration mới xóa luôn các bảng `dict_*` của bản JMdict nếu đã có.
+
+### Màn hình (Nhập từ mới)
+
+1. **Ô "Tìm theo nghĩa"** ở đầu form thêm từ. Gõ `công ty` (hoặc không dấu `cong ty`) thì hiện tối đa 8 dòng: `かいしゃ · kaisha · Công ty · N5`, mỗi dòng có nút **Dùng**. Kết quả: nghĩa trùng hẳn lên trước, rồi nghĩa bắt đầu bằng chữ đã gõ, rồi nghĩa có chứa chữ đã gõ. Gõ romaji hoặc kana vào ô này cũng tìm được.
+2. **Dùng**: điền **kana vào ô romaji** (ô giữ nguyên kana) và **nghĩa vào ô nghĩa**, rồi focus ô nghĩa để sửa nếu muốn. Chưa lưu: vẫn bấm Lưu (Enter) như thường, nên cảnh báo trùng và hỏi nhanh vẫn chạy.
+3. **Gõ romaji như cũ** thì dưới ô kana hiện: `✓ Có trong danh sách: Công ty (N5)` nếu kana khớp một từ trong danh sách; không khớp thì không hiện gì (danh sách chỉ ~650 từ, nên không báo "sai").
+4. Chưa import danh sách: ô tìm hiện "Chưa có danh sách từ", mọi thứ khác như cũ.
+
+### API
+
+| Method | Path | Mục đích |
+|---|---|---|
+| GET | `/api/admin/ref-words?q=công ty` | Chỉ admin. `q` 1–50 ký tự. Tìm trong nghĩa (không phân biệt hoa thường, có dấu hay không), romaji (bắt đầu bằng) và kana. Trả `{ loaded, words: [{ kana, romaji, meaning, level, topic }] }`, tối đa 8 |
+| GET | `/api/admin/ref-words?kana=かいしゃ` | Chỉ admin. Các từ có đúng kana này (cho mục 3) |
+
+### Câu hỏi (đã duyệt theo đề xuất)
+
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| G1 | Tìm không dấu (`cong ty` ra "Công ty")? | Có |
+| G2 | **Dùng** điền cả kana lẫn nghĩa (sửa được trước khi lưu)? | Có |
+| G3 | Gõ romaji thì báo `✓ Có trong danh sách` khi khớp? | Có |
+| G4 | Ô tìm chỉ ở form **thêm** từ, không ở form sửa? | Có (sửa thì đã có kana) |
+| G5 | Lưu chủ đề và cấp để sau này lọc ("chỉ N5", "Công ty & văn phòng")? Đợt này chỉ hiện nhãn cấp | Có |
+
+### Nghiệm thu
+
+- Chưa import: màn nhập từ như cũ, ô tìm báo chưa có danh sách.
+- `npm run vocab:import -- ../dictionary` in khoảng 640 từ, liệt kê các dòng bỏ qua.
+- Gõ `cong ty` thấy `かいしゃ · Công ty · N5`; bấm Dùng thì ô kana là `かいしゃ`, ô nghĩa là `Công ty`; Enter lưu được, romaji trong DB là `kaisha`.
+- Gõ romaji `kaisha` thấy `✓ Có trong danh sách: Công ty (N5)`.
+- Tài khoản không phải admin gọi `/api/admin/ref-words` nhận 403.
+- Không còn bảng `dict_*`, lệnh `dict:import` và dòng ghi nguồn JMdict.
+
 ## Bản quyền
 
 - Từ vựng, số đếm, thứ, ngày, tháng là ngôn ngữ, không ai giữ bản quyền.
@@ -170,6 +238,7 @@ API học (`GET /api/courses/:code/lessons`) thay đổi:
 | Đợt | Nội dung |
 |---|---|
 | 7a ✅ | Quyền admin (C1), migration, ô nhập romaji, **Nhập từ mới** (bài nháp, xuất bản, hỏi nhanh), hàng "Soạn bài" ở trang chủ (2 ô còn lại hiện "Sắp ra mắt"), `user:set-role`, `content:export` |
+| 7a+ ✅ | Tìm từ theo nghĩa tiếng Việt từ danh sách tự soạn: bảng `ref_words`, `vocab:import`, ô "Tìm theo nghĩa"; bỏ phần JMdict |
 | 7b | **Nhập số đếm** và chủ đề "Số đếm" ở phần học |
 | 7c | **Nhập mẫu câu** (cấu trúc câu, chia động từ) và thẻ "Mẫu câu" ở phần học |
 | Sau | Bài luyện mẫu câu, chia động từ |

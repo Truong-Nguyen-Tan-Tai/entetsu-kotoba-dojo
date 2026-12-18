@@ -182,6 +182,10 @@ Loại từ, ví dụ câu: chưa thêm cột vì dữ liệu chưa có. Thêm b
 
 Kana nằm ở `FE/app/data/ja/kana.ts`. Trong DB, một chữ kana được nhận diện bằng chính ký tự của nó (`ア`, `あ`, `キャ`). Hiragana và katakana là ký tự khác nhau nên không trùng.
 
+### Danh sách từ tham khảo: `ref_words`
+
+Danh sách từ N5–N3 do chủ dự án soạn, dùng để tìm theo nghĩa trong màn soạn bài; không phải nội dung học, người học không thấy. Chỉ lệnh `npm run vocab:import` ghi (xóa hết rồi ghi lại); không có khóa ngoại. Cột và lý do: [07-content-editor.md](07-content-editor.md), mục 7a+. `kana` dùng collation `utf8mb4_bin`, vì collation mặc định coi は, ば, ぱ và hiragana, katakana là bằng nhau.
+
 ## Nhóm 2: Người dùng
 
 ### `employees`

@@ -21,6 +21,8 @@ const error = ref('')
 const notice = ref('')
 /** Bumped after a save, so the romaji box is mounted again and takes the focus. */
 const focusKey = ref(0)
+/** Bumped when a word of the list fills the form (spec 07, 7a+), so the meaning box takes the focus. */
+const meaningFocus = ref(0)
 /** Learners' content changed (a published lesson): reload it when leaving the editor. */
 let changed = false
 
@@ -239,6 +241,7 @@ export function useWordEditor() {
     error,
     notice,
     focusKey,
+    meaningFocus,
     form,
     kanaPreview,
     editing,

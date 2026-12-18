@@ -19,6 +19,8 @@ import { WelcomeMessage } from '../src/users/welcome-message.entity.js';
 import { AdminGuard } from '../src/auth/admin.guard.js';
 import { ContentAdminController } from '../src/content-admin/content-admin.controller.js';
 import { ContentAdminService } from '../src/content-admin/content-admin.service.js';
+import { RefWordsController } from '../src/ref-words/ref-words.controller.js';
+import { RefWordsService } from '../src/ref-words/ref-words.service.js';
 
 // The real HTTP stack (global guard, session cookie, AuthSessionStore, errors), with the
 // tables replaced by in-memory fakes so it runs without MySQL.
@@ -76,6 +78,7 @@ describe('Auth (e2e)', () => {
   let sessions: ReturnType<typeof fakeSessions>;
   let user: User;
   const editor = { findLessons: vi.fn(), createWord: vi.fn() };
+  const refWords = { search: vi.fn(), byKana: vi.fn() };
 
   beforeEach(async () => {
     vi.resetAllMocks();
@@ -110,10 +113,16 @@ describe('Auth (e2e)', () => {
         }),
         ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
       ],
-      controllers: [AppController, AuthController, ContentAdminController],
+      controllers: [
+        AppController,
+        AuthController,
+        ContentAdminController,
+        RefWordsController,
+      ],
       providers: [
         AdminGuard,
         { provide: ContentAdminService, useValue: editor },
+        { provide: RefWordsService, useValue: refWords },
         AuthService,
         AuthSessionStore,
         SessionAuth,
@@ -192,6 +201,36 @@ describe('Auth (e2e)', () => {
         expect.objectContaining({ kana: 'かいしゃ', meaning: 'công ty' }),
         7,
       );
+    });
+
+    it('searches the word list for admins only', async () => {
+      const agent = await signedIn();
+      await agent
+        .get('/api/admin/ref-words')
+        .query({ q: 'cong ty' })
+        .expect(403);
+
+      user.role = 'admin';
+      refWords.search.mockResolvedValue({ loaded: true, words: [] });
+      refWords.byKana.mockResolvedValue({ loaded: true, words: [] });
+      await agent
+        .get('/api/admin/ref-words')
+        .query({ q: 'cong ty' })
+        .expect(200);
+      expect(refWords.search).toHaveBeenCalledWith('cong ty');
+      await agent
+        .get('/api/admin/ref-words')
+        .query({ kana: 'かいしゃ' })
+        .expect(200);
+      expect(refWords.byKana).toHaveBeenCalledWith('かいしゃ');
+
+      const none = await agent.get('/api/admin/ref-words').expect(400);
+      expect(none.body.code).toBe('VALIDATION_FAILED');
+      const latin = await agent
+        .get('/api/admin/ref-words')
+        .query({ kana: 'kaisha' })
+        .expect(400);
+      expect(latin.body.code).toBe('VALIDATION_FAILED');
     });
   });
 

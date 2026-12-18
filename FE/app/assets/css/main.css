@@ -376,6 +376,14 @@ main.edit{max-width:1200px}
 .kinsw{flex:none;min-width:64px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--muted);font-weight:800;font-size:15px;cursor:pointer}
 .kinsw.on{border-color:var(--pri);background:var(--prisoft);color:var(--pri)}
 .kinout{margin:0;min-height:40px;font-size:28px;font-weight:700;color:var(--pri);line-height:1.4}.kinout.un{color:var(--muted)}
+/* Owner's word list in the editor (spec 07, 7a+) */
+.klisted{margin:0;font-size:15px;color:var(--muted)}
+.rsearch{display:grid;gap:8px;padding-bottom:14px;border-bottom:2px dashed var(--line)}
+.rlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:var(--prisoft)}
+.rrow .kana{font-size:20px;color:var(--pri)}
+.rmean{display:grid}.rmean small{color:var(--muted)}
+.rlv{padding:2px 8px;border-radius:999px;border:2px solid var(--line);font-size:13px;font-weight:700;color:var(--muted)}
 .elist h2{margin-bottom:10px}
 .ewords{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;max-height:70vh;overflow:auto}
 .ewords li{display:grid;grid-template-columns:minmax(90px,auto) minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;background:var(--soft)}

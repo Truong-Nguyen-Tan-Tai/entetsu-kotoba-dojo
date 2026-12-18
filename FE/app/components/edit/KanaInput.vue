@@ -10,6 +10,7 @@
       </button>
     </div>
     <p class="kinout kana" :class="{ un: unfinished }" aria-live="polite">{{ kana || '…' }}</p>
+    <p v-if="listed" class="klisted"><span class="c-ok">✓ Có trong danh sách:</span> {{ listed }}</p>
   </div>
 </template>
 
@@ -17,10 +18,11 @@
 /**
  * Romaji in, kana out (docs/spec/07-content-editor.md, "Ô nhập romaji"): lower case gives
  * hiragana, UPPER CASE katakana, `-` gives ー; the switch turns everything into katakana.
- * A new `focusKey` mounts the input again, which focuses it (after each save).
+ * Kana typed or filled in stays as it is. A new `focusKey` mounts the input again, which
+ * focuses it (after each save). With `check`, says when the kana is on the word list (7a+).
  */
-defineProps<{ label: string, placeholder?: string, autofocus?: boolean, focusKey?: number }>()
+const props = defineProps<{ label: string, placeholder?: string, autofocus?: boolean, focusKey?: number, check?: boolean }>()
 const romaji = defineModel<string>()
 const katakana = defineModel<boolean>('katakana')
-const { kana, unfinished, toggle } = useEditKanaInput(romaji, katakana)
+const { kana, unfinished, listed, toggle } = useEditKanaInput(romaji, katakana, props)
 </script>

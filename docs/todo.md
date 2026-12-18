@@ -13,8 +13,13 @@ Ghi theo ngày, mới nhất ở trên. Đánh dấu `[x]` khi xong; việc chư
 - [x] Sửa lỗi `read ECONNRESET` khi kết nối MySQL để lâu.
 - [x] Chốt làm Soạn bài trước bảng xếp hạng; mẫu câu là menu riêng. Viết và duyệt `spec/07-content-editor.md`.
 - [x] Soạn bài 7a: Nhập từ mới (BE + FE), quyền admin, lệnh `user:set-role` và `content:export`.
+- [x] Soạn bài 7a+: tìm từ theo nghĩa tiếng Việt từ 3 file N5–N3 tự soạn (thư mục `dictionary/`, không vào git), lệnh `vocab:import`. Bỏ JMdict.
 
 ### Cần làm
+
+- [ ] Chạy thử 7a+: khởi động lại BE (migration `RefWords`), `npm run build` rồi `npm run vocab:import -- ../dictionary`; ở màn Nhập từ mới gõ `cong ty` ở ô "Tìm theo nghĩa", bấm Dùng, lưu; gõ romaji `kaisha` xem dòng ✓.
+- [ ] Sửa 14 dòng `vocab:import` bỏ qua (bảng kính ngữ N4, bảng hậu tố 〜さん, `ICカード`, `ブー / ヴォー`) nếu muốn có trong danh sách.
+- [ ] Deploy: đưa thư mục `dictionary/` lên server (ngoài git) rồi chạy `vocab:import` ở đó.
 
 - [ ] Chạy thử: đăng ký bằng tên trong danh sách, xem đai ở bước 2, ở cửa chào (`/?door`) và ở Cài đặt; thử cả chế độ sáng và tối.
 - [ ] Chạy thử 7a: đặt quyền admin cho tài khoản của mình, tạo bài 4 (nháp), nhập vài từ, thử hỏi nhanh, sửa, ẩn, xuất bản.

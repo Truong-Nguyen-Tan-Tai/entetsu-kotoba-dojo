@@ -44,6 +44,7 @@ npm run seed:employees -- <file.json>                 # load the employee list f
 npm run user:reset-password -- <username>             # set and print a temporary password, end their sessions
 npm run user:set-role -- <username> admin|learner     # give or take the content editor's rights
 npm run content:export -- <file.json>                 # back up all content (drafts, hidden words) to a file outside the repo
+npm run vocab:import -- <folder>                      # load the owner's word lists (.md tables, ../dictionary, not in git) into ref_words; replaces them
 npm run migration:generate -- src/migrations/<Name>   # after changing an entity; read the SQL before committing
 npm test && npm run test:e2e && npm run lint
 ```
@@ -57,6 +58,7 @@ npm test && npm run test:e2e && npm run lint
 - **Users** (`src/users/`): `employees` (the hand-entered list, never in git), `welcome_messages`, `users`, `user_settings`.
 - **Content** (`src/content/`): `courses` → `lessons` → `lesson_groups` → `words`, served by `GET /api/courses` and `GET /api/courses/:code/lessons`. A word's `id` is assigned by hand and never reused or renumbered, because saved progress is keyed by it. The seed ids equal each word's index in the old built-in frontend list, so progress already saved in browsers still matches. Order within a lesson is `position`, not `id`.
 - **Content editor** (`src/content-admin/`, spec `../docs/spec/07-content-editor.md`): `/api/admin/…`, admins only (`AdminGuard` reads `request.user.role`, answers `403 FORBIDDEN`). New lessons start as drafts (`lessons.status`); the learners' API serves published lessons and active words only. Words are hidden (`is_active`), never deleted. A new word's id is `MAX(id) + 1` under `FOR UPDATE`; its romaji is made from the kana with wanakana (`src/content/kana.ts`), and the kana must be kana only (no kanji, no Latin). From now on new content is entered in the app; `seed/minna.json` stays at lessons 1–3.
+- **Word list** (`src/ref-words/`, spec 7a+): `GET /api/admin/ref-words?q=` searches the owner's N5–N3 list by Vietnamese meaning (tone marks optional, via `meaning_key`), romaji or kana; `?kana=` finds exact kana. Plain SQL on `ref_words` (`kana` is `utf8mb4_bin`: the default collation equates は/ば/ぱ and hiragana/katakana); only `vocab:import` writes it, parsing the Markdown tables with `parseVocabFile()` (`会社（かいしゃ）` → `かいしゃ`).
 - **Specs:** `../docs/spec/` (DB, API, flows). Change the spec with the code.
 - Swagger UI is on only when `NODE_ENV` is not `production`.
 - Responses are DTO classes with `@ApiProperty` (`*.dto.ts`), never entities, so the OpenAPI spec at `/api/docs-json` describes them and the frontend can generate types from it.

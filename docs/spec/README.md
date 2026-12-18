@@ -11,7 +11,7 @@ Tài liệu thiết kế của app. Đọc theo thứ tự:
 | [04-door-animation.md](04-door-animation.md) | Animation cửa shoji mở khi vào app |
 | [05-ui.md](05-ui.md) | Giao diện mới: màu xanh nhạt sáng/tối, header và menu sticky, trang chủ 4 ô |
 | [06-leaderboard.md](06-leaderboard.md) | Bảng xếp hạng ở trang chủ và trong lúc làm bài (bản nháp, chờ duyệt) |
-| [07-content-editor.md](07-content-editor.md) | Soạn bài trong app: nhập từ mới, số đếm, mẫu câu; chỉ admin (đã duyệt; 7a đã code) |
+| [07-content-editor.md](07-content-editor.md) | Soạn bài trong app: nhập từ mới, số đếm, mẫu câu; chỉ admin; tìm từ theo nghĩa tiếng Việt (đã duyệt; 7a, 7a+ đã code) |
 
 Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào theo spec này.
 
@@ -106,3 +106,8 @@ Phần giao diện không cần BE (1a++) làm trước đăng nhập. Phần c�
 | Q4 | Bảng xếp hạng tính điểm theo công thức nào? Bản nháp: 1 điểm/câu đúng, +5 khi một chữ/từ lần đầu đạt mục tiêu, +3 cho mỗi ngày có học. Cần BE tự chấm hay tiếp tục tin FE? | Bạn, ở giai đoạn 3 |
 | Q5 | TTS chạy trên máy người dùng, không chạy trên server. Máy Windows của mọi người đã có giọng đọc tiếng Nhật chưa? Nếu chưa, cần làm sẵn file audio | Bạn, ở giai đoạn 4 |
 | Q6 | Khi FE đọc từ vựng qua API, bản GitHub Pages không có BE nên trang từ vựng sẽ hỏng. Tắt workflow tự deploy Pages (chỉ chạy tay, hoặc xóa)? Đề xuất: tắt, server công ty là bản chính | Bạn, trước khi xong 1a |
+
+## 8. Nguồn dữ liệu
+
+- Danh sách từ N5–N3 dùng để tìm theo nghĩa trong màn soạn bài do chủ dự án soạn, để trong thư mục `dictionary/` (không vào git); xem [07-content-editor.md](07-content-editor.md), mục 7a+.
+- Đổi romaji sang kana bằng thư viện wanakana (MIT).

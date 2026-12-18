@@ -9,7 +9,7 @@
             <p class="ekana kana">{{ r.kana }}</p>
             <div v-if="!r.kanji" class="fld">
               <span>Kana mới <em>(để trống nếu giữ nguyên)</em></span>
-              <EditKanaInput v-model="editing.romaji" v-model:katakana="editing.katakana" label="Romaji mới" placeholder="romaji" />
+              <EditKanaInput v-model="editing.romaji" v-model:katakana="editing.katakana" label="Romaji mới" placeholder="romaji" check />
             </div>
             <p v-else class="ehint">Từ có kanji: chỉ sửa được nghĩa và nhóm.</p>
             <label class="fld"><span>Nghĩa</span><input v-model="editing.meaning" v-autofocus="r.kanji" maxlength="200"></label>

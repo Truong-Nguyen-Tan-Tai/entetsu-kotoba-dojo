@@ -127,3 +127,19 @@ export interface VocabWord {
   /** Whether the romaji can be typed as an answer (single word, not a phrase or pattern). */
   typ: boolean
 }
+
+/** A word of the owner's list (BE `RefWordDto`, docs/spec/07-content-editor.md, 7a+). */
+export interface RefWord {
+  kana: string
+  romaji: string
+  meaning: string
+  level: string
+  topic: string
+}
+
+/** `GET /api/admin/ref-words?q=…` or `?kana=…`. */
+export interface RefWords {
+  /** False until the list is imported on the server. */
+  loaded: boolean
+  words: RefWord[]
+}

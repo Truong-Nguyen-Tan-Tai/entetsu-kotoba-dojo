@@ -1,5 +1,5 @@
 /** View logic of the "Nhập từ mới" screen (`pages/ja/edit/words.vue`, `components/edit/`). */
-import type { AdminWord } from '~/data/types'
+import type { AdminWord, RefWord } from '~/data/types'
 import { QUIZ_EVERY, wordsOf } from './useWordEditor'
 
 /** The page: loads the lessons, and on leaving reloads learners' vocabulary if it changed. */
@@ -15,16 +15,71 @@ export function useEditWordsPage() {
   }
 }
 
-/** The romaji box: what the typed romaji gives as kana. */
-export function useEditKanaInput(romaji: Ref<string | undefined>, katakana: Ref<boolean | undefined>) {
+/** Wait this long after the last key before asking the word list. */
+const LOOKUP_DELAY_MS = 250
+
+/**
+ * Calls `fn` with the latest value of `source`, once it has not changed for a moment, and
+ * keeps only the answer for that latest value.
+ */
+function useDelayedLookup<T, R>(source: Ref<T>, fn: (value: T) => Promise<R | null>, skip: (value: T) => boolean) {
+  const result = ref<R | null>(null) as Ref<R | null>
+  let timer: ReturnType<typeof setTimeout> | undefined
+  watch(source, (value) => {
+    clearTimeout(timer)
+    result.value = null
+    if (skip(value)) return
+    timer = setTimeout(async () => {
+      const res = await fn(value)
+      if (source.value === value) result.value = res
+    }, LOOKUP_DELAY_MS)
+  }, { immediate: true })
+  onBeforeUnmount(() => clearTimeout(timer))
+  return result
+}
+
+/**
+ * The romaji box: what the typed romaji gives as kana and, with `check`, whether that kana
+ * is on the owner's word list (docs/spec/07-content-editor.md, 7a+, G3). Only a help.
+ */
+export function useEditKanaInput(
+  romaji: Ref<string | undefined>,
+  katakana: Ref<boolean | undefined>,
+  props: { check?: boolean },
+) {
   const kana = computed(() => romajiToKana((romaji.value ?? '').trim(), !!katakana.value))
+  const found = useDelayedLookup(kana, k => useRefWords().byKana(k), k => !props.check || !isKanaText(k))
   return {
     kana,
     /** Letters left over that are not kana yet (`k`, `ky`): the word is not finished. */
     unfinished: computed(() => !!kana.value && !isKanaText(kana.value)),
+    /** `Công ty (N5)`, when the kana is on the list. */
+    listed: computed(() => (found.value?.words ?? []).map(w => `${w.meaning} (${w.level})`).join(' · ')),
     toggle: () => { katakana.value = !katakana.value },
   }
 }
+
+/** "Tìm theo nghĩa" above the new word form (spec 07, 7a+): pick a word of the list. */
+export function useEditRefSearch() {
+  const ed = useWordEditor()
+  const q = ref('')
+  const found = useDelayedLookup(q, text => useRefWords().search(text.trim()), text => !text.trim())
+  return {
+    q,
+    loaded: computed(() => found.value?.loaded !== false),
+    searched: computed(() => !!found.value),
+    words: computed(() => found.value?.words ?? []),
+    /** Fills the form with the word (kana in the romaji box, which keeps kana as it is). */
+    use: (w: RefWord) => {
+      ed.form.romaji = w.kana
+      ed.form.katakana = false
+      ed.form.meaning = w.meaning
+      ed.meaningFocus.value++
+      q.value = ''
+    },
+  }
+}
+
 
 /** Lesson and group pickers, new lesson, new group, publish. */
 export function useEditLessonBar() {
@@ -92,6 +147,7 @@ export function useEditWordForm() {
   return {
     form: ed.form,
     focusKey: ed.focusKey,
+    meaningFocus: ed.meaningFocus,
     noGroup: computed(() => ed.groupId.value === null),
     ready: computed(() => isKanaText(ed.kanaPreview.value) && !!ed.form.meaning.trim() && ed.groupId.value !== null),
     duplicate,
