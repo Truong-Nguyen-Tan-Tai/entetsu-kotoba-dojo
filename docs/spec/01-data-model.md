@@ -136,8 +136,10 @@ Một "bản" của app. Hiện chỉ có `ja-vi`. Bản tiếng Việt cho ngư
 |---|---|---|---|
 | id | INT UNSIGNED | PK, AUTO_INCREMENT | |
 | course_id | SMALLINT UNSIGNED | FK → courses.id, NOT NULL | |
-| no | SMALLINT UNSIGNED | NOT NULL | Số bài trong giáo trình |
+| no | SMALLINT UNSIGNED | NOT NULL | Số bài trong giáo trình (1–99); chủ đề từ 100 |
 | title | VARCHAR(200) | NOT NULL | |
+| kind | ENUM('lesson','topic') | NOT NULL, mặc định 'lesson' | `topic`: chủ đề như "Số đếm" (07-content-editor) |
+| status | ENUM('draft','published') | NOT NULL, mặc định 'published' | Bài nháp chỉ thấy trong màn soạn bài |
 
 Index: `UNIQUE (course_id, no)`.
 
@@ -166,8 +168,13 @@ Index: `UNIQUE (lesson_id, position)`.
 | romaji | VARCHAR(255) | NULL | Bản `vi-ja` có thể không dùng |
 | meaning | VARCHAR(500) | NOT NULL | Nghĩa, viết bằng `ui_lang` của course |
 | audio_url | VARCHAR(500) | NULL | File audio dự phòng cho TTS (giai đoạn 4) |
+| note | VARCHAR(200) | NULL | Ghi chú, ví dụ cách đọc của số đếm |
+| irregular | BOOLEAN | NOT NULL, mặc định false | Cách đọc đặc biệt (ついたち), có nhãn ⚠ |
+| is_active | BOOLEAN | NOT NULL, mặc định true | Ẩn thay cho xóa: tiến độ lưu theo id |
+| updated_at | DATETIME | NULL | Lần sửa cuối trong màn soạn bài |
+| updated_by | INT UNSIGNED | FK → users.id, ON DELETE SET NULL, NULL | Ai sửa lần cuối |
 
-Index: `UNIQUE (lesson_id, position)`, `INDEX (group_id)`.
+Index: `UNIQUE (lesson_id, position)`, `INDEX (group_id)`. Các cột từ `note` trở xuống thêm bằng migration `ContentEditor` (07-content-editor, 7a).
 
 Loại từ, ví dụ câu: chưa thêm cột vì dữ liệu chưa có. Thêm bằng migration khi có dữ liệu.
 

@@ -12,7 +12,10 @@ import { Course } from './course.entity.js';
 import { LessonGroup } from './lesson-group.entity.js';
 import { Word } from './word.entity.js';
 
-/** One lesson of a course's textbook. */
+export type LessonKind = 'lesson' | 'topic';
+export type LessonStatus = 'draft' | 'published';
+
+/** One lesson of a course's textbook, or a topic such as "Số đếm" (kind 'topic', no from 100). */
 @Entity('lessons')
 @Index(['courseId', 'no'], { unique: true })
 export class Lesson {
@@ -32,6 +35,13 @@ export class Lesson {
 
   @Column({ length: 200 })
   title: string;
+
+  @Column({ type: 'enum', enum: ['lesson', 'topic'], default: 'lesson' })
+  kind: LessonKind;
+
+  /** A draft is seen only in the editor; learners see published lessons. */
+  @Column({ type: 'enum', enum: ['draft', 'published'], default: 'published' })
+  status: LessonStatus;
 
   @OneToMany(() => LessonGroup, (group) => group.lesson)
   groups: Relation<LessonGroup[]>;

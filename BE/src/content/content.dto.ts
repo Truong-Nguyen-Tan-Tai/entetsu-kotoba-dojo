@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import type { LessonKind } from './lesson.entity.js';
 
 export class CourseDto {
   @ApiProperty({ example: 'ja-vi' })
@@ -50,6 +51,19 @@ export class WordDto {
     description: 'Recorded pronunciation, if any.',
   })
   audioUrl: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'A short note, such as how a counting word is read.',
+  })
+  note: string | null;
+
+  @ApiProperty({
+    description:
+      'An irregular reading (ついたち for the 1st), flagged for learners.',
+  })
+  irregular: boolean;
 }
 
 export class LessonGroupDto {
@@ -75,6 +89,13 @@ export class LessonDto {
 
   @ApiProperty({ example: 'Giới thiệu bản thân' })
   title: string;
+
+  @ApiProperty({
+    enum: ['lesson', 'topic'],
+    description:
+      "A textbook lesson, or a topic such as 'Số đếm' (no from 100).",
+  })
+  kind: LessonKind;
 
   @ApiProperty({ type: [LessonGroupDto] })
   groups: LessonGroupDto[];

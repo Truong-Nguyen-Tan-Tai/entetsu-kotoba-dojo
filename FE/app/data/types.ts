@@ -55,6 +55,8 @@ export interface ApiLesson {
   id: number
   no: number
   title: string
+  /** A textbook lesson, or a topic such as "Số đếm" (no from 100). Missing from older backends. */
+  kind?: 'lesson' | 'topic'
   groups: {
     id: number
     /** Order within the lesson, from 0. */
@@ -70,8 +72,40 @@ export interface ApiLesson {
       romaji: string | null
       meaning: string
       audioUrl: string | null
+      note?: string | null
+      irregular?: boolean
     }[]
   }[]
+}
+
+/** A word in the editor (BE `AdminWordDto`, docs/spec/07-content-editor.md): hidden ones included. */
+export interface AdminWord {
+  id: number
+  groupId: number
+  position: number
+  markup: string
+  romaji: string | null
+  meaning: string
+  note: string | null
+  irregular: boolean
+  isActive: boolean
+}
+
+export interface AdminGroup {
+  id: number
+  position: number
+  name: string
+  words: AdminWord[]
+}
+
+/** `GET /api/admin/courses/:code/lessons`: drafts included. */
+export interface AdminLesson {
+  id: number
+  no: number
+  title: string
+  kind: 'lesson' | 'topic'
+  status: 'draft' | 'published'
+  groups: AdminGroup[]
 }
 
 export interface VocabWord {

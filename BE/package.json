@@ -24,7 +24,9 @@
     "migration:revert": "typeorm migration:revert -d dist/database/data-source.js",
     "seed": "node dist/seed/seed.js",
     "seed:employees": "node dist/seed/seed-employees.js",
-    "user:reset-password": "node dist/seed/reset-password.js"
+    "user:reset-password": "node dist/seed/reset-password.js",
+    "user:set-role": "node dist/seed/set-role.js",
+    "content:export": "node dist/seed/export-content.js"
   },
   "dependencies": {
     "@nestjs/authentication": "^1.0.0",
@@ -38,6 +40,7 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "typeorm": "^1.1.4",
+    "wanakana": "^5.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

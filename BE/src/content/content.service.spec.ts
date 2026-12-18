@@ -19,6 +19,8 @@ const lesson = {
   courseId: 1,
   no: 1,
   title: 'Giới thiệu bản thân',
+  kind: 'lesson',
+  status: 'published',
   groups: [
     {
       id: 100,
@@ -35,6 +37,22 @@ const lesson = {
           romaji: 'watashi',
           meaning: 'tôi',
           audioUrl: null,
+          note: null,
+          irregular: false,
+          isActive: true,
+        },
+        {
+          id: 1,
+          lessonId: 10,
+          groupId: 100,
+          position: 1,
+          markup: 'あなた',
+          romaji: 'anata',
+          meaning: 'bạn',
+          audioUrl: null,
+          note: null,
+          irregular: false,
+          isActive: false,
         },
       ],
     },
@@ -68,7 +86,7 @@ describe('ContentService', () => {
     );
   });
 
-  it('returns lessons → groups → words in the API shape and order', async () => {
+  it('returns published lessons → groups → active words in the API shape and order', async () => {
     courses.findOneBy.mockResolvedValue(course);
     lessons.find.mockResolvedValue([lesson]);
     await expect(service.findLessons('ja-vi')).resolves.toEqual([
@@ -76,6 +94,7 @@ describe('ContentService', () => {
         id: 10,
         no: 1,
         title: 'Giới thiệu bản thân',
+        kind: 'lesson',
         groups: [
           {
             id: 100,
@@ -89,6 +108,8 @@ describe('ContentService', () => {
                 romaji: 'watashi',
                 meaning: 'tôi',
                 audioUrl: null,
+                note: null,
+                irregular: false,
               },
             ],
           },
@@ -97,7 +118,7 @@ describe('ContentService', () => {
     ]);
     expect(lessons.find).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: { courseId: 1 },
+        where: { courseId: 1, status: 'published' },
         order: {
           no: 'ASC',
           groups: { position: 'ASC', words: { position: 'ASC' } },

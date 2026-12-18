@@ -16,6 +16,9 @@ import { validationPipe } from '../src/common/validation.js';
 import { Employee } from '../src/users/employee.entity.js';
 import { User } from '../src/users/user.entity.js';
 import { WelcomeMessage } from '../src/users/welcome-message.entity.js';
+import { AdminGuard } from '../src/auth/admin.guard.js';
+import { ContentAdminController } from '../src/content-admin/content-admin.controller.js';
+import { ContentAdminService } from '../src/content-admin/content-admin.service.js';
 
 // The real HTTP stack (global guard, session cookie, AuthSessionStore, errors), with the
 // tables replaced by in-memory fakes so it runs without MySQL.
@@ -71,9 +74,12 @@ function fakeSessions(user: User) {
 describe('Auth (e2e)', () => {
   let app: INestApplication<App>;
   let sessions: ReturnType<typeof fakeSessions>;
+  let user: User;
+  const editor = { findLessons: vi.fn(), createWord: vi.fn() };
 
   beforeEach(async () => {
-    const user = {
+    vi.resetAllMocks();
+    user = {
       id: 7,
       employeeId: 3,
       username: 'tai.nguyen',
@@ -104,8 +110,10 @@ describe('Auth (e2e)', () => {
         }),
         ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
       ],
-      controllers: [AppController, AuthController],
+      controllers: [AppController, AuthController, ContentAdminController],
       providers: [
+        AdminGuard,
+        { provide: ContentAdminService, useValue: editor },
         AuthService,
         AuthSessionStore,
         SessionAuth,
@@ -137,6 +145,54 @@ describe('Auth (e2e)', () => {
 
   afterEach(async () => {
     await app.close();
+  });
+
+  describe('content editor (admin only)', () => {
+    async function signedIn() {
+      const agent = request.agent(app.getHttpServer());
+      await agent
+        .post('/api/auth/login')
+        .send({ username: 'tai.nguyen', password: 'matkhau123' })
+        .expect(200);
+      return agent;
+    }
+
+    it('answers 401 without a session and 403 FORBIDDEN to a learner', async () => {
+      await request(app.getHttpServer())
+        .get('/api/admin/courses/ja-vi/lessons')
+        .expect(401);
+      const agent = await signedIn();
+      const res = await agent
+        .get('/api/admin/courses/ja-vi/lessons')
+        .expect(403);
+      expect(res.body.code).toBe('FORBIDDEN');
+      expect(editor.findLessons).not.toHaveBeenCalled();
+    });
+
+    it('lets an admin in, and checks that a word is kana only', async () => {
+      user.role = 'admin';
+      editor.findLessons.mockResolvedValue([]);
+      const agent = await signedIn();
+      await agent.get('/api/admin/courses/ja-vi/lessons').expect(200);
+
+      const bad = await agent
+        .post('/api/admin/words')
+        .send({ lessonId: 1, groupId: 1, kana: '会社', meaning: 'công ty' })
+        .expect(400);
+      expect(bad.body.errors).toEqual([
+        expect.objectContaining({ field: 'kana' }),
+      ]);
+
+      editor.createWord.mockResolvedValue({ id: 132 });
+      await agent
+        .post('/api/admin/words')
+        .send({ lessonId: 1, groupId: 1, kana: 'かいしゃ', meaning: 'công ty' })
+        .expect(201);
+      expect(editor.createWord).toHaveBeenCalledWith(
+        expect.objectContaining({ kana: 'かいしゃ', meaning: 'công ty' }),
+        7,
+      );
+    });
   });
 
   it('keeps /api/health public', () => {

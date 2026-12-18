@@ -28,6 +28,10 @@ FE dựa vào `code` để hiện thông báo, không dựa vào `message`.
 | `USERNAME_TAKEN` | 409 | Username đã có người dùng |
 | `ALREADY_IMPORTED` | 409 | Dữ liệu localStorage đã chuyển rồi |
 | `TOO_MANY_REQUESTS` | 429 | Thử đăng nhập/đăng ký quá nhiều lần |
+| `FORBIDDEN` | 403 | Đã đăng nhập nhưng không có quyền (API soạn bài khi không phải admin) |
+| `WORD_DUPLICATE` | 409 | Soạn bài: bài đã có từ cùng kana. Kèm `wordId` |
+| `WORD_HAS_KANJI` | 409 | Soạn bài: đổi kana của từ có kanji (chỉ sửa được nghĩa, nhóm) |
+| `LESSON_LIMIT` | 409 | Soạn bài: hết số bài (bài 1–99, chủ đề từ 100) |
 
 ## Danh sách endpoint
 
@@ -47,6 +51,7 @@ FE dựa vào `code` để hiện thông báo, không dựa vào `message`.
 | POST | `/api/me/import-local` | Có | 1c | Chuyển dữ liệu localStorage lên một lần |
 | POST | `/api/study-sessions` | Có | 1c | Gửi kết quả một lượt học |
 | GET | `/api/leaderboard` | Có | 3 | Bảng xếp hạng (chi tiết ở spec giai đoạn 3) |
+| | `/api/admin/…` | Admin | 7 | Soạn bài: xem [07-content-editor.md](07-content-editor.md), mục "API" |
 
 Endpoint cũ `GET /api/minna/lessons` bị bỏ, thay bằng `/api/courses/ja-vi/lessons`. FE chưa dùng endpoint cũ nên đổi không ảnh hưởng gì.
 

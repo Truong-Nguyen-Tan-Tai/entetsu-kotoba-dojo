@@ -8,10 +8,17 @@ Ghi theo ngày, mới nhất ở trên. Đánh dấu `[x]` khi xong; việc chư
 
 - [x] Tạo file mẫu danh sách nhân viên (để ngoài repo).
 - [x] Đai theo trình độ: N5 trắng, N4 nâu, N3 đen, admin đai sư phụ. Hiện ở đăng ký bước 2, cửa chào và Cài đặt (`spec/05-ui.md`).
+- [x] Bỏ kiểm tra định dạng ở form đăng ký (chỉ tối đa 50 ký tự), bỏ ô nhập lại mật khẩu, thêm popup chào mừng.
+- [x] Header: bỏ menu trên máy tính, thêm nút tài khoản (Cài đặt, Đăng xuất).
+- [x] Sửa lỗi `read ECONNRESET` khi kết nối MySQL để lâu.
+- [x] Chốt làm Soạn bài trước bảng xếp hạng; mẫu câu là menu riêng. Viết và duyệt `spec/07-content-editor.md`.
+- [x] Soạn bài 7a: Nhập từ mới (BE + FE), quyền admin, lệnh `user:set-role` và `content:export`.
 
 ### Cần làm
 
 - [ ] Chạy thử: đăng ký bằng tên trong danh sách, xem đai ở bước 2, ở cửa chào (`/?door`) và ở Cài đặt; thử cả chế độ sáng và tối.
+- [ ] Chạy thử 7a: đặt quyền admin cho tài khoản của mình, tạo bài 4 (nháp), nhập vài từ, thử hỏi nhanh, sửa, ẩn, xuất bản.
+- [ ] Soạn bài 7b (Nhập số đếm), 7c (Nhập mẫu câu).
 - [ ] Các việc còn mở của ngày 17/12 bên dưới.
 
 ## 17/12/2026

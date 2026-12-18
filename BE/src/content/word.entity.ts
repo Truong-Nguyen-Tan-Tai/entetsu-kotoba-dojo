@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { LessonGroup } from './lesson-group.entity.js';
 import { Lesson } from './lesson.entity.js';
+import { User } from '../users/user.entity.js';
 
 @Entity('words')
 @Index(['lessonId', 'position'], { unique: true })
@@ -52,4 +53,27 @@ export class Word {
   /** Recorded pronunciation, a fallback for text-to-speech. */
   @Column({ name: 'audio_url', type: 'varchar', length: 500, nullable: true })
   audioUrl: string | null;
+
+  /** A short note, such as how a counting word is read. */
+  @Column({ type: 'varchar', length: 200, nullable: true })
+  note: string | null;
+
+  /** An irregular reading (ついたち for the 1st), flagged ⚠ for learners. */
+  @Column({ default: false })
+  irregular: boolean;
+
+  /** Hidden words are kept, never deleted: saved progress is keyed by the id. */
+  @Column({ name: 'is_active', default: true })
+  isActive: boolean;
+
+  @Column({ name: 'updated_at', type: 'datetime', nullable: true })
+  updatedAt: Date | null;
+
+  /** The account that last changed this word in the editor. */
+  @Column({ name: 'updated_by', type: 'int', unsigned: true, nullable: true })
+  updatedBy: number | null;
+
+  @ManyToOne(() => User, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'updated_by' })
+  updater: Relation<User> | null;
 }

@@ -75,6 +75,11 @@ const MESSAGES: Record<string, string> = {
   USERNAME_TAKEN: 'Username này đã có người dùng, chọn tên khác nhé.',
   TOO_MANY_REQUESTS: 'Thử nhiều lần quá. Đợi một phút rồi thử lại nhé.',
   VALIDATION_FAILED: 'Thông tin chưa hợp lệ, kiểm tra lại các ô nhé.',
+  FORBIDDEN: 'Chỉ quản trị viên được làm việc này.',
+  NOT_FOUND: 'Không tìm thấy (có thể vừa bị đổi). Tải lại trang rồi thử lại.',
+  WORD_DUPLICATE: 'Bài này đã có từ này rồi.',
+  WORD_HAS_KANJI: 'Từ này có kanji: chỉ sửa được nghĩa và nhóm.',
+  LESSON_LIMIT: 'Đã hết số bài.',
 }
 
 /** The error code of a failed `$fetch`, or `NETWORK` when the backend did not answer. */

@@ -1,0 +1,198 @@
+# 07. Soạn bài: nhập từ mới, số đếm, mẫu câu
+
+Trạng thái: **đã duyệt** (18/12/2026, E1–E6 theo đề xuất). **7a đã code** (Nhập từ mới, quyền admin, `user:set-role`, `content:export`); 7b, 7c chưa làm.
+
+## Mục tiêu
+
+Chủ dự án tự nhập nội dung bài mới ngay trong app: vừa nhập vừa học thuộc, không phải sửa `BE/seed/minna.json` rồi deploy lại. Nội dung nhập qua app chỉ nằm trong DB, không vào repo public (bớt rủi ro bản quyền, xem mục "Bản quyền").
+
+Ba menu riêng:
+
+| Menu | Nhập gì |
+|---|---|
+| **Nhập từ mới** | Từ vựng theo từng bài: kana (gõ bằng romaji), nghĩa, nhóm |
+| **Nhập số đếm** | Thứ, ngày, tháng (sau này thêm giờ, phút, trợ từ đếm), kèm đánh dấu cách đọc đặc biệt |
+| **Nhập mẫu câu** | Cấu trúc câu theo bài (`N1 は N2 です`, giải thích, câu ví dụ) và chia động từ (thể ます, て, ない, た, từ điển) |
+
+## Quyết định
+
+| # | Quyết định | Lý do |
+|---|---|---|
+| C1 | **Chỉ `role = admin` được nhập và sửa** (chủ dự án quyết định 2026-12-17). Người khác không thấy các menu này; gọi API soạn bài thì nhận `403 FORBIDDEN` | Nội dung 18 người cùng học: một người gõ sai là cả nhóm học sai. Muốn cho thêm người thì đổi `role` của họ |
+| C2 | **Gõ romaji, app đổi sang kana** ngay khi gõ. Chữ thường ra hiragana, CHỮ HOA ra katakana, `-` ra `ー`; có nút gạt Hiragana/Katakana | Chủ dự án chưa quen gõ bàn phím tiếng Nhật |
+| C3 | Dùng thư viện **wanakana** (MIT) để đổi romaji ↔ kana, ở cả FE (ô nhập) và BE (BE tự sinh `romaji` từ kana khi lưu) | Thư viện phổ biến, xử lý đủ `っ`, `ん`, `ー`, katakana. Một nguồn quy tắc cho cả hai phía, nên romaji lưu trong DB luôn khớp với kana |
+| C4 | **Không nhập kanji**: từ nhập qua app chỉ có kana (`SHOW_KANJI = false` từ trước). Từ cũ có kanji trong `markup` thì chỉ sửa được nghĩa và nhóm, không sửa chữ, để không mất kanji | Người học ở N5–N4 |
+| C5 | **id của từ do BE cấp** (`MAX(id) + 1` trong transaction) và **không bao giờ dùng lại**. **Không xóa hẳn**: từ, mẫu câu chỉ bị ẩn (`is_active = false`) | Tiến độ học lưu theo id của từ |
+| C6 | **Bài mới ở trạng thái nháp** (`draft`), chỉ admin thấy trong màn soạn bài. Bấm **"Xuất bản"** thì mọi người mới thấy ở phần học | Bài đang nhập dở không lọt ra cho người khác |
+| C7 | `minna.json` **đóng băng** ở bài 1–3. Từ nay nội dung mới chỉ nhập qua app. Lệnh seed vẫn chỉ thêm dòng còn thiếu, nên không ghi đè chỗ đã sửa trong app | Một nguồn dữ liệu duy nhất cho nội dung mới |
+
+## Màn hình
+
+### Trang chủ
+
+Admin thấy thêm một hàng **"Soạn bài"** dưới 4 ô hiện có, gồm 3 ô nhỏ hơn: Nhập từ mới, Nhập số đếm, Nhập mẫu câu. Người khác vẫn thấy trang chủ như cũ.
+
+Địa chỉ: `/ja/edit/words`, `/ja/edit/counting`, `/ja/edit/patterns`. Middleware chặn người không phải admin (về trang chủ).
+
+### Ô nhập romaji (dùng chung cho cả 3 menu)
+
+- Gõ `kaisha` thấy `かいしゃ`; gõ `KO-HI-` thấy `コーヒー`; `kitte` → `きって`; `kon'ya` → `こんや` (`konnya` ra `こんにゃ`, nên ん đứng trước nguyên âm hoặc y thì gõ `n'`).
+- Trợ từ: gõ `ha` ra `は`, `wo` ra `を`, `he` ra `へ` (gõ `wa` sẽ ra `わ`).
+- Kana hiện to ngay dưới ô; còn chữ Latin chưa thành âm (`k`) thì kana hiện màu xám và chưa lưu được.
+- Nút gạt Hiragana/Katakana cạnh ô, cho ai không muốn gõ chữ hoa.
+
+### 1. Nhập từ mới (`/ja/edit/words`)
+
+Bố cục hai cột trên máy tính (điện thoại một cột): trái là form nhập, phải là danh sách từ của bài đang chọn.
+
+1. **Chọn bài**: danh sách bài (bài nháp có nhãn "Nháp") và nút **"+ Bài mới"**: số bài tự lấy số tiếp theo (bài 4), nhập tên bài.
+2. **Chọn nhóm** trong bài ("Nghề nghiệp", "Quốc gia"…) hoặc thêm nhóm mới.
+3. **Form một từ**: ô romaji (đổi ra kana), ô nghĩa tiếng Việt. Enter để lưu; lưu xong ô romaji trống và được focus lại để nhập từ tiếp.
+4. **Cảnh báo trùng** (không chặn): kana đã có ở bài khác thì hiện "Đã có ở bài 2: これ (cái này)".
+5. **Danh sách từ** của bài, theo thứ tự nhập: sửa tại chỗ (kana, nghĩa, nhóm), nút **Ẩn / Hiện lại**. Từ ẩn hiện mờ, vẫn nằm trong danh sách. Sửa kana: gõ romaji mới, để trống thì giữ nguyên.
+6. **Hỏi nhanh để học thuộc**: cứ 5 từ vừa nhập, app hỏi lại: hiện nghĩa, gõ romaji. Sai thì hiện đáp án. Có thể tắt hoặc bỏ qua. Không tính điểm, không lưu tiến độ.
+7. Bài nháp: nút **"Xuất bản"**. Bài đã xuất bản vẫn thêm và sửa từ được; mọi người thấy thay đổi ở lần mở app sau.
+
+### 2. Nhập số đếm (`/ja/edit/counting`)
+
+Số đếm là một "chủ đề" riêng (không phải bài Minna), tên **"Số đếm"**, chia nhóm: **Thứ**, **Ngày**, **Tháng** (E3: thêm nhóm nào sau).
+
+- Chọn nhóm. App gợi ý sẵn nghĩa cho mục tiếp theo (Ngày → "ngày 5"; Tháng → "tháng 4"; Thứ → "thứ Hai"…), sửa được.
+- Gõ romaji như trên. Ô tích **"Cách đọc đặc biệt"** cho các mục bất quy tắc: ngày 1 `ついたち`, 2 `ふつか`, 4 `よっか`, 14 `じゅうよっか`, 20 `はつか`, 24 `にじゅうよっか`; tháng 4 `しがつ`, 7 `しちがつ`, 9 `くがつ`.
+- Ô ghi chú (không bắt buộc), ví dụ "không đọc よんがつ".
+- Phần học: "Số đếm" hiện trong danh sách bài ở màn Từ vựng, sau các bài Minna, dùng được mọi cách luyện hiện có. Mục có cách đọc đặc biệt có nhãn ⚠ trong bảng từ.
+
+### 3. Nhập mẫu câu (`/ja/edit/patterns`)
+
+Hai thẻ trong màn hình:
+
+**a. Cấu trúc câu** (theo bài):
+
+- Chọn bài (như Nhập từ mới).
+- Mỗi mẫu: **cấu trúc** (`N1 は N2 です`; gõ romaji cho phần tiếng Nhật, chữ Latin như `N1`, `V`, `A` giữ nguyên), **ý nghĩa và cách dùng** (tiếng Việt), **ghi chú** (không bắt buộc).
+- Mỗi mẫu có **câu ví dụ** (một hoặc nhiều): câu tiếng Nhật (gõ romaji, có dấu cách giữa các từ để dễ đọc) và nghĩa tiếng Việt. Câu ví dụ do chủ dự án **tự đặt**, không chép từ sách.
+
+**b. Chia động từ**:
+
+- Chọn một động từ **đã có trong từ vựng** (tìm theo kana hoặc nghĩa), ví dụ `たべます`.
+- Chọn **nhóm** I, II, III.
+- Gõ các thể: **từ điển** (`たべる`), **ます** (`たべます`), **て** (`たべて`), **ない** (`たべない`), **た** (`たべた`). Thể nào chưa học thì bỏ trống.
+- E2: app tự tính các thể theo quy tắc của nhóm để **kiểm tra** (không điền sẵn): khác quy tắc thì hiện "Theo quy tắc là たべて, bạn nhập …, kiểm tra lại?" (vẫn lưu được, vì có ngoại lệ như `いきます → いって`).
+
+**Phần học** (đợt này chỉ đọc): màn Từ vựng có thêm thẻ **"Mẫu câu"** cạnh bảng từ của bài: danh sách cấu trúc kèm ví dụ, và bảng chia động từ của các động từ trong bài. Bài luyện mẫu câu và chia động từ để giai đoạn sau.
+
+## Dữ liệu
+
+Thay đổi bảng hiện có (một migration):
+
+| Bảng | Cột mới | Ghi chú |
+|---|---|---|
+| `lessons` | `kind` ENUM('lesson','topic') NOT NULL, mặc định `lesson` | `topic` cho Số đếm. Topic lấy `no` từ 100 trở lên (giữ nguyên khóa UNIQUE `course_id, no`); FE hiện tên, không hiện số |
+| `lessons` | `status` ENUM('draft','published') NOT NULL, mặc định `published` | Bài 1–3 hiện có là `published` |
+| `words` | `note` VARCHAR(200) NULL | Ghi chú (số đếm) |
+| `words` | `irregular` BOOLEAN NOT NULL, mặc định false | "Cách đọc đặc biệt" |
+| `words` | `is_active` BOOLEAN NOT NULL, mặc định true | Ẩn thay cho xóa (C5) |
+| `words` | `updated_at`, `updated_by` (FK `users`, NULL) | Biết ai sửa, lúc nào |
+
+Các cột trên có ở migration `ContentEditor` (7a). Bảng `patterns`, `pattern_examples`, `verb_forms` thêm ở 7c.
+
+Bảng mới:
+
+**`patterns`**: cấu trúc câu của một bài.
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | INT UNSIGNED PK AUTO_INCREMENT | |
+| lesson_id | FK `lessons` | |
+| position | SMALLINT UNSIGNED | Thứ tự trong bài; UNIQUE (`lesson_id`, `position`) |
+| structure | VARCHAR(200) | `N1 は N2 です` |
+| meaning | VARCHAR(1000) | Ý nghĩa, cách dùng |
+| note | VARCHAR(500) NULL | |
+| is_active | BOOLEAN | |
+| updated_at, updated_by | | |
+
+**`pattern_examples`**: câu ví dụ.
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | INT UNSIGNED PK AUTO_INCREMENT | |
+| pattern_id | FK `patterns` ON DELETE CASCADE | |
+| position | SMALLINT UNSIGNED | |
+| jp | VARCHAR(300) | Câu kana, có dấu cách |
+| romaji | VARCHAR(300) | BE sinh từ `jp` |
+| vi | VARCHAR(300) | Nghĩa |
+
+**`verb_forms`**: chia động từ, một dòng cho một động từ.
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| word_id | PK, FK `words` | Động từ trong từ vựng |
+| verb_group | TINYINT (1, 2, 3) | Nhóm I, II, III |
+| dict, masu, te, nai, ta | VARCHAR(50) NULL | Kana từng thể |
+| updated_at, updated_by | | |
+
+## API
+
+Mọi endpoint soạn bài nằm dưới `/api/admin/…`, cần đăng nhập **và** `role = admin` (thiếu quyền: `403 FORBIDDEN`, mã lỗi mới). Dữ liệu gửi lên kiểm tra bằng zod như các endpoint khác. Độ dài: tên bài, tên nhóm 1–100; kana 1–100; nghĩa 1–200; ghi chú tối đa 200.
+
+7a có các endpoint bài, nhóm, từ; `patterns` và `verb-forms` làm ở 7c.
+
+| Method | Path | Mục đích |
+|---|---|---|
+| GET | `/api/admin/courses/:code/lessons` | Như API học, nhưng có cả bài nháp, từ bị ẩn, mẫu câu, chia động từ |
+| POST | `/api/admin/lessons` | Tạo bài nháp `{ courseCode, kind, title }`; BE cấp `no` |
+| PATCH | `/api/admin/lessons/:id` | Đổi tên, xuất bản `{ title?, status? }` |
+| POST | `/api/admin/lessons/:id/groups` | Thêm nhóm `{ name }` |
+| PATCH | `/api/admin/groups/:id` | Đổi tên nhóm |
+| POST | `/api/admin/words` | Thêm từ `{ lessonId, groupId, kana, meaning, note?, irregular? }`; BE cấp `id`, `position`, sinh `romaji` |
+| PATCH | `/api/admin/words/:id` | Sửa `{ kana?, meaning?, groupId?, note?, irregular?, isActive? }` |
+| POST | `/api/admin/patterns` | Thêm cấu trúc `{ lessonId, structure, meaning, note?, examples: [{ jp, vi }] }` |
+| PATCH | `/api/admin/patterns/:id` | Sửa, ẩn, thay danh sách ví dụ |
+| PUT | `/api/admin/words/:id/verb-forms` | Lưu chia động từ `{ verbGroup, dict?, masu?, te?, nai?, ta? }` |
+
+- `kana`, `jp` và các thể động từ chỉ nhận hiragana, katakana, `ー`, `〜`/`～`, dấu cách và dấu câu Nhật (`。、？`). Có kanji hoặc chữ Latin thì `VALIDATION_FAILED`.
+- Thêm từ trùng kana trong **cùng bài**: `409 WORD_DUPLICATE`. Trùng ở bài khác thì chỉ là cảnh báo ở FE.
+
+API học (`GET /api/courses/:code/lessons`) thay đổi:
+
+- Bỏ bài `draft` và từ, mẫu câu bị ẩn.
+- Mỗi bài thêm `kind`, `patterns: [{ id, structure, meaning, note, examples }]`.
+- Mỗi từ thêm `note`, `irregular`, và `verbForms` nếu có.
+
+## Bản quyền
+
+- Từ vựng, số đếm, thứ, ngày, tháng là ngôn ngữ, không ai giữ bản quyền.
+- Nghĩa, giải thích và **câu ví dụ tự viết** là của chủ dự án. Không chép nguyên văn giải thích hoặc câu ví dụ trong sách Minna.
+- Dữ liệu nhập qua app chỉ nằm trong DB. E6 bàn chuyện sao lưu.
+
+## Thứ tự làm
+
+| Đợt | Nội dung |
+|---|---|
+| 7a ✅ | Quyền admin (C1), migration, ô nhập romaji, **Nhập từ mới** (bài nháp, xuất bản, hỏi nhanh), hàng "Soạn bài" ở trang chủ (2 ô còn lại hiện "Sắp ra mắt"), `user:set-role`, `content:export` |
+| 7b | **Nhập số đếm** và chủ đề "Số đếm" ở phần học |
+| 7c | **Nhập mẫu câu** (cấu trúc câu, chia động từ) và thẻ "Mẫu câu" ở phần học |
+| Sau | Bài luyện mẫu câu, chia động từ |
+
+Trước 7a: đặt `role = admin` cho tài khoản của chủ dự án (một câu SQL, hoặc thêm lệnh `npm run user:set-role`).
+
+## Câu hỏi còn mở
+
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| E1 | Dùng thư viện wanakana (C3)? | Có |
+| E2 | Chia động từ: app tự tính theo quy tắc để **kiểm tra** (không điền sẵn)? | Có: vẫn tự gõ để học, app chỉ nhắc khi khác quy tắc |
+| E3 | Số đếm đợt đầu chỉ Thứ, Ngày, Tháng? Sau thêm Giờ, Phút, Tuổi, trợ từ đếm (`〜つ`, `〜にん`, `〜まい`…) | Đợt đầu 3 nhóm; nhóm mới thêm được ngay trong màn nhập |
+| E4 | Thẻ "Mẫu câu" ở màn Từ vựng (cạnh bảng từ của bài)? | Có |
+| E5 | Đặt quyền admin bằng SQL hay thêm lệnh `npm run user:set-role -- <username> admin`? | Thêm lệnh, giống `user:reset-password` |
+| E6 | Sao lưu nội dung: thêm lệnh `npm run content:export -- <file.json>` xuất toàn bộ nội dung ra file **ngoài repo**? | Có, làm trong 7a |
+
+## Nghiệm thu
+
+- Tài khoản không phải admin không thấy hàng "Soạn bài" và nhận 403 khi gọi `/api/admin/…`.
+- Gõ `kaisha` thấy `かいしゃ`, `KO-HI-` thấy `コーヒー`; lưu xong romaji trong DB khớp kana.
+- Tạo bài 4 (nháp), nhập 5 từ: hỏi nhanh xuất hiện. Người khác chưa thấy bài 4; bấm Xuất bản thì họ thấy ở lần mở app sau.
+- Ẩn một từ: nó biến khỏi phần học, tiến độ của các từ khác không đổi; Hiện lại thì từ quay về với id cũ.
+- Sửa nghĩa một từ bài 1 rồi chạy lại `npm run seed`: nghĩa mới vẫn giữ.
+- Số đếm: ngày 1 `ついたち` có nhãn ⚠; "Số đếm" học được như một bài.
+- Mẫu câu: thêm `N1 は N2 です` kèm 2 ví dụ, thấy ở thẻ "Mẫu câu" của bài 1. Nhập `いきます` nhóm I, thể て `いって`: app nhắc khác quy tắc nhưng vẫn lưu được.

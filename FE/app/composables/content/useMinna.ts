@@ -86,10 +86,18 @@ function load(): Promise<void> {
  * The properties are getters over the loaded catalog, which is empty until `status`
  * is 'ready', so read them when needed instead of destructuring them once.
  */
+/** Loads again, after the editor has changed the content. */
+function reload(): Promise<void> {
+  if (pending) return pending
+  status.value = 'idle'
+  return load()
+}
+
 export function useMinna() {
   return {
     get status() { return status.value },
     load,
+    reload,
     get words() { return catalog.value.words },
     get lessons() { return catalog.value.lessons },
     word: (id: number) => catalog.value.byId.get(id)!,

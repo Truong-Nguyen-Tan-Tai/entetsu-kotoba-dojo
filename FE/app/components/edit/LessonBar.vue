@@ -1,0 +1,52 @@
+<template>
+  <section class="box ebar">
+    <div class="erow">
+      <label class="fld esel">
+        <span>Bài</span>
+        <select v-model="lessonId">
+          <option v-for="o in lessonOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+        </select>
+      </label>
+      <button v-if="!addingLesson" class="btn ghost sm" type="button" @click="openLesson">+ Bài mới</button>
+      <form v-else class="einline" @submit.prevent="createLesson">
+        <label class="fld">
+          <span>Tên bài {{ nextNo }}</span>
+          <input v-model="newLesson" v-autofocus maxlength="100" placeholder="Ví dụ: Thời gian">
+        </label>
+        <button class="btn sm" type="submit" :disabled="busy || !newLesson.trim()">Tạo</button>
+        <button class="btn ghost sm" type="button" @click="closeLesson">Huỷ</button>
+      </form>
+    </div>
+
+    <div v-if="lessonId !== null" class="erow">
+      <label class="fld esel">
+        <span>Nhóm</span>
+        <select v-model="groupId">
+          <option v-for="o in groupOptions" :key="o.value" :value="o.value">{{ o.label }}</option>
+        </select>
+      </label>
+      <button v-if="!addingGroup" class="btn ghost sm" type="button" @click="openGroup">+ Nhóm mới</button>
+      <form v-else class="einline" @submit.prevent="createGroup">
+        <label class="fld">
+          <span>Tên nhóm</span>
+          <input v-model="newGroup" v-autofocus maxlength="100" placeholder="Ví dụ: Giờ giấc">
+        </label>
+        <button class="btn sm" type="submit" :disabled="busy || !newGroup.trim()">Thêm</button>
+        <button class="btn ghost sm" type="button" @click="closeGroup">Huỷ</button>
+      </form>
+    </div>
+
+    <p v-if="lessonId !== null" class="estate">
+      <span class="etag" :class="{ draft }">{{ draft ? 'Nháp: chỉ bạn thấy' : 'Đã xuất bản' }}</span>
+      {{ wordCount }} từ
+      <button v-if="draft" class="btn sm" type="button" :disabled="busy || !wordCount" @click="publish">Xuất bản</button>
+    </p>
+  </section>
+</template>
+
+<script setup lang="ts">
+const {
+  lessonOptions, lessonId, groupOptions, groupId, draft, wordCount, nextNo, newLesson, newGroup, addingLesson, addingGroup,
+  openLesson, closeLesson, openGroup, closeGroup, createLesson, createGroup, publish, busy,
+} = useEditLessonBar()
+</script>

@@ -1,4 +1,4 @@
-export type TileArt = 'vocab' | 'homework' | 'kana' | 'challenge' | 'hira' | 'kata'
+export type TileArt = 'vocab' | 'homework' | 'kana' | 'challenge' | 'hira' | 'kata' | 'editWords' | 'editCount' | 'editPattern'
 
 export interface Tile {
   key: string
@@ -9,7 +9,7 @@ export interface Tile {
   to: string | null
 }
 
-/** The four choices on the home screen (docs/spec/05-ui.md, section 3). */
+/** The four choices on the home screen (docs/spec/05-ui.md, section 3), and for admins the editor row (spec 07). */
 export function useHome() {
   const tiles: Tile[] = [
     { key: 'learn', title: 'Ôn từ mới', text: 'Học từ vựng Minna theo từng nhóm nhỏ', art: 'vocab', to: '/ja/vocab?mode=learn' },
@@ -17,7 +17,13 @@ export function useHome() {
     { key: 'kana', title: 'Học bảng chữ cái', text: 'Luyện Hiragana và Katakana', art: 'kana', to: '/ja/kana' },
     { key: 'duel', title: 'Thách đấu', text: 'Thi với đồng nghiệp', art: 'challenge', to: null },
   ]
-  return { tiles }
+  const editTiles: Tile[] = [
+    { key: 'edit-words', title: 'Nhập từ mới', text: 'Gõ romaji, vừa nhập vừa học thuộc', art: 'editWords', to: '/ja/edit/words' },
+    { key: 'edit-count', title: 'Nhập số đếm', text: 'Thứ, ngày, tháng và cách đọc đặc biệt', art: 'editCount', to: null },
+    { key: 'edit-pattern', title: 'Nhập mẫu câu', text: 'Cấu trúc câu và chia động từ', art: 'editPattern', to: null },
+  ]
+  const auth = useAuth()
+  return { tiles, editTiles: computed(() => (auth.user?.role === 'admin' ? editTiles : [])) }
 }
 
 /** The alphabet screen: pick hiragana or katakana. */

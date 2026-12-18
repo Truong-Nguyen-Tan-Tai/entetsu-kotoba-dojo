@@ -6,6 +6,7 @@ import { AppController } from './app.controller.js';
 import { AuthModule } from './auth/auth.module.js';
 import { env } from './config/env.js';
 import { ContentModule } from './content/content.module.js';
+import { ContentAdminModule } from './content-admin/content-admin.module.js';
 import { databaseOptions } from './database/database.options.js';
 
 @Module({
@@ -35,6 +36,7 @@ import { databaseOptions } from './database/database.options.js';
     // The office shares one IP, so it allows a room full of people signing up at once.
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }]),
     ContentModule,
+    ContentAdminModule,
     AuthModule,
   ],
   controllers: [AppController],

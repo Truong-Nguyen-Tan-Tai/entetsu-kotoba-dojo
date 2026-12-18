@@ -28,7 +28,10 @@ export class ContentService {
     }));
   }
 
-  /** Every lesson of a course, with its groups and words, in textbook order. */
+  /**
+   * Every published lesson of a course, with its groups and active words, in textbook order.
+   * Drafts and hidden words are only seen in the editor (docs/spec/07-content-editor.md).
+   */
   async findLessons(courseCode: string): Promise<LessonDto[]> {
     const course = await this.courses.findOneBy({
       code: courseCode,
@@ -42,7 +45,7 @@ export class ContentService {
       );
 
     const lessons = await this.lessons.find({
-      where: { courseId: course.id },
+      where: { courseId: course.id, status: 'published' },
       relations: { groups: { words: true } },
       order: {
         no: 'ASC',
@@ -53,18 +56,23 @@ export class ContentService {
       id: lesson.id,
       no: lesson.no,
       title: lesson.title,
+      kind: lesson.kind,
       groups: lesson.groups.map((group) => ({
         id: group.id,
         position: group.position,
         name: group.name,
-        words: group.words.map((word) => ({
-          id: word.id,
-          position: word.position,
-          markup: word.markup,
-          romaji: word.romaji,
-          meaning: word.meaning,
-          audioUrl: word.audioUrl,
-        })),
+        words: group.words
+          .filter((word) => word.isActive)
+          .map((word) => ({
+            id: word.id,
+            position: word.position,
+            markup: word.markup,
+            romaji: word.romaji,
+            meaning: word.meaning,
+            audioUrl: word.audioUrl,
+            note: word.note,
+            irregular: word.irregular,
+          })),
       })),
     }));
   }
