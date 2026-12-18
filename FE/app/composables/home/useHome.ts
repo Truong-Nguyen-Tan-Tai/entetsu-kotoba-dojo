@@ -9,7 +9,7 @@ export interface Tile {
   to: string | null
 }
 
-/** The four choices on the home screen (docs/spec/05-ui.md, section 3), and for whoever may edit content the editor row (spec 07). */
+/** The four choices on the home screen (docs/spec/05-ui.md, section 3). The editor is at /admin (spec 08). */
 export function useHome() {
   const tiles: Tile[] = [
     { key: 'learn', title: 'Ôn từ mới', text: 'Học từ vựng Minna theo từng nhóm nhỏ', art: 'vocab', to: '/ja/vocab?mode=learn' },
@@ -17,13 +17,17 @@ export function useHome() {
     { key: 'kana', title: 'Học bảng chữ cái', text: 'Luyện Hiragana và Katakana', art: 'kana', to: '/ja/kana' },
     { key: 'duel', title: 'Thách đấu', text: 'Thi với đồng nghiệp', art: 'challenge', to: null },
   ]
-  const editTiles: Tile[] = [
-    { key: 'edit-words', title: 'Nhập từ mới', text: 'Gõ romaji, vừa nhập vừa học thuộc', art: 'editWords', to: '/ja/edit/words' },
+  return { tiles }
+}
+
+/** The editor's home at /admin (docs/spec/07-content-editor.md, 08-public-learning.md K3). */
+export function useAdminHome() {
+  const tiles: Tile[] = [
+    { key: 'edit-words', title: 'Nhập từ mới', text: 'Gõ romaji, vừa nhập vừa học thuộc', art: 'editWords', to: '/admin/words' },
     { key: 'edit-count', title: 'Nhập số đếm', text: 'Thứ, ngày, tháng và cách đọc đặc biệt', art: 'editCount', to: null },
     { key: 'edit-pattern', title: 'Nhập mẫu câu', text: 'Cấu trúc câu và chia động từ', art: 'editPattern', to: null },
   ]
-  const auth = useAuth()
-  return { tiles, editTiles: computed(() => (auth.user?.canEdit ? editTiles : [])) }
+  return { tiles }
 }
 
 /** The alphabet screen: pick hiragana or katakana. */

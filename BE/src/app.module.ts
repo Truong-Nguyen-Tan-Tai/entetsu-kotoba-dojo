@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { AuthenticationModule } from '@nestjs/authentication';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AppConfigController } from './app-config.controller.js';
 import { AppController } from './app.controller.js';
 import { AuthModule } from './auth/auth.module.js';
 import { env } from './config/env.js';
@@ -16,7 +17,8 @@ import { databaseOptions } from './database/database.options.js';
       // Pending migrations are applied at startup. Run one instance at a time.
       useFactory: () => ({ ...databaseOptions(), migrationsRun: true }),
     }),
-    // Every route needs a signed-in user unless it is marked @Public() (decision D5).
+    // Every route needs a signed-in user unless it is marked @Public() (decision D5), or
+    // authenticates optionally like the learning content (PUBLIC_LEARNING, spec 08).
     AuthenticationModule.forRootAsync({
       useFactory: () => ({
         session: {
@@ -41,6 +43,6 @@ import { databaseOptions } from './database/database.options.js';
     RefWordsModule,
     AuthModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, AppConfigController],
 })
 export class AppModule {}

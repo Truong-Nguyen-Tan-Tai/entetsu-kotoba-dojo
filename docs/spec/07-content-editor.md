@@ -30,9 +30,9 @@ Ba menu riêng:
 
 ### Trang chủ
 
-Admin thấy thêm một hàng **"Soạn bài"** dưới 4 ô hiện có, gồm 3 ô nhỏ hơn: Nhập từ mới, Nhập số đếm, Nhập mẫu câu. Người khác vẫn thấy trang chủ như cũ.
+Từ 18/12/2026 soạn bài có trang riêng ở **`/admin`** (3 ô: Nhập từ mới, Nhập số đếm, Nhập mẫu câu), xem [08-public-learning.md](08-public-learning.md). Trang chủ người học không có hàng "Soạn bài"; menu tài khoản của admin có mục "Soạn bài".
 
-Địa chỉ: `/ja/edit/words`, `/ja/edit/counting`, `/ja/edit/patterns`. Middleware chặn người không phải admin (về trang chủ).
+Địa chỉ: `/admin/words`, `/admin/counting`, `/admin/patterns`. Chưa đăng nhập thì sang `/admin/login`; không có quyền thì về trang chủ.
 
 ### Ô nhập romaji (dùng chung cho cả 3 menu)
 
@@ -41,7 +41,7 @@ Admin thấy thêm một hàng **"Soạn bài"** dưới 4 ô hiện có, gồm 
 - Kana hiện to ngay dưới ô; còn chữ Latin chưa thành âm (`k`) thì kana hiện màu xám và chưa lưu được.
 - Nút gạt Hiragana/Katakana cạnh ô, cho ai không muốn gõ chữ hoa.
 
-### 1. Nhập từ mới (`/ja/edit/words`)
+### 1. Nhập từ mới (`/admin/words`)
 
 Bố cục hai cột trên máy tính (điện thoại một cột): trái là form nhập, phải là danh sách từ của bài đang chọn.
 
@@ -53,7 +53,7 @@ Bố cục hai cột trên máy tính (điện thoại một cột): trái là f
 6. **Hỏi nhanh để học thuộc**: cứ 5 từ vừa nhập, app hỏi lại: hiện nghĩa, gõ romaji. Sai thì hiện đáp án. Có thể tắt hoặc bỏ qua. Không tính điểm, không lưu tiến độ.
 7. Bài nháp: nút **"Xuất bản"**. Bài đã xuất bản vẫn thêm và sửa từ được; mọi người thấy thay đổi ở lần mở app sau.
 
-### 2. Nhập số đếm (`/ja/edit/counting`)
+### 2. Nhập số đếm (`/admin/counting`)
 
 Số đếm là một "chủ đề" riêng (không phải bài Minna), tên **"Số đếm"**, chia nhóm: **Thứ**, **Ngày**, **Tháng** (E3: thêm nhóm nào sau).
 
@@ -62,7 +62,7 @@ Số đếm là một "chủ đề" riêng (không phải bài Minna), tên **"S
 - Ô ghi chú (không bắt buộc), ví dụ "không đọc よんがつ".
 - Phần học: "Số đếm" hiện trong danh sách bài ở màn Từ vựng, sau các bài Minna, dùng được mọi cách luyện hiện có. Mục có cách đọc đặc biệt có nhãn ⚠ trong bảng từ.
 
-### 3. Nhập mẫu câu (`/ja/edit/patterns`)
+### 3. Nhập mẫu câu (`/admin/patterns`)
 
 Hai thẻ trong màn hình:
 
@@ -232,7 +232,7 @@ Migration mới xóa luôn các bảng `dict_*` của bản JMdict nếu đã c�
 Chủ dự án quyết định 18/12/2026: có thể tạm mở màn soạn bài cho mọi người cùng nhập từ. Sửa C1: quyền soạn bài là `role = admin` **hoặc** cờ đang bật.
 
 - Bật: thêm dòng `CONTENT_EDIT_OPEN=1` vào `.env` của BE rồi restart. Tắt: xóa dòng đó (hoặc để giá trị khác `1`) rồi restart. Không phải sửa code, không phải deploy lại.
-- `user` trong API đăng nhập (`/api/auth/me`…) có thêm `canEdit`: `true` khi là admin hoặc cờ đang bật. FE dùng `canEdit` để hiện hàng "Soạn bài" và cho vào `/ja/edit/…`.
+- `user` trong API đăng nhập (`/api/auth/me`…) có thêm `canEdit`: `true` khi là admin hoặc cờ đang bật. FE dùng `canEdit` để cho vào `/admin…`. Khi `PUBLIC_LEARNING=1` (spec 08) chỉ admin đăng nhập được, nên cờ này không còn tác dụng thực tế.
 - Đai không đổi: đai sư phụ vẫn chỉ của admin.
 - Mỗi lần sửa từ vẫn ghi `updated_by`, `updated_at`, nên biết ai sửa gì.
 

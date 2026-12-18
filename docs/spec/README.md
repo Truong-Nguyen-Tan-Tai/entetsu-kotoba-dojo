@@ -12,6 +12,7 @@ Tài liệu thiết kế của app. Đọc theo thứ tự:
 | [05-ui.md](05-ui.md) | Giao diện mới: màu xanh nhạt sáng/tối, header và menu sticky, trang chủ 4 ô |
 | [06-leaderboard.md](06-leaderboard.md) | Bảng xếp hạng ở trang chủ và trong lúc làm bài (bản nháp, chờ duyệt) |
 | [07-content-editor.md](07-content-editor.md) | Soạn bài trong app: nhập từ mới, số đếm, mẫu câu; chỉ admin; tìm từ theo nghĩa tiếng Việt (đã duyệt; 7a, 7a+ đã code) |
+| [08-public-learning.md](08-public-learning.md) | Học tự do không cần đăng nhập (công tắc `PUBLIC_LEARNING`), soạn bài ở `/admin` chỉ admin đăng nhập (đã duyệt, đã code) |
 
 Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào theo spec này.
 
@@ -61,7 +62,7 @@ Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào t
 | D2 | **Bỏ basic auth của Apache** ngay từ 1a++ (chủ dự án quyết định 2026-12-17, sớm hơn kế hoạch cũ là chờ login) | Không có dữ liệu nhạy cảm: từ vựng đã công khai trong repo GitHub. Bỏ sớm để FE ở máy dev gọi thẳng API staging, và đồng nghiệp vào thẳng không cần tài khoản chung. Từ 1b, login của app cho biết ai đang dùng |
 | D3 | Phiên đăng nhập bằng **session cookie httpOnly**, lưu trong DB | Đơn giản, đăng xuất được thật (xóa session). Không đụng header `Authorization` |
 | D4 | FE và BE **chung một domain**: Apache chuyển `/api/*` sang BE | Cookie không cần cấu hình cross-site, không cần CORS ở production |
-| D5 | **Bắt buộc đăng nhập** mới dùng app (không có chế độ khách) | Tiến độ chỉ có một nơi lưu là BE. Nội dung Minna không public ra internet |
+| D5 | **Bắt buộc đăng nhập** mới dùng app (không có chế độ khách). Từ 18/12/2026 tạm gác bằng công tắc `PUBLIC_LEARNING=1`: học không cần tài khoản ([08-public-learning.md](08-public-learning.md)) | Tiến độ chỉ có một nơi lưu là BE. Nội dung Minna không public ra internet |
 | D6 | Đăng ký hai bước: (1) gõ **họ tên**, khớp với danh sách nhập tay trong bảng `employees` (không phân biệt dấu, hoa thường); (2) đặt username/password. Tên không có trong danh sách thì không đăng ký được. **Không dùng mã mời, không dùng mã nhân viên** | Thân thiện: app chào đúng tên ngay ở bước 1. Bảo mật không phải ưu tiên. Rủi ro đã chấp nhận: ai biết họ tên đồng nghiệp thì đăng ký thay được; xử lý tay khi xảy ra (03-flows) |
 | D7 | Lời chào sau đăng ký lấy từ dữ liệu: mỗi người có cách xưng hô (`anh Tài`) và có thể có lời chào viết riêng; không có thì dùng câu mẫu theo trình độ | Không viết lời chào trong code, không có if/else theo tên |
 | D8 | Dữ liệu kana (mẹo nhớ, nhóm chữ) **vẫn ở FE** | Dữ liệu tĩnh, không bản quyền, gắn chặt với giao diện. Tiến độ và log chỉ cần mã chữ (ví dụ `ア`) |

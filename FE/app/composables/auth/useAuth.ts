@@ -28,14 +28,25 @@ export interface RegisterBody {
 }
 
 const user = ref<AuthUser | null>(null)
+/** Learning needs no account; only admins sign in, at /admin (docs/spec/08-public-learning.md). */
+const publicLearning = ref(false)
 let checked: Promise<void> | null = null
 
-/** Resolves once the app knows whether someone is signed in. Asks the backend only the first time. */
+/**
+ * Resolves once the app knows whether someone is signed in and whether learning is public.
+ * Asks the backend only the first time.
+ */
 function ready(): Promise<void> {
-  checked ??= $fetch<{ user: AuthUser }>('/api/auth/me').then(
-    (res) => { user.value = res.user },
-    () => { user.value = null }, // 401, or the backend is down: either way, sign in first
-  )
+  checked ??= Promise.all([
+    $fetch<{ user: AuthUser }>('/api/auth/me').then(
+      (res) => { user.value = res.user },
+      () => { user.value = null }, // 401, or the backend is down: either way, nobody signed in
+    ),
+    $fetch<{ publicLearning: boolean }>('/api/app-config').then(
+      (res) => { publicLearning.value = res.publicLearning },
+      () => { publicLearning.value = false },
+    ),
+  ]).then(() => {})
   return checked
 }
 
@@ -57,16 +68,20 @@ async function register(body: RegisterBody): Promise<{ user: AuthUser, welcomeMe
   return res
 }
 
-/** Ends the session, then reloads on the sign-in page, which also clears every round in progress. */
+/**
+ * Ends the session, then reloads, which also clears every round in progress: on the sign-in
+ * page, or on the home page while learning is public.
+ */
 async function logout(): Promise<void> {
   try { await $fetch('/api/auth/logout', { method: 'POST' }) }
-  finally { location.assign('/login') }
+  finally { location.assign(publicLearning.value ? '/' : '/login') }
 }
 
 /** The session ended while the app was open (an API call answered 401): sign in again, then come back here. */
 function expired(): void {
-  if (location.pathname === '/login') return
-  location.assign(`/login?next=${encodeURIComponent(location.pathname + location.search)}`)
+  const page = location.pathname.startsWith('/admin') ? '/admin/login' : '/login'
+  if (location.pathname === page) return
+  location.assign(`${page}?next=${encodeURIComponent(location.pathname + location.search)}`)
 }
 
 /** Messages by the API's error `code` (docs/spec/02-api.md, "Định dạng lỗi"). */
@@ -82,6 +97,7 @@ const MESSAGES: Record<string, string> = {
   WORD_DUPLICATE: 'Bài này đã có từ này rồi.',
   WORD_HAS_KANJI: 'Từ này có kanji: chỉ sửa được nghĩa và nhóm.',
   LESSON_LIMIT: 'Đã hết số bài.',
+  REGISTER_CLOSED: 'Hiện không mở đăng ký.',
 }
 
 /** The error code of a failed `$fetch`, or `NETWORK` when the backend did not answer. */
@@ -98,6 +114,7 @@ export function errorMessage(error: unknown): string {
 export function useAuth() {
   return {
     get user() { return user.value },
+    get publicLearning() { return publicLearning.value },
     ready,
     login,
     checkName,

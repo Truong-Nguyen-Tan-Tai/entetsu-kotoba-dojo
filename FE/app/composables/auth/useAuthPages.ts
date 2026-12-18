@@ -1,12 +1,12 @@
-/** View logic of the sign-in and sign-up pages (`pages/login.vue`, `pages/register.vue`). */
+/** View logic of the sign-in and sign-up pages (`pages/login.vue`, `pages/admin/login.vue`, `pages/register.vue`). */
 
 /** Same rule as the backend (docs/spec/02-api.md, register): for now only a maximum length. */
 const MAX_LENGTH = 50
 
-/** Where to go after signing in: `?next=` if it is a page of this app, else home. */
-function nextPath(value: unknown): string {
-  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) return '/'
-  return /^\/(login|register)\b/.test(value) ? '/' : value
+/** Where to go after signing in: `?next=` if it is a page of this app, else `fallback`. */
+function nextPath(value: unknown, fallback = '/'): string {
+  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) return fallback
+  return /^\/(login|register|admin\/login)\b/.test(value) ? fallback : value
 }
 
 /** `Nguyễn Tấn Tài` → `tai.nguyen`: a suggestion the learner can change. */
@@ -24,7 +24,11 @@ function lengthError(value: string): string {
   return value.length > MAX_LENGTH ? `Tối đa ${MAX_LENGTH} ký tự` : ''
 }
 
-export function useLoginPage() {
+/**
+ * The sign-in form. `admin`: the editor's sign-in at `/admin/login` (docs/spec/08-public-learning.md),
+ * which goes to `/admin` and skips the entrance doors.
+ */
+export function useLoginPage(options: { admin?: boolean } = {}) {
   const route = useRoute()
   const router = useRouter()
   const username = ref('')
@@ -39,8 +43,8 @@ export function useLoginPage() {
     busy.value = true
     try {
       const user = await useAuth().login(username.value.trim(), password.value)
-      greetSignIn(user)
-      await router.replace(nextPath(route.query.next))
+      if (!options.admin) greetSignIn(user)
+      await router.replace(nextPath(route.query.next, options.admin ? '/admin' : '/'))
     }
     catch (e) {
       error.value = errorMessage(e)

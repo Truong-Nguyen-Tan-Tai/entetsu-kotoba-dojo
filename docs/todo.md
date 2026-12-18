@@ -17,6 +17,8 @@ Ghi theo ngày, mới nhất ở trên. Đánh dấu `[x]` khi xong; việc chư
 
 ### Cần làm
 
+- [ ] Học tự do (spec 08, đã code): thêm `PUBLIC_LEARNING=1` vào `BE/.env`, restart; mở app ở cửa sổ ẩn danh: học được không cần đăng nhập. Vào `/admin`: đăng nhập bằng tài khoản admin rồi nhập từ.
+
 - [ ] Cờ mở soạn bài (`CONTENT_EDIT_OPEN=1` trong `BE/.env`, đã code): thử bằng tài khoản không phải admin: thấy hàng Soạn bài, thêm được từ, không thấy nút Bài mới, Xuất bản, Ẩn.
 - [ ] Duyệt spec cờ đăng ký tự do (`REGISTER_OPEN`, `spec/03-flows.md`, H1–H4) rồi code.
 

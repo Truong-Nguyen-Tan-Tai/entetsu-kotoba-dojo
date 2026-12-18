@@ -1,6 +1,6 @@
 <template>
   <main class="page edit">
-    <PageHead to="/" label="Trang chủ" />
+    <PageHead to="/admin" label="Soạn bài" />
     <h1 style="margin-top:14px">Nhập từ mới</h1>
     <p class="sub">Gõ romaji, app đổi sang kana. Bài mới ở dạng nháp cho tới khi bạn bấm Xuất bản.</p>
 

@@ -26,6 +26,7 @@ FE dựa vào `code` để hiện thông báo, không dựa vào `message`.
 | `NOT_FOUND` | 404 | Không có tài nguyên (course, bài…) |
 | `EMPLOYEE_ALREADY_REGISTERED` | 409 | Nhân viên này đã có tài khoản |
 | `USERNAME_TAKEN` | 409 | Username đã có người dùng |
+| `REGISTER_CLOSED` | 403 | Đang học tự do (`PUBLIC_LEARNING=1`, spec 08): không mở đăng ký |
 | `ALREADY_IMPORTED` | 409 | Dữ liệu localStorage đã chuyển rồi |
 | `TOO_MANY_REQUESTS` | 429 | Thử đăng nhập/đăng ký quá nhiều lần |
 | `FORBIDDEN` | 403 | Đã đăng nhập nhưng không có quyền (API soạn bài khi `canEdit = false`, hoặc việc chỉ admin được làm) |
@@ -38,6 +39,7 @@ FE dựa vào `code` để hiện thông báo, không dựa vào `message`.
 | Method | Path | Cần đăng nhập | Giai đoạn | Mục đích |
 |---|---|---|---|---|
 | GET | `/api/health` | Không | có rồi | Kiểm tra BE còn sống |
+| GET | `/api/app-config` | Không | 08 | `{ publicLearning }`: FE biết có cần đăng nhập không ([08-public-learning.md](08-public-learning.md)) |
 | POST | `/api/auth/check-name` | Không | 1b | Bước 1 đăng ký: kiểm tra họ tên, lấy cách xưng hô |
 | POST | `/api/auth/register` | Không | 1b | Bước 2 đăng ký: tạo tài khoản |
 | POST | `/api/auth/login` | Không | 1b | Đăng nhập |

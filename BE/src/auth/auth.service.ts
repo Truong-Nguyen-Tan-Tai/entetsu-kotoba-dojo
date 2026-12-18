@@ -3,6 +3,7 @@ import { PasswordHasher, SignInService } from '@nestjs/authentication';
 import { InjectDataSource, InjectRepository } from '@nestjs/typeorm';
 import { type DataSource, In, type Repository } from 'typeorm';
 import { ApiException } from '../common/api-exception.js';
+import { publicLearning } from '../config/flags.js';
 import { Employee } from '../users/employee.entity.js';
 import { nameKey } from '../users/name-key.js';
 import { UserSettings } from '../users/user-settings.entity.js';
@@ -28,6 +29,7 @@ export class AuthService {
 
   /** Step 1 of sign-up: is this name on the list, and still free? Creates nothing. */
   async checkName(fullName: string): Promise<CheckNameResponseDto> {
+    refuseWhileClosed();
     const employee = await this.findFreeEmployee(fullName);
     return {
       greetingName: employee.greetingName,
@@ -40,6 +42,7 @@ export class AuthService {
   async register(
     body: Register,
   ): Promise<{ user: AuthUser; welcomeMessage: string }> {
+    refuseWhileClosed();
     const employee = await this.findFreeEmployee(body.fullName);
     const passwordHash = await this.passwordHasher.hash(body.password);
 
@@ -83,7 +86,9 @@ export class AuthService {
       body.password,
       user?.passwordHash,
     );
-    if (!valid || !user || !user.employee.isActive) {
+    // While learning is public only admins sign in (spec 08, K2); others get the same 401.
+    const allowed = !publicLearning() || user?.role === 'admin';
+    if (!valid || !user || !user.employee.isActive || !allowed) {
       throw new ApiException(
         HttpStatus.UNAUTHORIZED,
         'INVALID_CREDENTIALS',
@@ -145,6 +150,17 @@ export class AuthService {
         'Chào {name}!';
     }
     return template.replaceAll('{name}', employee.greetingName);
+  }
+}
+
+/** Sign-up is closed while learning is public (docs/spec/08-public-learning.md, K2). */
+function refuseWhileClosed(): void {
+  if (publicLearning()) {
+    throw new ApiException(
+      HttpStatus.FORBIDDEN,
+      'REGISTER_CLOSED',
+      'Hiện không mở đăng ký',
+    );
   }
 }
 

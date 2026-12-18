@@ -1,4 +1,4 @@
-/** View logic of the "Nhập từ mới" screen (`pages/ja/edit/words.vue`, `components/edit/`). */
+/** View logic of the "Nhập từ mới" screen (`pages/admin/words.vue`, `components/edit/`). */
 import type { AdminWord, RefWord } from '~/data/types'
 import { QUIZ_EVERY, wordsOf } from './useWordEditor'
 

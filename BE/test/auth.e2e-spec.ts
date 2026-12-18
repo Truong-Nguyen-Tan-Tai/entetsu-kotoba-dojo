@@ -5,7 +5,10 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { getDataSourceToken, getRepositoryToken } from '@nestjs/typeorm';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
+import { AppConfigController } from '../src/app-config.controller.js';
 import { AppController } from '../src/app.controller.js';
+import { ContentController } from '../src/content/content.controller.js';
+import { ContentService } from '../src/content/content.service.js';
 import { AuthSession } from '../src/auth/auth-session.entity.js';
 import { AuthSessionStore } from '../src/auth/auth-session.store.js';
 import { AuthController } from '../src/auth/auth.controller.js';
@@ -79,6 +82,7 @@ describe('Auth (e2e)', () => {
   let user: User;
   const editor = { findLessons: vi.fn(), createWord: vi.fn() };
   const refWords = { search: vi.fn(), byKana: vi.fn() };
+  const content = { findCourses: vi.fn(), findLessons: vi.fn() };
 
   beforeEach(async () => {
     vi.resetAllMocks();
@@ -115,6 +119,8 @@ describe('Auth (e2e)', () => {
       ],
       controllers: [
         AppController,
+        AppConfigController,
+        ContentController,
         AuthController,
         ContentAdminController,
         RefWordsController,
@@ -123,6 +129,7 @@ describe('Auth (e2e)', () => {
         AdminGuard,
         { provide: ContentAdminService, useValue: editor },
         { provide: RefWordsService, useValue: refWords },
+        { provide: ContentService, useValue: content },
         AuthService,
         AuthSessionStore,
         SessionAuth,
@@ -265,6 +272,48 @@ describe('Auth (e2e)', () => {
         .query({ kana: 'kaisha' })
         .expect(400);
       expect(latin.body.code).toBe('VALIDATION_FAILED');
+    });
+  });
+
+  describe('public learning (PUBLIC_LEARNING=1)', () => {
+    afterEach(() => {
+      delete process.env.PUBLIC_LEARNING;
+    });
+
+    it('needs a session for the content while it is off', async () => {
+      await request(app.getHttpServer()).get('/api/courses').expect(401);
+      const config = await request(app.getHttpServer())
+        .get('/api/app-config')
+        .expect(200);
+      expect(config.body).toEqual({ publicLearning: false });
+    });
+
+    it('serves the content to anyone, lets only admins sign in, closes sign-up', async () => {
+      process.env.PUBLIC_LEARNING = '1';
+      const server = app.getHttpServer();
+      const config = await request(server).get('/api/app-config').expect(200);
+      expect(config.body).toEqual({ publicLearning: true });
+
+      content.findLessons.mockResolvedValue([]);
+      await request(server).get('/api/courses/ja-vi/lessons').expect(200);
+
+      const learner = await request(server)
+        .post('/api/auth/login')
+        .send({ username: 'tai.nguyen', password: 'matkhau123' })
+        .expect(401);
+      expect(learner.body.code).toBe('INVALID_CREDENTIALS');
+
+      user.role = 'admin';
+      await request(server)
+        .post('/api/auth/login')
+        .send({ username: 'tai.nguyen', password: 'matkhau123' })
+        .expect(200);
+
+      const closed = await request(server)
+        .post('/api/auth/check-name')
+        .send({ fullName: 'Người Lạ' })
+        .expect(403);
+      expect(closed.body.code).toBe('REGISTER_CLOSED');
     });
   });
 

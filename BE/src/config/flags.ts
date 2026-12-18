@@ -9,3 +9,11 @@ import { env } from './env.js';
 export function contentEditOpen(): boolean {
   return env('CONTENT_EDIT_OPEN', '') === '1';
 }
+
+/**
+ * Learning needs no account; only admins may sign in, and sign-up is closed
+ * (docs/spec/08-public-learning.md, K1, K2).
+ */
+export function publicLearning(): boolean {
+  return env('PUBLIC_LEARNING', '') === '1';
+}
