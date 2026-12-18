@@ -1,5 +1,5 @@
 <template>
-  <main v-if="ready" :data-pv="ui.pane">
+  <main v-if="ready" :data-pv="ui.pane" :data-run="running || undefined">
     <PageHead to="/" label="Trang chủ"><VocabStats /></PageHead>
     <PaneTabs v-model="ui.pane" play-label="Học" board-label="Danh sách từ" />
     <section id="vplay" class="box play" aria-label="Học từ vựng">
@@ -24,5 +24,5 @@
 </template>
 
 <script setup lang="ts">
-const { game, ui, ready, failed, retry } = useVocabPage()
+const { game, ui, ready, failed, retry, running } = useVocabPage()
 </script>

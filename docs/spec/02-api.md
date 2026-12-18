@@ -5,8 +5,8 @@
 - Mọi endpoint nằm dưới `/api`. Trên production, FE và BE chung domain `https://kotoba.entetsu.org`; Apache chuyển `/api/*` sang BE (D4).
 - JSON, tên trường **camelCase** (DB dùng snake_case, TypeORM tự đổi).
 - Thời gian trong JSON: chuỗi ISO 8601 có `Z` (UTC).
-- Xác thực bằng cookie `kd_session` (D3). Mọi endpoint **cần đăng nhập**, trừ những cái ghi "Công khai". Thiếu hoặc sai cookie thì trả `401 UNAUTHENTICATED`.
-- Kiểm tra dữ liệu đầu vào bằng DTO + `class-validator`. Trường lạ bị từ chối (`forbidNonWhitelisted`).
+- Xác thực bằng cookie phiên `__Host-sid` (D3), do `@nestjs/authentication` đặt. Mọi endpoint **cần đăng nhập**, trừ những cái ghi "Công khai". Thiếu hoặc sai cookie thì trả `401 UNAUTHENTICATED`.
+- Kiểm tra dữ liệu đầu vào bằng schema zod (`@Body({ schema })`). Trường lạ bị từ chối (`z.strictObject`).
 - Swagger tại `/api/docs`, **chỉ bật khi chạy dev**.
 
 ### Định dạng lỗi
@@ -58,13 +58,15 @@ Endpoint cũ `GET /api/minna/lessons` bị bỏ, thay bằng `/api/courses/ja-vi
 
 Bước 1 của đăng ký. Không tạo gì trong DB, chỉ cho FE biết tên có khớp không để chào người dùng trước khi họ đặt username/password.
 
-Request: `{ "fullName": "nguyen tan tai" }` (1–100 ký tự, BE chuẩn hóa theo quy tắc ở 01-data-model)
+Request: `{ "fullName": "nguyen tan tai" }` (1–50 ký tự, BE chuẩn hóa theo quy tắc ở 01-data-model)
 
 Response `200`:
 
 ```json
-{ "greetingName": "anh Tài", "fullName": "Nguyễn Tấn Tài" }
+{ "greetingName": "anh Tài", "fullName": "Nguyễn Tấn Tài", "level": "N5" }
 ```
+
+`level` để FE hiện màu đai ở bước 2 (05-ui, "Đai theo trình độ").
 
 Lỗi: `VALIDATION_FAILED`, `EMPLOYEE_NOT_FOUND`, `EMPLOYEE_ALREADY_REGISTERED`, `TOO_MANY_REQUESTS`.
 
@@ -85,12 +87,12 @@ Request:
 
 | Trường | Bắt buộc | Kiểm tra |
 |---|---|---|
-| fullName | Có | 1–100 ký tự. BE kiểm tra lại như `check-name`, không tin kết quả bước 1 |
-| username | Có | 3–32 ký tự `a-z 0-9 . _ -`, đổi thành chữ thường |
-| password | Có | 8–72 ký tự (bcrypt chỉ dùng 72 byte đầu) |
+| fullName | Có | 1–50 ký tự. BE kiểm tra lại như `check-name`, không tin kết quả bước 1 |
+| username | Có | 1–50 ký tự, không giới hạn loại ký tự; đổi thành chữ thường |
+| password | Có | 1–50 ký tự |
 | nickname | Không | 1–50 ký tự |
 
-Response `201`, kèm header `Set-Cookie: kd_session=...` (người dùng được đăng nhập luôn):
+Response `201`, kèm header `Set-Cookie: __Host-sid=...` (người dùng được đăng nhập luôn):
 
 ```json
 {
@@ -98,12 +100,11 @@ Response `201`, kèm header `Set-Cookie: kd_session=...` (người dùng đượ
     "id": 7,
     "username": "tai.nguyen",
     "fullName": "Nguyễn Tấn Tài",
+    "greetingName": "anh Tài",
     "nickname": "Tài",
     "level": "N5",
     "leaderboardName": "full_name",
-    "role": "learn
-
-    
+    "role": "learner",
     "localImported": false
   },
   "welcomeMessage": "Chào anh Tài! Cùng chinh phục N5 nào 🎉"

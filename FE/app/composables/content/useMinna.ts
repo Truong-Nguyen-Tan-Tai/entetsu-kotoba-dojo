@@ -66,7 +66,10 @@ function load(): Promise<void> {
   pending ??= (async () => {
     status.value = 'loading'
     try {
-      catalog.value = build(await $fetch<ApiLesson[]>(`/api/courses/${COURSE}/lessons`))
+      catalog.value = build(await $fetch<ApiLesson[]>(`/api/courses/${COURSE}/lessons`, {
+        // The session ended while the app was open: sign in again.
+        onResponseError: ({ response }) => { if (response.status === 401) useAuth().expired() },
+      }))
       status.value = 'ready'
     } catch {
       status.value = 'error'
@@ -79,7 +82,7 @@ function load(): Promise<void> {
 
 /**
  * Read access to the Minna no Nihongo vocabulary, loaded from the backend
- * (`plugins/content.client.ts` starts the load when the app opens).
+ * (the `auth` middleware starts the load once someone is signed in).
  * The properties are getters over the loaded catalog, which is empty until `status`
  * is 'ready', so read them when needed instead of destructuring them once.
  */

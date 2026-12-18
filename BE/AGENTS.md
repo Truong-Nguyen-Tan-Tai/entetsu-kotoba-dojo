@@ -27,17 +27,21 @@ A route handler can return a web `Response`, a `ReadableStream` or an async gene
 
 Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
-In this project, `src/main.ts` creates the app and listens on `PORT` (3001 by default, so it does not clash with the Nuxt dev server on 3000), and `src/app.module.ts` is the root module that imports the others. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
+In this project, `src/main.ts` creates the app and listens on `PORT` (3001 by default; the Nuxt dev server is on 3080), and `src/app.module.ts` is the root module that imports the others. Unit tests sit beside the code as `*.spec.ts` and the e2e test is in `test/`; Vitest runs them (`npm test`, `npm run test:e2e`).
+
+**Do not start this server yourself**, even where a NestJS skill says to ("Before you finish: start the app… try the routes with curl"): the owner runs it, because ports on this machine are also used by their other projects. Check with `npm run build`, `npm test` and `npm run test:e2e` (the e2e tests run in-process, no port), then ask the owner to start it and say what to try.
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
 
 ## This project
 
-The backend of Kotoba Dojo (the frontend is `../FE/`; read `../CLAUDE.md` for the whole repo). It serves learning content, and later user progress and sign-in, from MySQL (MariaDB locally via XAMPP).
+The backend of Kotoba Dojo (the frontend is `../FE/`; read `../CLAUDE.md` for the whole repo). It serves sign-up, sign-in and learning content, and later user progress, from MySQL.
 
 ```
 npm run start:dev                                     # API at http://localhost:3001/api, Swagger UI at /api/docs
-npm run build && npm run seed                         # import seed/minna.json into the ja-vi course (inserts missing rows only)
+npm run build && npm run seed                         # import seed/minna.json into the ja-vi course, and seed/welcome-messages.json (inserts missing rows only)
+npm run seed:employees -- <file.json>                 # load the employee list from a file kept outside the repo (adds or updates by name)
+npm run user:reset-password -- <username>             # set and print a temporary password, end their sessions
 npm run migration:generate -- src/migrations/<Name>   # after changing an entity; read the SQL before committing
 npm test && npm run test:e2e && npm run lint
 ```
@@ -46,6 +50,9 @@ npm test && npm run test:e2e && npm run lint
 - **Database:** TypeORM. `src/database/database.options.ts` is shared by the app and the TypeORM CLI (`data-source.ts`, run from `dist/`). `synchronize` is always off: every schema change is a migration in `src/migrations/`, applied at startup (`migrationsRun`).
 - **Every route is under `/api`** (global prefix). The browser reaches the API on the frontend's own origin (Nuxt dev proxy locally, Apache in production), so `CORS_ORIGINS` is normally empty. The app listens on `HOST` (127.0.0.1 by default).
 - **Errors** are `{ statusCode, code, message }` (`src/common/api-exception.filter.ts`, registered in `main.ts`). Throw `ApiException(status, code, message)` with a code from `docs/spec/02-api.md`; plain Nest exceptions get a code from their status.
+- **Sign-in** (`src/auth/`, spec `../docs/spec/03-flows.md`): `@nestjs/authentication` with session cookies. `AuthenticationModule` (in `AppModule`) puts **every route behind sign-in**; mark open routes `@Public()` (health, check-name, register, login). `AuthSessionStore` keeps sessions in `auth_sessions` and reads the user with the session, so `@CurrentUser()` is an `AuthUser` (`src/auth/auth-user.ts`) with no second query; an inactive employee is signed out at their next request. Passwords are scrypt (`PasswordHasher`); `login` always runs the hash check, also for an unknown username. Sign-up matches the typed name against `employees.name_key` (`nameKey()` in `src/users/name-key.ts`). The sign-in routes are rate limited per IP (`ThrottlerGuard`, 30 a minute); `trust proxy` is set to loopback so the IP is the client's, not Apache's.
+- **Validation:** zod schemas on `@Body({ schema })` (`*.schemas.ts`), checked by the global pipe in `src/common/validation.ts`, which answers `VALIDATION_FAILED` with `errors: [{ field, message }]`. Request DTO classes exist only for Swagger (`@ApiBody`).
+- **Users** (`src/users/`): `employees` (the hand-entered list, never in git), `welcome_messages`, `users`, `user_settings`.
 - **Content** (`src/content/`): `courses` → `lessons` → `lesson_groups` → `words`, served by `GET /api/courses` and `GET /api/courses/:code/lessons`. A word's `id` is assigned by hand and never reused or renumbered, because saved progress is keyed by it. The seed ids equal each word's index in the old built-in frontend list, so progress already saved in browsers still matches. Order within a lesson is `position`, not `id`.
 - **Specs:** `../docs/spec/` (DB, API, flows). Change the spec with the code.
 - Swagger UI is on only when `NODE_ENV` is not `production`.

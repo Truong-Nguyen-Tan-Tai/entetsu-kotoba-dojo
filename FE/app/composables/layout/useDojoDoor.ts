@@ -1,7 +1,10 @@
+import type { AuthUser } from '~/composables/auth/useAuth'
+
 /**
  * The shoji doors that open when the learner enters the app (docs/spec/04-door-animation.md).
  *
- * Shown on the first visit of the day (Vietnam time), unless turned off. The doors open
+ * Shown to a signed-in learner on the first visit of the day (Vietnam time), with their
+ * name, unless turned off; and right after sign-up, with their welcome message. The doors open
  * once the vocabulary has loaded, or after MAX_WAIT_MS at the latest; any click or key
  * opens them at once. With "reduce motion" on, they fade instead of sliding.
  * Add `?door` to the address to show them again (for checking the animation).
@@ -24,6 +27,12 @@ type Phase = 'closed' | 'opening' | 'gone'
 
 const phase = ref<Phase>('gone')
 const reduced = ref(false)
+/** The two lines on the doors. A long second line (a welcome message) wraps in a smaller font. */
+const line1 = ref('ようこそ')
+const line2 = ref('どうじょう へ')
+const long = ref(false)
+/** The learner's belt under the greeting (docs/spec/05-ui.md, "Đai theo trình độ"); none on the plain welcome. */
+const belt = ref<{ level: string, role: string } | null>(null)
 let started = false
 
 function readOff(): boolean {
@@ -63,13 +72,52 @@ watch(phase, (p) => {
   if (p === 'gone') document.removeEventListener('keydown', onKey)
 })
 
-/** Decides once per page load whether to show the doors, and schedules their opening. */
+function markShown() {
+  try { localStorage.setItem(DAY_KEY, today()) } catch { /* storage blocked */ }
+}
+
+/** Data the page below needs: the doors wait for it, at most MAX_WAIT_MS. */
+const pageReady = () => Promise.race([useMinna().load(), sleep(MAX_WAIT_MS)])
+
+/** Greets a signed-in learner by name, on their first visit of the day. */
+async function greet(user: AuthUser) {
+  if (!shouldShow()) return
+  markShown()
+  show(user)
+  await play(pageReady())
+}
+
+/**
+ * Decides once per page load whether to show the doors. Nobody signed in yet:
+ * the sign-in page greets them after they sign in (`greetSignIn`).
+ */
 async function start() {
   if (started) return
   started = true
-  if (!shouldShow()) return
-  try { localStorage.setItem(DAY_KEY, today()) } catch { /* storage blocked */ }
-  await play(Promise.race([useMinna().load(), sleep(MAX_WAIT_MS)]))
+  const auth = useAuth()
+  await auth.ready()
+  if (auth.user) await greet(auth.user)
+}
+
+/** After signing in: the doors, if today's have not been shown yet. */
+export function greetSignIn(user: AuthUser) {
+  void greet(user)
+}
+
+/** The short greeting, by name, with the learner's belt. */
+function show(user: AuthUser) {
+  line2.value = `Chào ${user.greetingName}`
+  long.value = false
+  belt.value = { level: user.level, role: user.role }
+}
+
+/** After sign-up: always the doors, with the learner's welcome message (docs/spec/04-door-animation.md). */
+export function greetNewUser(message: string, user: AuthUser) {
+  markShown()
+  line2.value = message
+  long.value = true
+  belt.value = { level: user.level, role: user.role }
+  void play(pageReady())
 }
 
 /** Closes the doors, shows the greeting, and opens them once `ready` has settled. */
@@ -89,8 +137,10 @@ export function useDojoDoor() {
     shown: computed(() => phase.value !== 'gone'),
     opening: computed(() => phase.value === 'opening'),
     reduced,
-    greeting: 'ようこそ',
-    place: 'どうじょう へ',
+    line1,
+    line2,
+    long,
+    belt,
     skip: open,
   }
 }
@@ -109,5 +159,11 @@ export function useDoorSetting() {
       catch { /* storage blocked */ }
     },
   })
-  return { on, preview: () => play(sleep(GREET_MS)) }
+  function preview() {
+    const user = useAuth().user
+    if (user) show(user)
+    else long.value = false
+    void play(sleep(GREET_MS))
+  }
+  return { on, preview }
 }

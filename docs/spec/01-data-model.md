@@ -187,7 +187,7 @@ Danh sách người trong công ty, nhập tay. Khi đăng ký, người dùng g
 | full_name | VARCHAR(100) | NOT NULL | Họ tên đầy đủ, có dấu: `Nguyễn Tấn Tài` |
 | name_key | VARCHAR(100) | UNIQUE, NOT NULL | Họ tên đã chuẩn hóa, BE tự tính từ `full_name` khi nạp dữ liệu: `nguyen tan tai`. Dùng để so khớp (xem quy tắc dưới) |
 | greeting_name | VARCHAR(50) | NOT NULL | Cách xưng hô trong lời chào: `anh Tài`, `chị Lan`, `Tanaka-san` |
-| level | VARCHAR(16) | NOT NULL | Trình độ, thang đo chờ chốt (Q3) |
+| level | VARCHAR(16) | NOT NULL | Trình độ đang học theo thang JLPT: `N5`, `N4`, `N3`… (Q3) |
 | welcome_message | VARCHAR(500) | NULL | Lời chào viết riêng cho người này, có thể dùng `{name}`. NULL thì lấy câu mẫu theo level |
 | is_active | BOOLEAN | NOT NULL, mặc định 1 | 0: không đăng ký và không đăng nhập được |
 | created_at, updated_at | DATETIME | NOT NULL | |
@@ -221,8 +221,8 @@ Index: `INDEX (level)`.
 |---|---|---|---|
 | id | INT UNSIGNED | PK, AUTO_INCREMENT | |
 | employee_id | INT UNSIGNED | FK → employees.id, UNIQUE, NOT NULL | Mỗi nhân viên tối đa 1 tài khoản |
-| username | VARCHAR(32) | UNIQUE, NOT NULL | Lưu chữ thường. 3–32 ký tự `a-z 0-9 . _ -` |
-| password_hash | CHAR(60) | NOT NULL | bcrypt, cost 10 |
+| username | VARCHAR(50) | UNIQUE, NOT NULL | Lưu chữ thường. 1–50 ký tự, không giới hạn loại ký tự (từ 2026-12-18, migration `UsernameLength`) |
+| password_hash | VARCHAR(255) | NOT NULL | scrypt, do `PasswordHasher` của `@nestjs/authentication` tạo (`$scrypt$ln=17,r=8,p=1$…`). Chuỗi tự ghi tham số, nên sau này tăng độ khó được mà mật khẩu cũ vẫn dùng được |
 | nickname | VARCHAR(50) | NULL | Biệt danh |
 | leaderboard_name | ENUM('full_name','nickname','hidden') | NOT NULL, mặc định 'full_name' | Tên hiện trên bảng xếp hạng. `hidden`: hiện "Ẩn danh" |
 | role | ENUM('learner','admin') | NOT NULL, mặc định 'learner' | Chưa dùng, chừa cho admin |
@@ -237,7 +237,8 @@ Index: `INDEX (level)`.
 | id | CHAR(64) | PK | SHA-256 (hex) của token trong cookie. DB không giữ token gốc |
 | user_id | INT UNSIGNED | FK → users.id, ON DELETE CASCADE | |
 | created_at | DATETIME | NOT NULL | |
-| expires_at | DATETIME | NOT NULL | 30 ngày, gia hạn mỗi lần dùng (xem 03-flows) |
+| last_active_at | DATETIME | NOT NULL | Lần dùng gần nhất. Quá 30 ngày không dùng thì phiên hết hạn (xem 03-flows) |
+| expires_at | DATETIME | NOT NULL | Hạn tuyệt đối, 365 ngày từ lúc đăng nhập; dùng thường xuyên cũng không kéo dài quá hạn này |
 | user_agent | VARCHAR(255) | NULL | Để biết phiên trên máy nào |
 
 Index: `INDEX (user_id)`, `INDEX (expires_at)` (để dọn phiên hết hạn).

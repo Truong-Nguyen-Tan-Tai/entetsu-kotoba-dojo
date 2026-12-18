@@ -1,6 +1,10 @@
 import { Module } from '@nestjs/common';
+import { AuthenticationModule } from '@nestjs/authentication';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller.js';
+import { AuthModule } from './auth/auth.module.js';
+import { env } from './config/env.js';
 import { ContentModule } from './content/content.module.js';
 import { databaseOptions } from './database/database.options.js';
 
@@ -10,7 +14,28 @@ import { databaseOptions } from './database/database.options.js';
       // Pending migrations are applied at startup. Run one instance at a time.
       useFactory: () => ({ ...databaseOptions(), migrationsRun: true }),
     }),
+    // Every route needs a signed-in user unless it is marked @Public() (decision D5).
+    AuthenticationModule.forRootAsync({
+      useFactory: () => ({
+        session: {
+          // Signed out after 30 days without a visit; every visit pushes that back (docs/spec/03-flows.md).
+          idleTtl: '30d',
+          absoluteTtl: '365d',
+          touchInterval: '1h',
+          // The cookie is `Secure`. Browsers accept that from http://localhost too, so only
+          // plain HTTP on another host (SESSION_COOKIE_SECURE=false) needs it off.
+          cookie: { secure: env('SESSION_COOKIE_SECURE', 'true') !== 'false' },
+          metadata: (request) => ({
+            userAgent: request.headers['user-agent'],
+          }),
+        },
+      }),
+    }),
+    // Limits for the sign-in routes (ThrottlerGuard on AuthController), per client IP.
+    // The office shares one IP, so it allows a room full of people signing up at once.
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 30 }]),
     ContentModule,
+    AuthModule,
   ],
   controllers: [AppController],
 })

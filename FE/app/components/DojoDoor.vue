@@ -2,9 +2,10 @@
   <div v-if="shown" class="door" :class="{ open: opening, still: reduced }" aria-hidden="true" @click="skip">
     <div class="leaf left" />
     <div class="leaf right" />
-    <div class="greet">
-      <span class="g1">{{ greeting }}</span>
-      <span class="g2">{{ place }}</span>
+    <div class="greet" :class="{ long }">
+      <span class="g1">{{ line1 }}</span>
+      <span class="g2">{{ line2 }}</span>
+      <BeltBadge v-if="belt" class="gb" :level="belt.level" :role="belt.role" size="lg" text />
     </div>
   </div>
 </template>
@@ -81,7 +82,14 @@
   animation: greet-in .45s ease-out both;
 }
 .g1 { font-size: clamp(32px, 7vw, 52px); letter-spacing: .08em; }
-.g2 { font-size: clamp(16px, 3vw, 22px); letter-spacing: .2em; opacity: .75; }
+/* Vietnamese (Chào anh Tài): the Japanese fonts above cannot stack its diacritics, so the system font. */
+.g2 { font-family: var(--sans); font-size: clamp(16px, 3vw, 22px); letter-spacing: .08em; opacity: .75; }
+/* A welcome message: a sentence, so normal spacing, and it wraps. */
+.long { white-space: normal; width: min(560px, 86vw); text-align: center; }
+.long .g2 { letter-spacing: .02em; line-height: 1.4; opacity: .9; }
+/* The belt on the paper: dark text whatever the theme, and the system font for the Vietnamese name. */
+.gb { margin-top: 8px; font-family: var(--sans); text-align: left; white-space: nowrap; }
+.greet .gb :deep(small) { color: #5b4331; }
 /* An animation, not a transition: greet-in's fill would otherwise keep the opacity at 1. */
 .open .greet { animation: greet-out .25s ease-in both; }
 
@@ -105,5 +113,5 @@
 </style>
 
 <script setup lang="ts">
-const { shown, opening, reduced, greeting, place, skip } = useDojoDoor()
+const { shown, opening, reduced, line1, line2, long, belt, skip } = useDojoDoor()
 </script>

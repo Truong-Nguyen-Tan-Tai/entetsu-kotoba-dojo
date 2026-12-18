@@ -1,0 +1,9 @@
+[
+  { "level": "N5", "message": "Chào {name}! Cùng chinh phục N5 nào 🎉" },
+  { "level": "N5", "message": "Chào mừng {name} đến võ đường! Mỗi ngày vài chữ, N5 sẽ trong tầm tay 💪" },
+  { "level": "N5", "message": "Rất vui được gặp {name}! はじめまして、よろしく おねがいします 🌸" },
+  { "level": "N4", "message": "Chào {name}! Lên N4 thôi, cố lên nhé 🔥" },
+  { "level": "N4", "message": "Chào mừng {name}! Ôn chắc từ vựng, N4 không còn xa 🚀" },
+  { "level": "N3", "message": "Chào {name}! Hướng tới N3, võ đường luôn chờ bạn ⛩️" },
+  { "level": "*", "message": "Chào mừng {name} đến với Nihongo どうじょう! 🎌" }
+]

@@ -45,6 +45,7 @@ All composables are auto-imported from every sub-folder of `app/composables/` (`
 | `content/` | **The only access to learning content.** `useKana`, `useMinna`. Today they read `app/data/`; when content moves to the backend, only these files change to call the API |
 | `kana/`, `vocab/`, later `vi-*` | One section each. `use<Section>Game.ts` is the state machine and its actions. `use<Section>Page` wires the page (timer, keyboard, leaving). The remaining files hold view composables for that section's components |
 | `quiz/` | View logic of the shared quiz components in `components/quiz/` |
+| `auth/` | Who is signed in (`useAuth`), API error messages, the sign-in and sign-up pages (`useLoginPage`, `useRegisterPage`) |
 | `layout/` | Header, menu, icons, pane tabs, document head, theme (light/dark), settings screen, entrance doors |
 | `home/` | Home and alphabet chooser tiles |
 
@@ -66,5 +67,5 @@ Game state changes only through actions in `use…Game()`. A view composable may
 1. Put the state and actions in the section's `use…Game.ts`, or create a new game composable for a new section.
 2. Write the view composable in the section's folder. It returns computed values, labels and actions.
 3. Write the component: template first, then a script that only defines props and calls the composable.
-4. Run `npx nuxi typecheck`.
+4. Run `npx nuxi typecheck`. Do not start a dev server to look at the screen: the owner runs it (port 3080) and checks it; tell them what to open.
 5. Check that no `.vue` file has `<script>` before `<template>`, or `computed`/`ref`/`watch`/functions in its script.

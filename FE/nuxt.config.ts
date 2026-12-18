@@ -2,6 +2,8 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  // Not 3000: the owner runs other projects' dev servers there.
+  devServer: { port: 3080 },
   // Client-only: progress is per learner and questions are random, so there is
   // nothing useful to render on a server.
   ssr: false,

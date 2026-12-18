@@ -10,10 +10,11 @@ Tài liệu thiết kế của app. Đọc theo thứ tự:
 | [03-flows.md](03-flows.md) | Luồng đăng ký, đăng nhập, lưu tiến độ, chuyển dữ liệu cũ từ localStorage, deploy |
 | [04-door-animation.md](04-door-animation.md) | Animation cửa shoji mở khi vào app |
 | [05-ui.md](05-ui.md) | Giao diện mới: màu xanh nhạt sáng/tối, header và menu sticky, trang chủ 4 ô |
+| [06-leaderboard.md](06-leaderboard.md) | Bảng xếp hạng ở trang chủ và trong lúc làm bài (bản nháp, chờ duyệt) |
 
 Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào theo spec này.
 
-**Việc tiếp theo:** deploy 1a++ (chỉ FE); chốt U1–U3 trong [05-ui.md](05-ui.md) (U3: chia nhỏ màn Chữ cái và Từ vựng, kèm layout `focus`); rồi làm **1b** (đăng nhập). Làm từng việc một theo thứ tự lộ trình ở mục 5; xong việc nào thì ghi "✅" cạnh tên giai đoạn trong bảng lộ trình.
+**Việc tiếp theo:** làm **1b** (đăng ký, đăng nhập): BE và FE đã code và có test (FE thử với API giả), còn chạy thử với DB thật. **Không deploy BE 1b trước FE 1b**: từ 1b mọi API (cả từ vựng) cần đăng nhập, FE cũ sẽ không tải được từ vựng. U1–U4 trong [05-ui.md](05-ui.md) đã chốt; bài nghe theo giáo trình không làm (U4, vì bản quyền audio). Làm từng việc một theo thứ tự lộ trình ở mục 5; xong việc nào thì ghi "✅" cạnh tên giai đoạn trong bảng lộ trình.
 
 ## 1. Bối cảnh
 
@@ -75,7 +76,7 @@ Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào t
 |---|---|---|
 | 1a ✅ | Deploy BE lên server, Apache chuyển `/api`. Đổi bảng từ vựng sang cấu trúc mới (courses/lessons/words). FE đọc từ vựng qua API | Mở web, từ vựng lấy từ API; `GET /api/health` trả 200 qua domain |
 | 1a+ ✅ | Animation cửa shoji khi vào app ([04-door-animation.md](04-door-animation.md)). Chưa có tên người, lời chào riêng có từ 1b | Mở app lần đầu trong ngày thấy cửa mở, chạm để bỏ qua |
-| 1a++ (code ✅, chờ deploy) | Giao diện mới ([05-ui.md](05-ui.md)): màu, header/menu sticky, thanh menu dưới trên điện thoại, cài đặt, trang chủ 4 ô. Layout `focus` làm cùng U3 | Theo mục nghiệm thu trong 05-ui |
+| 1a++ ✅ | Giao diện mới ([05-ui.md](05-ui.md)): màu, header/menu sticky, thanh menu dưới trên điện thoại, cài đặt, trang chủ 4 ô. Layout `focus` làm cùng U3 | Theo mục nghiệm thu trong 05-ui |
 | 1b | Bảng employees/users, đăng ký, đăng nhập, đăng xuất. FE có màn hình đăng nhập/đăng ký | 18 người đăng ký được, sai mật khẩu bị từ chối |
 | 1c | Tiến độ lưu ở BE (thống kê từng chữ/từ, bài đã xong, kỷ lục, cài đặt). Chuyển dữ liệu localStorage. Ghi log câu trả lời | Học trên máy A, mở máy B thấy cùng tiến độ |
 | 2 | Phần giao diện cần dữ liệu từ BE: lời chào, streak, mục tiêu hôm nay trên trang chủ; trang hồ sơ | Viết spec sau |
@@ -88,7 +89,7 @@ Phần giao diện không cần BE (1a++) làm trước đăng nhập. Phần c�
 ## 6. Yêu cầu phi chức năng
 
 - Quy mô: khoảng 18 người dùng, vài nghìn dòng log mỗi tuần. Không cần cache, không cần bảng tổng hợp; truy vấn tổng hợp trực tiếp là đủ.
-- Mật khẩu hash bằng bcrypt (thư viện `bcryptjs`, không cần build native).
+- Đăng nhập dùng package chính thức `@nestjs/authentication`: mật khẩu hash bằng scrypt (có sẵn trong Node, không cần build native), phiên cookie lưu trong bảng `auth_sessions`.
 - Giới hạn số lần thử đăng nhập/đăng ký (`@nestjs/throttler`), mức nhẹ.
 - Migration TypeORM cho mọi thay đổi DB (`synchronize: false`).
 - Test: unit test cho logic cập nhật thống kê và chuyển dữ liệu localStorage; e2e cho đăng ký/đăng nhập.
@@ -100,7 +101,7 @@ Phần giao diện không cần BE (1a++) làm trước đăng nhập. Phần c�
 |---|---|---|
 | Q1 | MySQL trên server là phiên bản nào? Tạo DB và user riêng cho app được không? Cổng nào cho BE (gợi ý 3090)? | PM |
 | Q2 | DB trên server có backup tự động không? | PM |
-| Q3 | Cột `level` của nhân viên dùng thang nào: N5/N4/… hay "mới bắt đầu/cơ bản/…"? | Bạn |
+| Q3 | ✅ Cột `level` dùng thang JLPT: `N5`, `N4`, `N3`… (chốt 2026-12-17) | Bạn |
 | Q4 | Bảng xếp hạng tính điểm theo công thức nào? Bản nháp: 1 điểm/câu đúng, +5 khi một chữ/từ lần đầu đạt mục tiêu, +3 cho mỗi ngày có học. Cần BE tự chấm hay tiếp tục tin FE? | Bạn, ở giai đoạn 3 |
 | Q5 | TTS chạy trên máy người dùng, không chạy trên server. Máy Windows của mọi người đã có giọng đọc tiếng Nhật chưa? Nếu chưa, cần làm sẵn file audio | Bạn, ở giai đoạn 4 |
 | Q6 | Khi FE đọc từ vựng qua API, bản GitHub Pages không có BE nên trang từ vựng sẽ hỏng. Tắt workflow tự deploy Pages (chỉ chạy tay, hoặc xóa)? Đề xuất: tắt, server công ty là bản chính | Bạn, trước khi xong 1a |

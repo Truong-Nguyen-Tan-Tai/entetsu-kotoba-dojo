@@ -25,7 +25,7 @@ Khi người dùng vào app, hai cánh cửa shoji (cửa giấy kiểu Nhật) 
 | Mở lại trong cùng ngày, chuyển trang | Không | |
 | Người dùng đã tắt trong cài đặt | Không | |
 
-- Trước khi có đăng nhập (sau 1a, trước 1b): chỉ có trường hợp "lần mở đầu tiên trong ngày", chữ trên cửa là `ようこそ · どうじょう へ`, chưa có tên.
+- Từ 1b chỉ người đã đăng nhập mới thấy cửa. Mở app khi chưa đăng nhập thì không có cửa; đăng nhập xong mới hiện, nếu hôm nay chưa hiện. Dòng tiếng Việt dùng font hệ thống, vì font tiếng Nhật không dựng được dấu chồng (`ố`). Dưới lời chào có đai của người dùng (05-ui, "Đai theo trình độ").
 - Từ giai đoạn 2: thêm streak lên cửa, ví dụ "Ngày thứ 5 liên tiếp 🔥".
 
 **Diễn biến** (tổng tối đa khoảng 1,5 giây):

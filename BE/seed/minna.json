@@ -665,56 +665,56 @@
         "id": 89,
         "markup": "ここ",
         "romaji": "koko",
-        "meaning": "chỗ này, đây",
+        "meaning": "chỗ này, đây (gần người nói)",
         "group": 0
       },
       {
         "id": 90,
         "markup": "そこ",
         "romaji": "soko",
-        "meaning": "chỗ đó, đó",
+        "meaning": "chỗ đó, đó (gần người nghe)",
         "group": 0
       },
       {
         "id": 91,
         "markup": "あそこ",
         "romaji": "asoko",
-        "meaning": "chỗ kia, kia",
+        "meaning": "chỗ kia, đằng kia (xa cả hai người)",
         "group": 0
       },
       {
         "id": 92,
         "markup": "どこ",
         "romaji": "doko",
-        "meaning": "chỗ nào, đâu",
+        "meaning": "chỗ nào, ở đâu (câu hỏi)",
         "group": 0
       },
       {
         "id": 93,
         "markup": "こちら",
         "romaji": "kochira",
-        "meaning": "phía này (lịch sự của ここ)",
+        "meaning": "phía này (gần người nói; lịch sự của ここ)",
         "group": 0
       },
       {
         "id": 94,
         "markup": "そちら",
         "romaji": "sochira",
-        "meaning": "phía đó (lịch sự của そこ)",
+        "meaning": "phía đó (gần người nghe; lịch sự của そこ)",
         "group": 0
       },
       {
         "id": 95,
         "markup": "あちら",
         "romaji": "achira",
-        "meaning": "phía kia (lịch sự của あそこ)",
+        "meaning": "phía kia (xa cả hai người; lịch sự của あそこ)",
         "group": 0
       },
       {
         "id": 96,
         "markup": "どちら",
         "romaji": "dochira",
-        "meaning": "phía nào (lịch sự của どこ)",
+        "meaning": "phía nào (câu hỏi; lịch sự của どこ)",
         "group": 0
       },
       {

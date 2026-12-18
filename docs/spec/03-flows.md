@@ -33,7 +33,7 @@ sequenceDiagram
   else Username đã có
     BE-->>FE: 409 USERNAME_TAKEN
   else Hợp lệ
-    BE->>BE: bcrypt hash mật khẩu
+    BE->>BE: Hash mật khẩu (scrypt)
     BE->>DB: Transaction: INSERT users, user_settings, auth_sessions
     BE->>DB: Lấy lời chúc (xem dưới)
     BE-->>FE: 201 + Set-Cookie + user + welcomeMessage
@@ -58,23 +58,24 @@ Hai người đăng ký cùng lúc với cùng họ tên hoặc cùng username: 
 
 **Đăng nhập:**
 
-1. `POST /api/auth/login`. BE tìm user theo username (chữ thường), kiểm tra `employees.is_active` và so mật khẩu bằng bcrypt.
+1. `POST /api/auth/login`. BE tìm user theo username (chữ thường), kiểm tra `employees.is_active` và so mật khẩu (`PasswordHasher.verify`). Username không tồn tại thì vẫn so với một hash giả, để thời gian trả lời không lộ ra username nào có thật.
 2. Sai bất kỳ điều gì: `401 INVALID_CREDENTIALS`, cùng một thông báo.
 3. Đúng: tạo token ngẫu nhiên 32 byte, lưu SHA-256 của nó vào `auth_sessions`, cập nhật `last_login_at`, trả cookie.
 
-**Cookie `kd_session`:** `HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=2592000` (30 ngày). Khi chạy dev bằng http, bỏ `Secure`.
+**Cookie `__Host-sid`:** `HttpOnly; Secure; SameSite=Lax; Path=/`, do `@nestjs/authentication` đặt. Trình duyệt nhận cookie `Secure` cả từ `http://localhost`, nên chạy dev qua `npm run dev` vẫn dùng được. Chỉ khi chạy http trên host khác localhost mới cần `SESSION_COOKIE_SECURE=false` (cookie khi đó tên là `sid`). Package cũng từ chối đăng nhập gửi từ trang của site khác (403), chống CSRF.
 
 **Mỗi request cần đăng nhập** (một guard dùng chung cho cả app):
 
 1. Đọc cookie, tính SHA-256, tìm trong `auth_sessions` có `expires_at > now`.
 2. Không thấy: `401 UNAUTHENTICATED`.
-3. Thấy: gắn user vào request. Nếu phiên còn dưới 15 ngày thì gia hạn thêm 30 ngày và gửi lại cookie. Gia hạn thưa như vậy để không phải ghi DB ở mọi request.
+3. Thấy: gắn user vào request (user đọc cùng câu truy vấn với phiên). Nhân viên đã ngừng hoạt động thì phiên bị xóa, trả 401.
+4. **Thời hạn:** 30 ngày không dùng thì phiên hết hạn; mỗi lần dùng đẩy mốc này lùi lại (`last_active_at`, ghi tối đa 1 lần/giờ để không ghi DB ở mọi request). Dù dùng liên tục, phiên cũng hết sau 365 ngày.
 
 **Đăng xuất:** xóa dòng `auth_sessions`, gửi cookie rỗng có `Max-Age=0`.
 
 **Dọn phiên hết hạn:** mỗi lần đăng nhập, xóa các phiên đã hết hạn của chính user đó. Không cần cron.
 
-**Giới hạn thử:** login và register tối đa 10 lần mỗi phút cho mỗi IP.
+**Giới hạn thử:** `check-name`, `register`, `login` tối đa 30 lần mỗi phút cho mỗi IP (`@nestjs/throttler`). Cả văn phòng có thể chung một IP, nên để 30 thay vì 10, đủ cho cả phòng đăng ký cùng lúc. BE đọc IP thật từ `X-Forwarded-For` của Apache (`trust proxy` chỉ tin loopback).
 
 **Quên mật khẩu** (tạm thời, chưa có màn hình admin): người quản lý chạy lệnh trên server `npm run user:reset-password -- <username>`. Lệnh in ra mật khẩu tạm và xóa mọi phiên của user đó. Người dùng đổi lại mật khẩu sau (màn hình đổi mật khẩu thuộc giai đoạn 2).
 

@@ -4,6 +4,11 @@ import { Course } from '../content/course.entity.js';
 import { LessonGroup } from '../content/lesson-group.entity.js';
 import { Lesson } from '../content/lesson.entity.js';
 import { Word } from '../content/word.entity.js';
+import { AuthSession } from '../auth/auth-session.entity.js';
+import { Employee } from '../users/employee.entity.js';
+import { UserSettings } from '../users/user-settings.entity.js';
+import { User } from '../users/user.entity.js';
+import { WelcomeMessage } from '../users/welcome-message.entity.js';
 
 /** TypeORM glob patterns need forward slashes, also on Windows. */
 const here = import.meta.dirname.replaceAll('\\', '/');
@@ -24,7 +29,17 @@ export function databaseOptions(): DataSourceOptions {
     database: env('DB_NAME'),
     charset: 'utf8mb4_unicode_ci',
     timezone: 'Z',
-    entities: [Course, Lesson, LessonGroup, Word],
+    entities: [
+      Course,
+      Lesson,
+      LessonGroup,
+      Word,
+      Employee,
+      WelcomeMessage,
+      User,
+      UserSettings,
+      AuthSession,
+    ],
     migrations: [`${here}/../migrations/*.js`],
     // Never synchronize: it can drop columns and data. Change the schema with migrations.
     synchronize: false,

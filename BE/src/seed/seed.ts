@@ -7,6 +7,7 @@ import { LessonGroup } from '../content/lesson-group.entity.js';
 import { Lesson } from '../content/lesson.entity.js';
 import { Word } from '../content/word.entity.js';
 import { databaseOptions } from '../database/database.options.js';
+import { WelcomeMessage } from '../users/welcome-message.entity.js';
 
 /** Format of seed/minna.json. A word's `group` is an index into its lesson's `groups`. */
 interface SeedLesson {
@@ -30,7 +31,8 @@ const JA_VI = {
 };
 
 /**
- * Imports seed/minna.json into the `ja-vi` course: `npm run seed` (after `npm run build`).
+ * Imports seed/minna.json into the `ja-vi` course, and seed/welcome-messages.json:
+ * `npm run seed` (after `npm run build`).
  * It only inserts rows that are missing, so it is safe to run again and never
  * overwrites content that was edited in the database since.
  */
@@ -92,9 +94,26 @@ async function seed() {
     console.log(
       `Seeded ${counts.lessons} new lessons, ${counts.groups} new groups and ${counts.words} new words.`,
     );
+    const welcomes = await seedWelcomeMessages(dataSource.manager);
+    console.log(`Seeded ${welcomes} new welcome messages.`);
   } finally {
     await dataSource.destroy();
   }
+}
+
+/** Adds the messages of seed/welcome-messages.json not in the table yet (same level and text). */
+async function seedWelcomeMessages(manager: EntityManager): Promise<number> {
+  const messages = JSON.parse(
+    readFileSync(
+      join(import.meta.dirname, '../../seed/welcome-messages.json'),
+      'utf8',
+    ),
+  ) as { level: string; message: string }[];
+  const existing = await manager.find(WelcomeMessage);
+  const has = new Set(existing.map((m) => `${m.level}\n${m.message}`));
+  const missing = messages.filter((m) => !has.has(`${m.level}\n${m.message}`));
+  if (missing.length) await manager.insert(WelcomeMessage, missing);
+  return missing.length;
 }
 
 /** INSERT IGNORE: rows whose unique key already exists are skipped. Returns the number inserted. */

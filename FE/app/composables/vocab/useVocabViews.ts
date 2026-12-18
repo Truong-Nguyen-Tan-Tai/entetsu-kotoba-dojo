@@ -43,6 +43,8 @@ export function useVocabPage() {
     ready: computed(() => vg.contentStatus.value === 'ready'),
     failed: computed(() => vg.contentStatus.value === 'error'),
     retry: () => { void vg.reloadContent() },
+    /** A round is in progress: the practice pane gets the wider column (main[data-run] in main.css). */
+    running: computed(() => vg.game.value.m === 'run'),
   }
 }
 

@@ -4,6 +4,12 @@
     <h1 style="margin-top:14px">Cài đặt</h1>
     <p class="sub">Cài đặt được lưu trên trình duyệt này.</p>
 
+    <section v-if="account" class="box set">
+      <h2>Tài khoản</h2>
+      <p class="acct"><b>{{ account.fullName }}</b><span>Username: {{ account.username }}</span><BeltBadge :level="account.level" :role="account.role" text /></p>
+      <div class="btns"><button class="btn ghost sm" style="flex:none" :disabled="leaving" @click="logout">{{ leaving ? 'Đang đăng xuất…' : 'Đăng xuất' }}</button></div>
+    </section>
+
     <section class="box set">
       <h2>Giao diện</h2>
       <p class="sub">Chọn màu sáng hoặc tối cho cả app.</p>
@@ -38,5 +44,5 @@
 </template>
 
 <script setup lang="ts">
-const { theme, themes, limits, seconds, doorOn, previewDoor } = useSettings()
+const { account, leaving, logout, theme, themes, limits, seconds, doorOn, previewDoor } = useSettings()
 </script>

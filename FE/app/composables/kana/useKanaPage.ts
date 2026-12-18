@@ -56,5 +56,11 @@ export function useKanaPage(script: KanaScript) {
 export function useKanaSection() {
   const { game, ui } = useKanaGame()
   const kana = useKana()
-  return { game, ui, name: computed(() => kana.name) }
+  return {
+    game,
+    ui,
+    name: computed(() => kana.name),
+    /** A round is in progress: the practice pane gets the wider column (main[data-run] in main.css). */
+    running: computed(() => game.value.m !== 'idle'),
+  }
 }
