@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  alternatives,
   kanaOfCell,
+  learnReadings,
   levelOfFile,
   meaningKey,
   parseVocabFile,
@@ -26,6 +28,28 @@ describe('kanaOfCell', () => {
 
   it('leaves a reading that does not fit as it is', () => {
     expect(kanaOfCell('ICカード')).toBe('ICカード');
+  });
+});
+
+describe('learnReadings and alternatives', () => {
+  it('reads kanji without a reading from the other cells of the row', () => {
+    const known = learnReadings([
+      '行く（いく）',
+      '弟（おとうと）',
+      'お父（とう）さん',
+    ]);
+    expect(Object.fromEntries(known)).toEqual({
+      行: 'い',
+      弟: 'おとうと',
+      父: 'とう',
+    });
+    expect(kanaOfCell('行きます', known)).toBe('いきます');
+    expect(kanaOfCell('弟さん', known)).toBe('おとうとさん');
+  });
+
+  it('splits spellings and readings written with /', () => {
+    expect(alternatives('どうして / なぜ')).toEqual(['どうして', 'なぜ']);
+    expect(alternatives('四（よん / し）')).toEqual(['四（よん）', '四（し）']);
   });
 });
 
@@ -81,6 +105,55 @@ describe('parseVocabFile', () => {
       { level: 'N5', topic: 'Động từ', meaning: 'Bắt đầu', kana: 'はじめる' },
     ]);
     expect(skipped.map((s) => s.line)).toEqual([9, 18]);
+  });
+
+  it('reads every Japanese column, with the kind of form in the meaning', () => {
+    const table = (header: string, ...rows: string[]) =>
+      parseVocabFile('N5.md', [header, '|---|', ...rows].join('\n')).rows.map(
+        (r) => `${r.kana} ${r.meaning}`,
+      );
+    expect(
+      table(
+        '| Số | Tiếng Nhật | Đọc | Số | Tiếng Nhật | Đọc |',
+        '| 4 | 四（よん / し） | dôn / si | 1.000 | 千（せん） | xên |',
+      ),
+    ).toEqual(['よん 4', 'し 4', 'せん 1.000']);
+    expect(
+      table(
+        '| Tiếng Việt | Của mình | Đọc | Kính trọng | Đọc |',
+        '| Em trai | 弟（おとうと） | ô-tô-ô-tô | 弟さん | ô-tô-ô-tô-xan |',
+      ),
+    ).toEqual(['おとうと Em trai', 'おとうとさん Em trai (kính trọng)']);
+    expect(
+      table(
+        '| Tiếng Việt | Thể từ điển | Đọc | Thể ます |',
+        '| Sống | 住む（すむ） | xư-mư | 住んでいます |',
+      ),
+    ).toEqual(['すむ Sống', 'すんでいます Sống (thể ます)']);
+    expect(
+      table(
+        '| Tiếng Việt | Tiếng Nhật | Đọc | Trái nghĩa | Đọc |',
+        '| Đắt | 高い（たかい） | ta-ca-i | 安い（やすい） (rẻ) | da-xư-i |',
+        '| To | 大きい（おおきい） | ô-ô-ki-i | 小さい（ちいさい） | chi-i-xai |',
+      ),
+    ).toEqual([
+      'たかい Đắt',
+      'やすい rẻ',
+      'おおきい To',
+      'ちいさい trái nghĩa của "To"',
+    ]);
+    expect(
+      table(
+        '| Nghĩa | Tôn kính ngữ (尊敬語（そんけいご）) – Đọc |',
+        '| Nói | おっしゃる – ốt-sa-rư |',
+      ),
+    ).toEqual(['おっしゃる Nói (tôn kính ngữ)']);
+    expect(
+      table(
+        '| Hậu tố | Đọc | Dùng khi |',
+        '| 〜君（くん） | cưn | Gọi cấp dưới |',
+      ),
+    ).toEqual(['〜くん Gọi cấp dưới']);
   });
 
   it('reads the level from the file name', () => {

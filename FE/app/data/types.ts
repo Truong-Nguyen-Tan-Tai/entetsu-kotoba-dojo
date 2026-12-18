@@ -43,8 +43,10 @@ export interface KanaBoardLayout {
 
 /** A Minna lesson as the vocab screens use it (words are looked up separately, as VocabWords). */
 export interface MinnaLesson {
-  /** Lesson number in the textbook. */
+  /** Lesson number in the textbook (from 100 for a topic). */
   no: number
+  /** A textbook lesson, or a topic such as "Số đếm", shown by its title alone. */
+  kind: 'lesson' | 'topic'
   title: string
   /** Group names; a word's group index (`VocabWord.l`) points into this list. */
   groups: string[]
@@ -126,6 +128,9 @@ export interface VocabWord {
   kanji: boolean
   /** Whether the romaji can be typed as an answer (single word, not a phrase or pattern). */
   typ: boolean
+  /** An irregular reading, marked ⚠ ("Số đếm": ついたち, しがつ…). */
+  irregular: boolean
+  note: string | null
 }
 
 /** A word of the owner's list (BE `RefWordDto`, docs/spec/07-content-editor.md, 7a+). */

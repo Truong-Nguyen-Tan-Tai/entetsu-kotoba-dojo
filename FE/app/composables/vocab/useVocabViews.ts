@@ -69,7 +69,7 @@ export function useVocabIdle() {
     { value: 'match', title: 'Ghép cặp', desc: 'Ghép từ với nghĩa, 5 cặp mỗi lượt, 20 từ.' },
     { value: 'test', title: 'Kiểm tra', desc: `Toàn bộ ${vg.ids.value.length} từ, mỗi từ 1 lần, trộn 3 kiểu câu hỏi.` },
   ])
-  const lessons = computed(() => Object.values(minna.lessons).map(l => ({ value: l.no, label: `Bài ${l.no} · ${l.title}` })))
+  const lessons = computed(() => Object.values(minna.lessons).map(l => ({ value: l.no, label: minna.lessonLabel(l.no) })))
   const lesson = computed({ get: () => vg.lessonNo.value, set: vg.setLesson })
   const weak = computed(() => vg.ids.value.filter(progress.vocabWeak))
   const doneCount = computed(() => vg.groups.value.filter((_, i) => vg.groupDone(i)).length)
@@ -82,7 +82,11 @@ export function useVocabIdle() {
     return { index: i, name, status: done ? 'done' : isNext ? 'next' : '', note: done ? 'Đã học' : isNext ? 'Nhóm tiếp theo' : vg.groupIds(i).length + ' từ' }
   }))
   return {
-    ui: vg.ui, modes, lessons, lesson, lessonNo: vg.lessonNo, ids: vg.ids, weak, doneCount, next, last, tlim, groups,
+    ui: vg.ui, modes, lessons, lesson, lessonNo: vg.lessonNo,
+    /** `Bài 3: 40 từ và mẫu câu (giáo trình bản 2).`, or `Số đếm: 50 mục.` */
+    intro: computed(() => (minna.lessons[vg.lessonNo.value]?.kind === 'topic'
+      ? `${minna.lessonName(vg.lessonNo.value)}: ${vg.ids.value.length} mục. Mục có ⚠ đọc đặc biệt.`
+      : `Bài ${vg.lessonNo.value}: ${vg.ids.value.length} từ và mẫu câu (giáo trình bản 2).`)), ids: vg.ids, weak, doneCount, next, last, tlim, groups,
     nextName: computed(() => vg.groups.value[next.value]),
     startLearn: vg.startLearn,
     startMatch: vg.startMatch,
@@ -105,7 +109,7 @@ export function useVocabStepView(props: { g: VocabRun }) {
   const title = computed(() => {
     const g = props.g
     const name = g.kind === 'learn'
-      ? (g.les !== null ? `Bài ${vg.lessonNo.value} · Nhóm ${g.les + 1}: ${vg.groups.value[g.les]}` : 'Tự chọn')
+      ? (g.les !== null ? `${minna.lessonName(vg.lessonNo.value)} · Nhóm ${g.les + 1}: ${vg.groups.value[g.les]}` : 'Tự chọn')
       : g.kind === 'match' ? 'Ghép cặp' : 'Kiểm tra từ vựng'
     return `${name} · ${Math.min(g.i + 1, total.value)}/${total.value}`
   })
@@ -168,7 +172,7 @@ export function useVocabBoard() {
   const hide = computed(() => inRun.value && !ui.open)
   const locked = computed(() => game.value.m === 'run' && game.value.kind === 'test')
   const done50 = computed(() => vg.ids.value.filter(i => progress.vocabCount(i) >= GOAL).length)
-  const lessonTitle = computed(() => `Bài ${vg.lessonNo.value} · ${minna.lessons[vg.lessonNo.value]?.title ?? ''}`)
+  const lessonTitle = computed(() => minna.lessonLabel(vg.lessonNo.value))
   const tabs = computed(() => [
     { value: 'all' as const, label: 'Tất cả' },
     ...vg.groups.value.map((n, i) => ({ value: i, label: `${i + 1}. ${n}` })),

@@ -24,7 +24,7 @@ export function useHome() {
 export function useAdminHome() {
   const tiles: Tile[] = [
     { key: 'edit-words', title: 'Nhập từ mới', text: 'Gõ romaji, vừa nhập vừa học thuộc', art: 'editWords', to: '/admin/words' },
-    { key: 'edit-count', title: 'Nhập số đếm', text: 'Thứ, ngày, tháng và cách đọc đặc biệt', art: 'editCount', to: null },
+    { key: 'edit-count', title: 'Nhập số đếm', text: 'Thứ, ngày, tháng và cách đọc đặc biệt', art: 'editCount', to: '/admin/counting' },
     { key: 'edit-pattern', title: 'Nhập mẫu câu', text: 'Cấu trúc câu và chia động từ', art: 'editPattern', to: null },
   ]
   return { tiles }

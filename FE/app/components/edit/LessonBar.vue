@@ -1,6 +1,6 @@
 <template>
   <section class="box ebar">
-    <div class="erow">
+    <div v-if="!counting" class="erow">
       <label class="fld esel">
         <span>Bài</span>
         <select v-model="lessonId">
@@ -45,6 +45,8 @@
 </template>
 
 <script setup lang="ts">
+/** `counting`: the "Số đếm" topic is fixed, so no lesson picker (spec 07, 7b). */
+defineProps<{ counting?: boolean }>()
 const {
   lessonOptions, lessonId, groupOptions, groupId, draft, wordCount, nextNo, newLesson, newGroup, addingLesson, addingGroup,
   openLesson, closeLesson, openGroup, closeGroup, createLesson, createGroup, publish, busy, isAdmin,

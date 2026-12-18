@@ -39,6 +39,8 @@ function toWord(w: ApiWord, lessonNo: number, group: number): VocabWord {
     kana: furiganaKana(m),
     kanji: /\{/.test(m),
     typ: !!r && !/[～［。？（]/.test(m) && !/ /.test(r),
+    irregular: !!w.irregular,
+    note: w.note ?? null,
   }
 }
 
@@ -54,6 +56,7 @@ function build(lessons: ApiLesson[]): Catalog {
     byId: new Map(words.map(w => [w.id, w])),
     lessons: Object.fromEntries(sorted.map(l => [l.no, {
       no: l.no,
+      kind: l.kind ?? 'lesson',
       title: l.title,
       groups: [...l.groups].sort((a, b) => a.position - b.position).map(g => g.name),
     }])),
@@ -102,5 +105,15 @@ export function useMinna() {
     get lessons() { return catalog.value.lessons },
     word: (id: number) => catalog.value.byId.get(id)!,
     idsOf: (lessonNo: number) => catalog.value.words.filter(w => w.b === lessonNo).map(w => w.id),
+    /** `Bài 3 · Giới thiệu`, or a topic's title alone (`Số đếm`). */
+    lessonLabel: (no: number) => {
+      const l = catalog.value.lessons[no]
+      return !l ? `Bài ${no}` : l.kind === 'topic' ? l.title : `Bài ${no} · ${l.title}`
+    },
+    /** `Bài 3`, or a topic's title (`Số đếm`). */
+    lessonName: (no: number) => {
+      const l = catalog.value.lessons[no]
+      return l?.kind === 'topic' ? l.title : `Bài ${no}`
+    },
   }
 }

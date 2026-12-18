@@ -1,17 +1,50 @@
-/** View logic of the "Nhập từ mới" screen (`pages/admin/words.vue`, `components/edit/`). */
+/** View logic of the editor screens "Nhập từ mới" and "Nhập số đếm" (`pages/admin/`, `components/edit/`). */
 import type { AdminWord, RefWord } from '~/data/types'
 import { QUIZ_EVERY, wordsOf } from './useWordEditor'
 
 /** The page: loads the lessons, and on leaving reloads learners' vocabulary if it changed. */
 export function useEditWordsPage() {
   const ed = useWordEditor()
-  onMounted(() => { void ed.load() })
+  onMounted(() => { void ed.load('words') })
   onBeforeUnmount(ed.leave)
   return {
     status: ed.status,
     lesson: ed.lesson,
     quizzing: computed(() => !!ed.quizWord.value),
-    retry: ed.load,
+    retry: () => ed.load('words'),
+  }
+}
+
+/**
+ * "Nhập số đếm" (`pages/admin/counting.vue`, spec 07, 7b): the "Số đếm" topic, created on
+ * first use. The meaning box is filled with the next item of the group (`ngày 5`), which
+ * stays editable: a meaning typed by hand is never replaced.
+ */
+export function useEditCountingPage() {
+  const ed = useWordEditor()
+  onMounted(() => { void ed.load('counting') })
+  onBeforeUnmount(ed.leave)
+
+  const suggestion = computed(() => {
+    const group = ed.lesson.value?.groups.find(g => g.id === ed.groupId.value)
+    return group ? suggestCountingMeaning(group.name, group.words.filter(w => w.isActive).map(w => w.meaning)) : ''
+  })
+  let filled = ''
+  watch(suggestion, (s) => {
+    if (ed.form.meaning.trim() && ed.form.meaning !== filled) return
+    ed.form.meaning = s
+    filled = s
+  }, { immediate: true })
+
+  return {
+    status: ed.status,
+    topic: ed.countingTopic,
+    quizzing: computed(() => !!ed.quizWord.value),
+    retry: () => ed.load('counting'),
+    create: ed.createCounting,
+    busy: ed.busy,
+    error: ed.error,
+    isAdmin: computed(() => useAuth().user?.role === 'admin'),
   }
 }
 

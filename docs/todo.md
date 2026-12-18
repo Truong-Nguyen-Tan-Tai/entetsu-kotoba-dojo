@@ -17,6 +17,8 @@ Ghi theo ngày, mới nhất ở trên. Đánh dấu `[x]` khi xong; việc chư
 
 ### Cần làm
 
+- [ ] Chạy thử 7b (đã code): `/admin/counting` → "Tạo chủ đề Số đếm", nhập vài mục mỗi nhóm (đánh dấu ⚠ ついたち, しがつ…), Xuất bản; ở phần học chọn "Số đếm" trong danh sách bài.
+
 - [ ] Học tự do (spec 08, đã code): thêm `PUBLIC_LEARNING=1` vào `BE/.env`, restart; mở app ở cửa sổ ẩn danh: học được không cần đăng nhập. Vào `/admin`: đăng nhập bằng tài khoản admin rồi nhập từ.
 
 - [ ] Cờ mở soạn bài (`CONTENT_EDIT_OPEN=1` trong `BE/.env`, đã code): thử bằng tài khoản không phải admin: thấy hàng Soạn bài, thêm được từ, không thấy nút Bài mới, Xuất bản, Ẩn.

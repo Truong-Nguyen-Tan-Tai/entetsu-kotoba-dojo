@@ -1,6 +1,6 @@
 # 07. Soạn bài: nhập từ mới, số đếm, mẫu câu
 
-Trạng thái: **đã duyệt** (18/12/2026, E1–E6 theo đề xuất). **7a đã code** (Nhập từ mới, quyền admin, `user:set-role`, `content:export`); 7b, 7c chưa làm. Mục **7a+ (tìm từ theo nghĩa tiếng Việt)** đã duyệt (18/12/2026, G1–G5 theo đề xuất) và **đã code**; phần JMdict làm trước đó đã gỡ.
+Trạng thái: **đã duyệt** (18/12/2026, E1–E6 theo đề xuất). **7a đã code** (Nhập từ mới, quyền admin, `user:set-role`, `content:export`); **7b đã code** (18/12/2026); 7c chưa làm. Mục **7a+ (tìm từ theo nghĩa tiếng Việt)** đã duyệt (18/12/2026, G1–G5 theo đề xuất) và **đã code**; phần JMdict làm trước đó đã gỡ.
 
 ## Mục tiêu
 
@@ -172,9 +172,9 @@ Gõ romaji đôi khi ra kana khác với từ định nhập (`konnya` ra `こ�
 | | |
 |---|---|
 | File | Các file Markdown `Tu-vung-N5-…md`, `…N4…`, `…N3…` do chủ dự án soạn, để trong thư mục `dictionary/` ở gốc repo. Thư mục này **không vào git** (`.gitignore`) |
-| Dạng dòng | Bảng `\| Tiếng Việt \| Tiếng Nhật \| Romaji \| Đọc \|`. Cột Tiếng Nhật viết `会社（かいしゃ）`, `休み（やすみ）`, `お待（ま）ちください` hoặc chỉ kana (`パソコン`) |
-| Lấy gì | **Nghĩa tiếng Việt** (cột 1), **kana** (tách từ cột 2: thay chữ Hán và phần ngay sau nó bằng cách đọc trong ngoặc), **cấp** (N5/N4/N3, lấy từ tên file), **chủ đề** (tiêu đề `##` phía trên bảng). Romaji tự sinh từ kana như khi lưu từ (C3), không lấy cột Romaji của file. **Không lấy kanji** (C4) và cột "Đọc" |
-| Dòng không đọc được | Kana tách ra còn chữ Hán hoặc chữ Latin (ví dụ `ICカード`, bảng kính ngữ ghi `いらっしゃる – i-rát-sa-rư`, bảng hậu tố `〜さん`): bỏ qua và **in ra** khi import để sửa file |
+| Dạng bảng | Tiêu đề bảng cho biết vai trò từng cột (bổ sung 18/12/2026): cột **nghĩa** (`Tiếng Việt`, `Nghĩa`, `Số`, `Tên`, `Họ`, `Dùng khi`), cột **bỏ qua** (`Đọc`, `Romaji`), còn lại là cột **tiếng Nhật**, có thể nhiều cột (`Tiếng Nhật`, `Của mình`, `Kính trọng`, `Thể từ điển`, `Thể ます`, `Trái nghĩa`, `Tôn kính ngữ…`). Bảng không có tiêu đề quen: cột 1 là nghĩa, cột 2 là tiếng Nhật. Ô tiếng Nhật viết `会社（かいしゃ）`, `休み（やすみ）`, `お待（ま）ちください` hoặc chỉ kana (`パソコン`) |
+| Lấy gì | Mỗi ô tiếng Nhật cho một hoặc nhiều từ, nghĩa lấy ở cột nghĩa gần nhất bên trái (không có thì bên phải). Cột không phải dạng gốc thì nghĩa thêm loại: `Bố (kính trọng)`, `Ăn (thể ます)`, `Nói (tôn kính ngữ)`. Cột `Trái nghĩa`: nghĩa là ghi chú trong ngoặc của ô (`安い（やすい） (rẻ)` → `rẻ`), không có thì `trái nghĩa của "To"`. Ô có `/` tách thành nhiều từ (`どうして / なぜ`, `四（よん / し）`). Chữ Hán không ghi cách đọc (`行きます`, `弟さん`) đọc theo ô khác cùng dòng (`行く（いく）` → 行 = い). Bỏ phần sau dấu gạch (`なさる – na-xa-rư`). Cùng với **cấp** (N5/N4/N3, từ tên file) và **chủ đề** (tiêu đề `##`). Romaji tự sinh từ kana (C3). **Không lấy kanji** (C4) |
+| Ô không đọc được | Kana còn chữ Hán hoặc chữ Latin (ví dụ `ICカード`): bỏ qua và **in ra** khi import để sửa file |
 
 Lệnh `npm run vocab:import -- <thư mục>`: đọc mọi file `.md` trong thư mục, **xóa hết rồi ghi lại** (sửa file thì chạy lại). In ra số từ mỗi file, các dòng bỏ qua, và các kana trùng nhau giữa các file (chỉ để biết, vẫn nạp).
 
@@ -258,7 +258,7 @@ Như vậy mọi người chỉ nhập vào bài có sẵn (kể cả bài nháp
 |---|---|
 | 7a ✅ | Quyền admin (C1), migration, ô nhập romaji, **Nhập từ mới** (bài nháp, xuất bản, hỏi nhanh), hàng "Soạn bài" ở trang chủ (2 ô còn lại hiện "Sắp ra mắt"), `user:set-role`, `content:export` |
 | 7a+ ✅ | Tìm từ theo nghĩa tiếng Việt từ danh sách tự soạn: bảng `ref_words`, `vocab:import`, ô "Tìm theo nghĩa"; bỏ phần JMdict |
-| 7b | **Nhập số đếm** và chủ đề "Số đếm" ở phần học |
+| 7b ✅ | **Nhập số đếm** và chủ đề "Số đếm" ở phần học. Chủ đề tạo bằng một nút (nháp, nhóm Thứ, Ngày, Tháng); xuất bản như bài thường |
 | 7c | **Nhập mẫu câu** (cấu trúc câu, chia động từ) và thẻ "Mẫu câu" ở phần học |
 | Sau | Bài luyện mẫu câu, chia động từ |
 

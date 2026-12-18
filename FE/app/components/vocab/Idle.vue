@@ -8,7 +8,7 @@
       </select>
     </label>
   </div>
-  <p class="sub">Bài {{ lessonNo }}: {{ ids.length }} từ và mẫu câu (giáo trình bản 2).</p>
+  <p class="sub">{{ intro }}</p>
   <TimeNote>(ghép cặp gấp 3). Hết giờ thì câu đó tính là sai.</TimeNote>
   <div class="lbl">Cách học</div>
   <QuizModeCards v-model="ui.mode" :modes="modes" cols="three" />
@@ -41,7 +41,7 @@
 
 <script setup lang="ts">
 const {
-  ui, modes, lessons, lesson, lessonNo, ids, weak, doneCount, next, nextName, last, tlim, groups,
+  ui, modes, lessons, lesson, intro, ids, weak, doneCount, next, nextName, last, tlim, groups,
   startLearn, startMatch, startTest, reviewWeak,
 } = useVocabIdle()
 </script>

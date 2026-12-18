@@ -26,9 +26,10 @@ const meaningFocus = ref(0)
 /** Learners' content changed (a published lesson): reload it when leaving the editor. */
 let changed = false
 
-const form = reactive({ romaji: '', katakana: false, meaning: '' })
+/** `irregular` and `note` are used by "Nhập số đếm" (spec 07, 7b); the words page leaves them empty. */
+const form = reactive({ romaji: '', katakana: false, meaning: '', irregular: false, note: '' })
 
-interface Editing { id: number, romaji: string, katakana: boolean, meaning: string, groupId: number }
+interface Editing { id: number, romaji: string, katakana: boolean, meaning: string, groupId: number, irregular: boolean, note: string }
 const editing = ref<Editing | null>(null)
 
 const quiz = reactive({
@@ -89,12 +90,23 @@ async function run(work: () => Promise<void>) {
   }
 }
 
-async function load() {
+/** The "Số đếm" topic, once created (spec 07, 7b). */
+const countingTopic = computed(() => lessons.value.find(l => l.kind === 'topic' && l.title === COUNTING_TITLE) ?? null)
+
+/**
+ * Loads every lesson. `words` (Nhập từ mới) keeps the chosen textbook lesson, else picks the
+ * last one; `counting` (Nhập số đếm) picks the "Số đếm" topic.
+ */
+async function load(page: 'words' | 'counting' = 'words') {
   status.value = 'loading'
   try {
     lessons.value = await api<AdminLesson[]>(`/courses/${COURSE}/lessons`)
     status.value = 'ready'
-    const keep = lessons.value.some(l => l.id === lessonId.value)
+    if (page === 'counting') {
+      selectLesson(countingTopic.value?.id ?? null)
+      return
+    }
+    const keep = lessons.value.some(l => l.id === lessonId.value && l.kind === 'lesson')
     if (!keep) {
       const last = lessons.value.filter(l => l.kind === 'lesson').at(-1)
       selectLesson(last?.id ?? null)
@@ -119,6 +131,17 @@ const createLesson = (title: string) => run(async () => {
   const created = await api<AdminLesson>('/lessons', { method: 'POST', body: { courseCode: COURSE, kind: 'lesson', title } })
   lessons.value.push(created)
   selectLesson(created.id)
+})
+
+/** Creates the "Số đếm" topic (a draft) with its groups Thứ, Ngày, Tháng (spec 07, E3). */
+const createCounting = () => run(async () => {
+  const created = await api<AdminLesson>('/lessons', { method: 'POST', body: { courseCode: COURSE, kind: 'topic', title: COUNTING_TITLE } })
+  for (const name of COUNTING_GROUPS) {
+    created.groups.push(await api<AdminGroup>(`/lessons/${created.id}/groups`, { method: 'POST', body: { name } }))
+  }
+  lessons.value.push(created)
+  selectLesson(created.id)
+  groupId.value = created.groups[0]?.id ?? null
 })
 
 const publish = () => run(async () => {
@@ -152,13 +175,22 @@ const addWord = () => run(async () => {
   if (!lesson.value || groupId.value === null || !isKanaText(kana) || !form.meaning.trim()) return
   const saved = await api<AdminWord>('/words', {
     method: 'POST',
-    body: { lessonId: lesson.value.id, groupId: groupId.value, kana, meaning: form.meaning.trim() },
+    body: {
+      lessonId: lesson.value.id,
+      groupId: groupId.value,
+      kana,
+      meaning: form.meaning.trim(),
+      note: form.note.trim(),
+      irregular: form.irregular,
+    },
   })
   placeWord(saved)
   if (lesson.value.status === 'published') changed = true
   notice.value = `Đã lưu ${saved.markup}`
   form.romaji = ''
   form.meaning = ''
+  form.irregular = false
+  form.note = ''
   focusKey.value++
   quiz.since.push(saved.id)
   if (quiz.on && quiz.since.length >= QUIZ_EVERY) {
@@ -168,7 +200,10 @@ const addWord = () => run(async () => {
 })
 
 function startEdit(w: AdminWord) {
-  editing.value = { id: w.id, romaji: '', katakana: false, meaning: w.meaning, groupId: w.groupId }
+  editing.value = {
+    id: w.id, romaji: '', katakana: false, meaning: w.meaning, groupId: w.groupId,
+    irregular: w.irregular, note: w.note ?? '',
+  }
   error.value = ''
 }
 
@@ -184,7 +219,13 @@ const saveEdit = () => run(async () => {
   if (e.romaji.trim() && !isKanaText(kana)) return
   const saved = await api<AdminWord>(`/words/${e.id}`, {
     method: 'PATCH',
-    body: { meaning: e.meaning.trim(), groupId: e.groupId, ...(e.romaji.trim() && { kana }) },
+    body: {
+      meaning: e.meaning.trim(),
+      groupId: e.groupId,
+      note: e.note.trim(),
+      irregular: e.irregular,
+      ...(e.romaji.trim() && { kana }),
+    },
   })
   placeWord(saved)
   if (lesson.value?.status === 'published') changed = true
@@ -226,6 +267,7 @@ function stopQuiz() {
 function leave() {
   if (changed) void useMinna().reload()
   changed = false
+  Object.assign(form, { romaji: '', katakana: false, meaning: '', irregular: false, note: '' })
   editing.value = null
   stopQuiz()
 }
@@ -248,6 +290,8 @@ export function useWordEditor() {
     quiz,
     quizWord,
     load,
+    countingTopic,
+    createCounting,
     leave,
     selectLesson,
     createLesson,

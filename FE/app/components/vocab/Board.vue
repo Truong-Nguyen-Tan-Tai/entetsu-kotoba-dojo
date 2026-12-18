@@ -15,7 +15,7 @@
       <div class="vj kana"><JpText :markup="r.word.m" /></div>
       <div class="vmeta">
         <span class="vr">{{ r.word.r }}</span>
-        <span class="vv">{{ r.word.vi }}</span>
+        <span class="vv"><b v-if="r.word.irregular" class="eirr" :title="r.word.note || 'Cách đọc đặc biệt'">⚠ </b>{{ r.word.vi }}<small v-if="r.word.note" class="vnote"> ({{ r.word.note }})</small></span>
         <GoalBar :count="r.count" />
       </div>
     </div>
