@@ -11,7 +11,7 @@ Làm theo thứ tự:
 3. [ ] **7c-2: Chia động từ** (spec đã duyệt, E2): bảng `verb_forms`, chọn động từ trong từ vựng, nhập 5 thể (từ điển, ます, て, ない, た), app kiểm tra theo quy tắc nhóm I/II/III và nhắc khi khác.
 4. [ ] Nhập nội dung bài 4 trở đi bằng màn soạn bài; ghi lại chỗ nào nhập còn bất tiện.
 
-Để sau:
+Để sau (ý tưởng lớn hơn ở [ideas.md](ideas.md): Ôn hôm nay, nút phát âm, sao lưu tự động, CI…):
 
 - [ ] Sửa các dòng `vocab:import` còn bỏ qua (`ICカード`); thêm nghĩa trong ngoặc cho các ô "Trái nghĩa" chưa có (`小さい（ちいさい） (nhỏ)`) để tìm được bằng tiếng Việt.
 - [ ] Chỉnh lại lời chào trên cửa (hiện chỉ hiện khi đăng nhập; học tự do thì không có cửa).
