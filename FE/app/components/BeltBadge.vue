@@ -7,8 +7,8 @@
       <path class="bf" d="M36 19l11 16-7 3-10-17z" />
       <g v-if="master">
         <path class="br" d="M3 15.5h58" />
-        <path class="tip" d="M17 35l7 3 2.4-4-7-3z" />
-        <path class="tip" d="M47 35l-7 3-2.4-4 7-3z" />
+        <path class="btip" d="M17 35l7 3 2.4-4-7-3z" />
+        <path class="btip" d="M47 35l-7 3-2.4-4 7-3z" />
       </g>
       <rect class="bf" x="25" y="7" width="14" height="17" rx="3" />
     </svg>

@@ -6,6 +6,7 @@
         <span>Nihongo <span class="kana bj">にほんご どうじょう</span></span>
       </NuxtLink>
       <AppNav />
+      <AppAccount />
     </div>
   </header>
 </template>

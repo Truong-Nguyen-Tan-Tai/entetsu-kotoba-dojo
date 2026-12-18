@@ -20,7 +20,7 @@ Khi người dùng vào app, hai cánh cửa shoji (cửa giấy kiểu Nhật) 
 
 | Tình huống | Hiện cửa? | Chữ trên cửa |
 |---|---|---|
-| Vừa đăng ký xong | Có | Lời chào riêng (`welcomeMessage` từ `POST /api/auth/register`) |
+| Vừa đăng ký xong | Có | Lời chào riêng (`welcomeMessage` từ `POST /api/auth/register`); cửa mở ra thì có popup chào mừng (05-ui) |
 | Lần mở app đầu tiên trong ngày (giờ Việt Nam) | Có | `ようこそ` và `Chào {greeting_name}` |
 | Mở lại trong cùng ngày, chuyển trang | Không | |
 | Người dùng đã tắt trong cài đặt | Không | |

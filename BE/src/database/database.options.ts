@@ -22,7 +22,17 @@ export function databaseOptions(): DataSourceOptions {
     // MySQL 8 signs users in with caching_sha2_password, which on a plain (non-TLS) connection
     // needs the server's public key. mysql2 refuses to fetch it, since on a network someone could
     // swap the key. On the same machine (loopback) there is no network path, so allow it there only.
-    extra: { allowPublicKeyRetrieval: isLoopback(host) },
+    extra: {
+      allowPublicKeyRetrieval: isLoopback(host),
+      // Idle connections in the pool get cut by the network or the server (wait_timeout); the next
+      // query on one then fails with "read ECONNRESET". mysql2 only closes idle connections when
+      // maxIdle is below the pool size (10): then any connection idle longer than idleTimeout is
+      // closed and a fresh one opened when needed. TCP keep-alive probes keep the rest open.
+      maxIdle: 2,
+      idleTimeout: 30_000,
+      enableKeepAlive: true,
+      keepAliveInitialDelay: 10_000,
+    },
     port: Number(env('DB_PORT', '3306')),
     username: env('DB_USER'),
     password: env('DB_PASSWORD', ''),

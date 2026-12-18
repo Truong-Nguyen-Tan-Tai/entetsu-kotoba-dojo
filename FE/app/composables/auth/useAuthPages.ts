@@ -81,7 +81,6 @@ export function useRegisterPage() {
 
   const username = ref('')
   const password = ref('')
-  const confirm = ref('')
   const nickname = ref('')
   const showPassword = ref(false)
   /** Field errors show only after a first try, not while typing. */
@@ -91,9 +90,8 @@ export function useRegisterPage() {
   const fieldErrors = computed(() => ({
     username: lengthError(cleanUsername.value),
     password: lengthError(password.value),
-    confirm: confirm.value === password.value ? '' : 'Hai lần nhập chưa giống nhau',
   }))
-  const shown = computed(() => (tried.value ? fieldErrors.value : { username: '', password: '', confirm: '' }))
+  const shown = computed(() => (tried.value ? fieldErrors.value : { username: '', password: '' }))
 
   async function run(work: () => Promise<void>) {
     if (busy.value) return
@@ -134,6 +132,7 @@ export function useRegisterPage() {
         ...(nickname.value.trim() && { nickname: nickname.value.trim() }),
       })
       greetNewUser(welcomeMessage, user)
+      showWelcome(welcomeMessage, user)
       await router.replace(nextPath(route.query.next))
     })
   }
@@ -155,7 +154,6 @@ export function useRegisterPage() {
     level,
     username,
     password,
-    confirm,
     nickname,
     showPassword,
     togglePassword: () => { showPassword.value = !showPassword.value },

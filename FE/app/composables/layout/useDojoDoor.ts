@@ -4,7 +4,8 @@ import type { AuthUser } from '~/composables/auth/useAuth'
  * The shoji doors that open when the learner enters the app (docs/spec/04-door-animation.md).
  *
  * Shown to a signed-in learner on the first visit of the day (Vietnam time), with their
- * name, unless turned off; and right after sign-up, with their welcome message. The doors open
+ * name, unless turned off; and right after sign-up, with their welcome message (then the welcome popup,
+ * useWelcome, shows under them). The doors open
  * once the vocabulary has loaded, or after MAX_WAIT_MS at the latest; any click or key
  * opens them at once. With "reduce motion" on, they fade instead of sliding.
  * Add `?door` to the address to show them again (for checking the animation).
@@ -162,7 +163,6 @@ export function useDoorSetting() {
   function preview() {
     const user = useAuth().user
     if (user) show(user)
-    else long.value = false
     void play(sleep(GREET_MS))
   }
   return { on, preview }

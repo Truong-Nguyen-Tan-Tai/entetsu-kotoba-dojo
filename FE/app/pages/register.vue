@@ -48,11 +48,6 @@
           </span>
           <small :class="{ fe: errors.password }">{{ errors.password || 'Tối đa 50 ký tự' }}</small>
         </label>
-        <label class="fld" :class="{ bad: errors.confirm }">
-          <span>Nhập lại mật khẩu</span>
-          <input v-model="confirm" :type="showPassword ? 'text' : 'password'" name="confirm" autocomplete="new-password" maxlength="50" required>
-          <small v-if="errors.confirm" class="fe">{{ errors.confirm }}</small>
-        </label>
         <label class="fld">
           <span>Biệt danh <em>(không bắt buộc)</em></span>
           <input v-model="nickname" name="nickname" maxlength="50" autocomplete="nickname">
@@ -75,7 +70,7 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'auth' })
 const {
-  step, busy, error, taken, fullName, greetingName, listedName, level, username, password, confirm, nickname,
+  step, busy, error, taken, fullName, greetingName, listedName, level, username, password, nickname,
   showPassword, togglePassword, errors, checkName, create, back, loginLink,
 } = useRegisterPage()
 </script>
