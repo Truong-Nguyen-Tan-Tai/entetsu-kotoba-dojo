@@ -200,6 +200,7 @@ Migration mới xóa luôn các bảng `dict_*` của bản JMdict nếu đã c�
 2. **Dùng**: điền **kana vào ô romaji** (ô giữ nguyên kana) và **nghĩa vào ô nghĩa**, rồi focus ô nghĩa để sửa nếu muốn. Chưa lưu: vẫn bấm Lưu (Enter) như thường, nên cảnh báo trùng và hỏi nhanh vẫn chạy.
 3. **Gõ romaji như cũ** thì dưới ô kana hiện: `✓ Có trong danh sách: Công ty (N5)` nếu kana khớp một từ trong danh sách; không khớp thì không hiện gì (danh sách chỉ ~650 từ, nên không báo "sai").
 4. Chưa import danh sách: ô tìm hiện "Chưa có danh sách từ", mọi thứ khác như cũ.
+5. Màn **Nhập số đếm** (7b) cũng có ô này (bổ sung 21/12/2026), chạy y như trên. Bấm **Dùng** thì nghĩa trong danh sách thay cho nghĩa app gợi ý (`ngày 5`); dấu ⚠ và ghi chú vẫn nhập tay.
 
 ### API
 

@@ -2,7 +2,7 @@
   <form class="eform" novalidate @submit.prevent="submit">
     <h2>{{ counting ? 'Thêm mục' : 'Thêm từ' }}</h2>
     <p v-if="noGroup" class="ehint">Bài này chưa có nhóm: bấm "+ Nhóm mới" ở trên trước.</p>
-    <EditRefSearch v-if="!counting" />
+    <EditRefSearch />
     <div class="fld">
       <span>Romaji</span>
       <EditKanaInput v-model="form.romaji" v-model:katakana="form.katakana" label="Romaji" :placeholder="counting ? 'tsuitachi, getsuyoubi…' : 'kaisha, KO-HI-…'" autofocus check :focus-key="focusKey" />
@@ -30,7 +30,7 @@
 </template>
 
 <script setup lang="ts">
-/** `counting`: "Nhập số đếm" (spec 07, 7b): irregular reading and note, no word list search. */
+/** `counting`: "Nhập số đếm" (spec 07, 7b): irregular reading and note. Both forms have the word list search. */
 defineProps<{ counting?: boolean }>()
 const { form, focusKey, meaningFocus, noGroup, ready, duplicate, busy, error, notice, quizOn, quizEvery, untilQuiz, submit } = useEditWordForm()
 </script>
