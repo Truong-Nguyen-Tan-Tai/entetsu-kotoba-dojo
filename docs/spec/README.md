@@ -110,5 +110,5 @@ Phần giao diện không cần BE (1a++) làm trước đăng nhập. Phần c�
 
 ## 8. Nguồn dữ liệu
 
-- Danh sách từ N5–N3 dùng để tìm theo nghĩa trong màn soạn bài do chủ dự án soạn, để trong thư mục `dictionary/` (không vào git); xem [07-content-editor.md](07-content-editor.md), mục 7a+.
+- Danh sách từ N5–N3 dùng để tìm theo nghĩa trong màn soạn bài do chủ dự án soạn, để trong thư mục `dictionary/` (có trong git); xem [07-content-editor.md](07-content-editor.md), mục 7a+.
 - Đổi romaji sang kana bằng thư viện wanakana (MIT).

@@ -172,7 +172,7 @@ Gõ romaji đôi khi ra kana khác với từ định nhập (`konnya` ra `こ�
 
 | | |
 |---|---|
-| File | Các file Markdown `Tu-vung-N5-…md`, `…N4…`, `…N3…` do chủ dự án soạn, để trong thư mục `dictionary/` ở gốc repo. Thư mục này **không vào git** (`.gitignore`) |
+| File | Các file Markdown `Tu-vung-N5-…md`, `…N4…`, `…N3…` do chủ dự án soạn, để trong thư mục `dictionary/` ở gốc repo, có trong git (file tự soạn, không lấy từ sách; đổi ngày 2026-12-23) |
 | Dạng bảng | Tiêu đề bảng cho biết vai trò từng cột (bổ sung 18/12/2026): cột **nghĩa** (`Tiếng Việt`, `Nghĩa`, `Số`, `Tên`, `Họ`, `Dùng khi`), cột **bỏ qua** (`Đọc`, `Romaji`), còn lại là cột **tiếng Nhật**, có thể nhiều cột (`Tiếng Nhật`, `Của mình`, `Kính trọng`, `Thể từ điển`, `Thể ます`, `Trái nghĩa`, `Tôn kính ngữ…`). Bảng không có tiêu đề quen: cột 1 là nghĩa, cột 2 là tiếng Nhật. Ô tiếng Nhật viết `会社（かいしゃ）`, `休み（やすみ）`, `お待（ま）ちください` hoặc chỉ kana (`パソコン`) |
 | Lấy gì | Mỗi ô tiếng Nhật cho một hoặc nhiều từ, nghĩa lấy ở cột nghĩa gần nhất bên trái (không có thì bên phải). Cột không phải dạng gốc thì nghĩa thêm loại: `Bố (kính trọng)`, `Ăn (thể ます)`, `Nói (tôn kính ngữ)`. Cột `Trái nghĩa`: nghĩa là ghi chú trong ngoặc của ô (`安い（やすい） (rẻ)` → `rẻ`), không có thì `trái nghĩa của "To"`. Ô có `/` tách thành nhiều từ (`どうして / なぜ`, `四（よん / し）`). Chữ Hán không ghi cách đọc (`行きます`, `弟さん`) đọc theo ô khác cùng dòng (`行く（いく）` → 行 = い). Bỏ phần sau dấu gạch (`なさる – na-xa-rư`). Cùng với **cấp** (N5/N4/N3, từ tên file) và **chủ đề** (tiêu đề `##`). Romaji tự sinh từ kana (C3). **Không lấy kanji** (C4) |
 | Ô không đọc được | Kana còn chữ Hán hoặc chữ Latin (ví dụ `ICカード`): bỏ qua và **in ra** khi import để sửa file |
@@ -231,7 +231,7 @@ Migration mới xóa luôn các bảng `dict_*` của bản JMdict nếu đã c�
 
 ## 7c+. Tìm mẫu câu từ file tự soạn (chờ duyệt)
 
-Giống 7a+ (tìm từ theo nghĩa), cho màn Nhập mẫu câu. Nguồn: file Markdown chủ dự án soạn trong `dictionary/verbs/` (không vào git), ví dụ `Chia-dong-tu-va-mau-cau-tieng-Nhat.md`.
+Giống 7a+ (tìm từ theo nghĩa), cho màn Nhập mẫu câu. Nguồn: file Markdown chủ dự án soạn trong `dictionary/verbs/`, ví dụ `Chia-dong-tu-va-mau-cau-tieng-Nhat.md`.
 
 ### Lấy gì từ file
 

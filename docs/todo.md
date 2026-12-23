@@ -31,7 +31,7 @@ Làm theo thứ tự:
 - [x] Sửa lỗi `read ECONNRESET` khi kết nối MySQL để lâu.
 - [x] Viết và duyệt `spec/07-content-editor.md` (soạn bài; mẫu câu là menu riêng).
 - [x] 7a: Nhập từ mới, quyền admin, lệnh `user:set-role`, `content:export`. Footer dính dưới màn hình.
-- [x] 7a+: tìm từ theo nghĩa tiếng Việt từ các file tự soạn trong `dictionary/` (không vào git), lệnh `vocab:import`; bỏ JMdict. Lệnh import đọc được bảng nhiều cột (số đếm, kính trọng, thể ます, trái nghĩa, ô có `/`). Đã import N5 v2, N4, N3 (khoảng 1.040 từ).
+- [x] 7a+: tìm từ theo nghĩa tiếng Việt từ các file tự soạn trong `dictionary/`, lệnh `vocab:import`; bỏ JMdict. Lệnh import đọc được bảng nhiều cột (số đếm, kính trọng, thể ます, trái nghĩa, ô có `/`). Đã import N5 v2, N4, N3 (khoảng 1.040 từ).
 - [x] Cờ `CONTENT_EDIT_OPEN` (mở soạn bài cho mọi người; hiện không dùng vì chỉ admin đăng nhập).
 - [x] Spec 08: học tự do không cần đăng nhập (`PUBLIC_LEARNING=1`), soạn bài chuyển hẳn sang `/admin`, chỉ admin đăng nhập ở `/admin/login`.
 - [x] 7b: Nhập số đếm (`/admin/counting`), chủ đề "Số đếm" ở phần học, nhãn ⚠ cách đọc đặc biệt.

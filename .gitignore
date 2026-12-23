@@ -26,5 +26,3 @@ logs
 # TypeScript incremental build info
 *.tsbuildinfo
 
-# Word lists kept out of the public repo (docs/spec/07-content-editor.md)
-/dictionary/

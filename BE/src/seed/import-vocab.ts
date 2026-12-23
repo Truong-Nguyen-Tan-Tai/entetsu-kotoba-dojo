@@ -14,7 +14,7 @@ import {
 /**
  * Loads the owner's word lists into `ref_words` (docs/spec/07-content-editor.md, 7a+):
  * `npm run vocab:import -- <folder>` (after `npm run build`), with every `.md` file of the
- * folder (the repo's `dictionary/`, which git ignores). Replaces everything, so run it again
+ * folder (the repo's `dictionary/`). Replaces everything, so run it again
  * after editing a file. Prints the rows that give no kana, to fix in the file.
  */
 const CHUNK = 500;

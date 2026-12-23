@@ -44,7 +44,7 @@ npm run seed:employees -- <file.json>                 # load the employee list f
 npm run user:reset-password -- <username>             # set and print a temporary password, end their sessions
 npm run user:set-role -- <username> admin|learner     # give or take the content editor's rights
 npm run content:export -- <file.json>                 # back up all content (drafts, hidden words) to a file outside the repo
-npm run vocab:import -- <folder>                      # load the owner's word lists (.md tables, ../dictionary, not in git) into ref_words; replaces them
+npm run vocab:import -- <folder>                      # load the owner's word lists (.md tables in ../dictionary) into ref_words; replaces them
 npm run migration:generate -- src/migrations/<Name>   # after changing an entity; read the SQL before committing
 npm test && npm run test:e2e && npm run lint
 ```
