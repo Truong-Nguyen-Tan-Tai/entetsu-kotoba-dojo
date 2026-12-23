@@ -247,7 +247,7 @@ Bạn có thể hình dung giống một hàm trong lập trình: **gốc độn
 > Ở công sở dùng **〜てください / 〜ないでください** thay cho các thể này.
 
 ---
-
+                                                                                                                                                                                                                                                                        
 ### 3.10 Thể bị động (受身形（うけみけい）)
 
 | Mẫu | Nghĩa | Ví dụ | Dịch / Đọc |
