@@ -3,6 +3,11 @@ import type { TimerSpec } from '../common/useQuestionTimer'
 /** j2v: Japanese → meaning. v2j: meaning → Japanese. read: kanji → kana reading. */
 export type VocabDir = 'j2v' | 'v2j' | 'read'
 export type VocabMode = 'learn' | 'match' | 'test'
+/** Question types the learner can turn on or off in "Tùy chọn" (spec 05, section 5): choose the meaning, choose the word, type the romaji. */
+export type VocabQType = 'j2v' | 'v2j' | 'type'
+export const VOCAB_QTYPES: VocabQType[] = ['j2v', 'v2j', 'type']
+/** Words in one "Ghép cặp" round. */
+export const MATCH_SIZE = 20
 
 interface Answerable { ans?: string | number, ok?: boolean, to?: boolean, rev?: boolean, re?: boolean }
 export type VocabStep =
@@ -38,14 +43,38 @@ const ids = computed(() => minna.idsOf(lessonNo.value))
 const groups = computed(() => minna.lessons[lessonNo.value]?.groups ?? [])
 
 const game = ref<VocabGame>({ m: 'idle' })
+const savedTypes = (progress.data.vq ?? []).filter(t => VOCAB_QTYPES.includes(t))
 const ui = reactive({
-  mode: 'learn' as VocabMode,
-  /** Word list tab: 'all', a group index, or the lesson's sentence patterns. */
-  tab: 'all' as 'all' | number | 'patterns',
+  mode: (progress.data.vmode ?? 'learn') as VocabMode,
+  /** Question types that are on; never empty. */
+  types: (savedTypes.length ? savedTypes : [...VOCAB_QTYPES]) as VocabQType[],
+  /** A test mixes in match rounds; off, a test asks only the question types that are on. */
+  testMatch: progress.data.vtm ?? true,
+  /** The "Tùy chọn" dialog is open. */
+  opts: false,
+  /** Word list filter: 'all', a group index, the often-missed words, or the lesson's sentence patterns. */
+  tab: 'all' as 'all' | number | 'weak' | 'patterns',
+  /** Word list search text. */
+  q: '',
   open: true,
   pane: 'play' as 'play' | 'board',
 })
+watch(() => ui.mode, (m) => { progress.data.vmode = m })
 let uid = 0
+
+/** Turns a question type on or off; the last one that is on stays on. */
+function toggleType(t: VocabQType) {
+  const on = ui.types.includes(t)
+  if (on && ui.types.length === 1) return
+  ui.types = VOCAB_QTYPES.filter(x => (x === t ? !on : ui.types.includes(x)))
+  progress.data.vq = [...ui.types]
+}
+
+/** Turns the match rounds of a test on or off. */
+function toggleTestMatch() {
+  ui.testMatch = !ui.testMatch
+  progress.data.vtm = ui.testMatch
+}
 
 const groupKey = (i: number) => lessonNo.value + '-' + i
 const groupDone = (i: number) => !!progress.data.vdone[groupKey(i)]
@@ -56,11 +85,19 @@ function scrollToPlay() {
   nextTick(() => document.getElementById('vplay')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
 }
 
+/** Choice directions that are on; "read the kanji" counts as choosing the meaning. Falls back to j2v when only typing is on. */
+function chooseDirs(w: number): VocabDir[] {
+  const dirs: VocabDir[] = ui.types.filter((t): t is 'j2v' | 'v2j' => t !== 'type')
+  if (minna.word(w).kanji && dirs.includes('j2v')) dirs.push('read')
+  return dirs.length ? dirs : [minna.word(w).kanji ? 'read' : 'j2v']
+}
+
+/** One question on a word, from the types that are on; `kind: 'type'` asks for typing when it is on and the word can be typed. */
 function question(w: number, kind: 'type' | ''): VocabStep {
   const W = minna.word(w)
-  const dirs: VocabDir[] = ['j2v', 'v2j']
-  if (W.kanji) dirs.push('read')
-  if (kind === 'type' && W.typ) return { t: 'type', w }
+  const canType = W.typ && ui.types.includes('type')
+  if (canType && (kind === 'type' || ui.types.length === 1)) return { t: 'type', w }
+  const dirs = chooseDirs(w)
   return { t: 'choose', w, dir: dirs[(Math.random() * dirs.length) | 0]! }
 }
 const matchStep = (ws: number[]): VocabStep => ({ t: 'match', ws, L: shuffle(ws), R: shuffle(ws), got: [], errs: [] })
@@ -74,6 +111,7 @@ function setLesson(no: number) {
   lessonNo.value = no
   progress.data.vbai = no
   ui.tab = 'all'
+  ui.q = ''
   toMenu()
 }
 
@@ -82,10 +120,13 @@ function startLearn(group: number | null, words?: number[]) {
   ui.pane = 'play'
   const ws = words ?? (group === null ? [] : groupIds(group))
   let q: VocabStep[] = []
+  // One question per word for each type that is on; a word that cannot be typed gets a choice instead.
   for (const w of ws) {
     const W = minna.word(w)
-    q.push({ t: 'choose', w, dir: 'j2v' }, { t: 'choose', w, dir: 'v2j' })
-    q.push(W.typ ? { t: 'type', w } : { t: 'choose', w, dir: W.kanji ? 'read' : 'j2v' })
+    for (const t of ui.types) {
+      if (t !== 'type') q.push({ t: 'choose', w, dir: t })
+      else q.push(W.typ ? { t: 'type', w } : { t: 'choose', w, dir: W.kanji ? 'read' : chooseDirs(w)[0]! })
+    }
   }
   q = shuffleApart(q, s => ('w' in s ? s.w : undefined), 30)
   if (ws.length >= 5) q.splice(Math.min(q.length, ws.length), 0, matchStep(shuffle(ws).slice(0, 5)))
@@ -100,7 +141,7 @@ function startLearn(group: number | null, words?: number[]) {
 
 function startMatch() {
   ui.pane = 'play'
-  const ws = progress.sampleVocab(ids.value, 20)
+  const ws = progress.sampleVocab(ids.value, MATCH_SIZE)
   const steps: VocabStep[] = []
   for (let i = 0; i < ws.length; i += 5) steps.push(matchStep(ws.slice(i, i + 5)))
   game.value = newRun('match', steps)
@@ -113,7 +154,7 @@ function startTest() {
   const steps: VocabStep[] = []
   while (rest.length) {
     const r = Math.random()
-    if (r < 0.25 && rest.length >= 5) {
+    if (ui.testMatch && r < 0.25 && rest.length >= 5) {
       steps.push(matchStep(rest.splice(0, 5)))
       continue
     }
@@ -258,6 +299,7 @@ const wrongIds = (g: VocabRun) => Object.keys(g.res).filter(k => !g.res[+k]).map
 function toMenu() {
   game.value = { m: 'idle' }
   ui.open = true
+  ui.opts = false
 }
 
 function reveal() {
@@ -281,7 +323,7 @@ export function useVocabGame() {
     /** Loading state of the vocabulary; the section is usable only when 'ready'. */
     contentStatus: computed(() => minna.status),
     reloadContent: minna.load,
-    lessonNo, ids, groups, groupDone, groupIds, nextGroup, setLesson,
+    lessonNo, ids, groups, groupDone, groupIds, nextGroup, setLesson, toggleType, toggleTestMatch,
     startLearn, startMatch, startTest, options, answer, match, next, wrongIds, toMenu, reveal,
     /** Resets the section when the learner leaves it. */
     leave: toMenu,

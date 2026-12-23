@@ -161,6 +161,58 @@ export function meaningKey(text: string): string {
     .trim();
 }
 
+/** A kana that was on the lists more than once, and the meanings it had. */
+export interface MergedKana {
+  kana: string;
+  rows: VocabRow[];
+}
+
+const MEANING_SEPARATOR = ' / ';
+
+/**
+ * One row per kana. The row kept has the easiest level (N5 before N4 before N3) and, within
+ * a level, comes first in the files; the meanings that differ (`meaningKey`) are joined with
+ * ` / `, easiest first, so a search by any of them still finds the word. Meanings that would
+ * pass the 200 characters of the column are left out.
+ */
+export function mergeSameKana(rows: VocabRow[]): {
+  rows: VocabRow[];
+  merged: MergedKana[];
+} {
+  const byKana = new Map<string, VocabRow[]>();
+  for (const r of rows) {
+    const same = byKana.get(r.kana);
+    if (same) same.push(r);
+    else byKana.set(r.kana, [r]);
+  }
+
+  const out: VocabRow[] = [];
+  const merged: MergedKana[] = [];
+  for (const [kana, same] of byKana) {
+    if (same.length === 1) {
+      out.push(same[0]);
+      continue;
+    }
+    // Stable sort: rows of one level keep their file order. `N5` > `N3`; no level goes last.
+    const sorted = [...same].sort((a, b) =>
+      a.level === b.level ? 0 : a.level > b.level ? -1 : 1,
+    );
+    const meanings: string[] = [];
+    const keys = new Set<string>();
+    for (const r of sorted) {
+      const key = meaningKey(r.meaning);
+      if (keys.has(key)) continue;
+      const joined = [...meanings, r.meaning].join(MEANING_SEPARATOR);
+      if (joined.length > 200) continue;
+      keys.add(key);
+      meanings.push(r.meaning);
+    }
+    out.push({ ...sorted[0], meaning: meanings.join(MEANING_SEPARATOR) });
+    merged.push({ kana, rows: same });
+  }
+  return { rows: out, merged };
+}
+
 /** `Tu-vung-N5-….md` → `N5`. */
 export function levelOfFile(name: string): string {
   return /N[1-5]/i.exec(name)?.[0].toUpperCase() ?? '';

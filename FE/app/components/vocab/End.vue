@@ -1,5 +1,5 @@
 <template>
-  <QuizResultHead :stamp="pct >= 80 ? 'goukaku' : 'ganbatte'">
+  <QuizResultHead :wrong="wrong.length" :total="answered" :stamp="stamp">
     <h3>{{ title }}</h3>
     <div class="nums">
       <span class="c-ok"><b>{{ ok }}</b> đúng</span>
@@ -35,5 +35,5 @@
 import type { VocabRun } from '~/composables/vocab/useVocabGame'
 
 const props = defineProps<{ g: VocabRun }>()
-const { ok, pct, wrong, next, nextName, best, title, word, startLearn, startTest, startMatch, toMenu } = useVocabEnd(props)
+const { ok, answered, stamp, wrong, next, nextName, best, title, word, startLearn, startTest, startMatch, toMenu } = useVocabEnd(props)
 </script>

@@ -213,6 +213,14 @@ export class ContentAdminService {
       if (body.meaning !== undefined) word.meaning = body.meaning;
       if (body.note !== undefined) word.note = body.note;
       if (body.irregular !== undefined) word.irregular = body.irregular;
+      // Bringing a deleted word back must not make the same kana twice in the lesson.
+      if (body.isActive === true && !word.isActive)
+        await this.refuseDuplicate(
+          manager,
+          word.lessonId,
+          kanaOfMarkup(word.markup),
+          word.id,
+        );
       if (body.isActive !== undefined) word.isActive = body.isActive;
       word.updatedAt = new Date();
       word.updatedBy = userId;
@@ -307,7 +315,10 @@ export class ContentAdminService {
     return course;
   }
 
-  /** The same kana twice in one lesson is a mistake; in another lesson it is only a warning (FE). */
+  /**
+   * The same kana twice in one lesson is a mistake; in another lesson it is only a warning (FE).
+   * Deleted words (`is_active` off, spec 07) do not count, so a deleted word can be added again.
+   */
   private async refuseDuplicate(
     manager: EntityManager,
     lessonId: number,
@@ -316,7 +327,8 @@ export class ContentAdminService {
   ): Promise<void> {
     const words = await manager.find(Word, { where: { lessonId } });
     const same = words.find(
-      (w) => w.id !== exceptId && kanaOfMarkup(w.markup) === kana,
+      (w) =>
+        w.isActive && w.id !== exceptId && kanaOfMarkup(w.markup) === kana,
     );
     if (same)
       throw new ApiException(

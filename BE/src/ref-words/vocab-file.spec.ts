@@ -5,8 +5,54 @@ import {
   learnReadings,
   levelOfFile,
   meaningKey,
+  mergeSameKana,
   parseVocabFile,
+  type VocabRow,
 } from './vocab-file.js';
+
+describe('mergeSameKana', () => {
+  const row = (level: string, meaning: string, kana: string): VocabRow => ({
+    level,
+    topic: `topic ${level}`,
+    meaning,
+    kana,
+  });
+
+  it('keeps one row per kana, at the easiest level, with the meanings that differ', () => {
+    const { rows, merged } = mergeSameKana([
+      row('N3', 'Nghỉ ngơi', 'やすみ'),
+      row('N4', 'Công ty', 'かいしゃ'),
+      row('N5', 'Ngày nghỉ', 'やすみ'),
+      row('N5', 'ngay nghi', 'やすみ'),
+    ]);
+    expect(rows).toEqual([
+      {
+        level: 'N5',
+        topic: 'topic N5',
+        meaning: 'Ngày nghỉ / Nghỉ ngơi',
+        kana: 'やすみ',
+      },
+      row('N4', 'Công ty', 'かいしゃ'),
+    ]);
+    expect(merged).toEqual([{ kana: 'やすみ', rows: expect.any(Array) }]);
+    expect(merged[0].rows).toHaveLength(3);
+  });
+
+  it('within one level keeps the file order, and leaves out meanings past 200 characters', () => {
+    const long = 'x'.repeat(190);
+    const { rows } = mergeSameKana([
+      row('N5', 'Cầu', 'はし'),
+      row('N5', 'Đũa', 'はし'),
+      row('N5', long, 'はし'),
+    ]);
+    expect(rows).toEqual([row('N5', 'Cầu / Đũa', 'はし')]);
+  });
+
+  it('puts rows without a level last', () => {
+    const { rows } = mergeSameKana([row('', 'A', 'あ'), row('N4', 'B', 'あ')]);
+    expect(rows).toEqual([row('N4', 'B / A', 'あ')]);
+  });
+});
 
 describe('kanaOfCell', () => {
   it.each([

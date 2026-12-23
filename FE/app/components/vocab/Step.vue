@@ -46,7 +46,10 @@
           <p v-if="word(st.w).kanji" class="sub">{{ st.ans !== undefined ? word(st.w).kana : 'Gợi ý nghĩa: ' + word(st.w).vi }}</p>
           <p v-else class="sub">Nghĩa: {{ word(st.w).vi }}</p>
         </template>
-        <div v-else-if="st.dir === 'j2v'" class="vbig kana"><JpText :markup="word(st.w).m" /></div>
+        <template v-else-if="st.dir === 'j2v'">
+          <div class="vbig kana"><JpText :markup="word(st.w).m" /></div>
+          <p v-if="word(st.w).r" class="vbigr">{{ word(st.w).r }}</p>
+        </template>
         <div v-else-if="st.dir === 'read'" class="vbig kana">{{ word(st.w).base }}</div>
         <div v-else class="vbigv">{{ word(st.w).vi }}</div>
       </div>

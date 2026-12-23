@@ -6,6 +6,7 @@ import { romajiOf } from '../content/kana.js';
 import { databaseOptions } from '../database/database.options.js';
 import {
   meaningKey,
+  mergeSameKana,
   parseVocabFile,
   type VocabRow,
 } from '../ref-words/vocab-file.js';
@@ -35,13 +36,13 @@ async function importVocab() {
     return;
   }
 
-  const rows: VocabRow[] = [];
+  const all: VocabRow[] = [];
   for (const file of files) {
     const parsed = parseVocabFile(
       file,
       readFileSync(join(folder, file), 'utf8'),
     );
-    rows.push(...parsed.rows);
+    all.push(...parsed.rows);
     console.log(
       `${file}: ${parsed.rows.length} words${parsed.rows[0]?.level ? ` (${parsed.rows[0].level})` : ', no level in the file name'}.`,
     );
@@ -49,14 +50,13 @@ async function importVocab() {
       console.log(`  skipped line ${s.line}: ${s.text}`);
   }
 
-  const seen = new Map<string, VocabRow>();
-  for (const r of rows) {
-    const first = seen.get(r.kana);
-    if (first)
-      console.log(
-        `Same kana twice (both kept): ${r.kana}  ${first.level} "${first.meaning}" / ${r.level} "${r.meaning}"`,
-      );
-    else seen.set(r.kana, r);
+  // One row per kana: the easiest level, the meanings that differ joined with " / ".
+  const { rows, merged } = mergeSameKana(all);
+  for (const m of merged) {
+    const kept = rows.find((r) => r.kana === m.kana);
+    console.log(
+      `Same kana merged: ${m.kana}  ${m.rows.map((r) => `${r.level} "${r.meaning}"`).join(', ')}  → ${kept?.level} "${kept?.meaning}"`,
+    );
   }
 
   loadEnv();
@@ -82,7 +82,9 @@ async function importVocab() {
         );
       }
     });
-    console.log(`Imported ${rows.length} words from ${files.length} file(s).`);
+    console.log(
+      `Imported ${rows.length} words from ${files.length} file(s) (${all.length} rows, ${merged.length} kana merged).`,
+    );
   } finally {
     await dataSource.destroy();
   }

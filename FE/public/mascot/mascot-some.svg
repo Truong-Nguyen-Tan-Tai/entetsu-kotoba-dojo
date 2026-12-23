@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Samurai gãi đầu, toát mồ hôi" width="140" height="140" viewBox="0 0 120 120">
+<ellipse cx="60" cy="114" rx="24" ry="3.5" fill="#000" opacity=".25"/>
+<path d="M45 98 L37 110" stroke="#1C2350" stroke-width="8" stroke-linecap="round"/>
+<circle cx="36" cy="111" r="5" fill="#FDD5B8"/>
+<path d="M45 92 H75 L81 112 H39 Z" fill="#1C2350"/>
+<rect x="42" y="102" width="36" height="4" fill="#F5BE4B"/>
+<path d="M36 42 C29 32 28 20 31 10 C35 22 40 30 47 35 Z" fill="#F5BE4B"/>
+<path d="M84 42 C91 32 92 20 89 10 C85 22 80 30 73 35 Z" fill="#F5BE4B"/>
+<path d="M30 58 A30 27 0 0 1 90 58 Z" fill="#1C2350"/>
+<circle cx="60" cy="45" r="5.5" fill="#F5BE4B"/>
+<path d="M38 66 H82 V77 C82 89 72 95 60 95 C48 95 38 89 38 77 Z" fill="#FDD5B8"/>
+<path d="M24 57 H96 L88 68 H32 Z" fill="#2E3A8F"/>
+<path d="M75 98 C92 94 100 80 96 64" stroke="#1C2350" stroke-width="8" fill="none" stroke-linecap="round"/>
+<circle cx="95" cy="61" r="5.5" fill="#FDD5B8"/>
+<path d="M104 38 c4 6 6 9 6 12 a6 6 0 0 1 -12 0 c0 -3 2 -6 6 -12z" fill="#7DD3FC"/>
+<path d="M44 73 l9 2" stroke="#1C2350" stroke-width="3" stroke-linecap="round"/>
+<path d="M67 75 l9 -3" stroke="#1C2350" stroke-width="3" stroke-linecap="round"/>
+<circle cx="50" cy="80" r="3.2" fill="#1C2350"/>
+<circle cx="70" cy="80" r="3.2" fill="#1C2350"/>
+<ellipse cx="43" cy="86" rx="4" ry="2.4" fill="#FB923C" opacity=".6"/>
+<ellipse cx="77" cy="86" rx="4" ry="2.4" fill="#FB923C" opacity=".6"/>
+<path d="M51 89 q4.5 -3.5 9 0 q4.5 3.5 9 0" stroke="#1C2350" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+</svg>

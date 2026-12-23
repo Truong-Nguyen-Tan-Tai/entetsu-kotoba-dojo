@@ -177,6 +177,16 @@ describe('ContentAdminService', () => {
       expect(manager.insert).not.toHaveBeenCalled();
     });
 
+    it('lets a deleted word be added again', async () => {
+      manager.words[0].isActive = false;
+      await expect(
+        service.createWord(
+          { lessonId: 4, groupId: 40, kana: 'かいしゃ', meaning: 'x' },
+          7,
+        ),
+      ).resolves.toMatchObject({ markup: 'かいしゃ' });
+    });
+
     it('answers NOT_FOUND for a group of another lesson', async () => {
       expect(
         await code(

@@ -1,5 +1,5 @@
 <template>
-  <QuizResultHead :stamp="bad ? 'ganbatte' : 'yoku'">
+  <QuizResultHead :wrong="bad" :total="total">
     <h3>{{ title }}</h3>
     <div class="nums">
       <span class="c-pri"><b>{{ g.score }}</b> điểm</span>

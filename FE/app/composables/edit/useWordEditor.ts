@@ -170,13 +170,30 @@ const createGroup = (name: string) => run(async () => {
   groupId.value = group.id
 })
 
+/** Renames the chosen lesson (admins only; the API answers 403 to others). */
+const renameLesson = (title: string) => run(async () => {
+  if (!lesson.value) return
+  const updated = await api<AdminLesson>(`/lessons/${lesson.value.id}`, { method: 'PATCH', body: { title } })
+  lesson.value.title = updated.title
+  if (lesson.value.status === 'published') changed = true
+})
+
+/** Renames the chosen group (admins only). */
+const renameGroup = (name: string) => run(async () => {
+  const group = lesson.value?.groups.find(g => g.id === groupId.value)
+  if (!group) return
+  const updated = await api<AdminGroup>(`/groups/${group.id}`, { method: 'PATCH', body: { name } })
+  group.name = updated.name
+  if (lesson.value?.status === 'published') changed = true
+})
+
 const kanaPreview = computed(() => romajiToKana(form.romaji.trim(), form.katakana))
 
 /** The same kana somewhere else in the course: a warning, not an error (spec 07, step 4). */
 function duplicateOf(kana: string, exceptId?: number): { lesson: AdminLesson, word: AdminWord } | null {
   if (!kana) return null
   for (const l of lessons.value) {
-    const word = wordsOf(l).find(w => w.id !== exceptId && kanaOfMarkup(w.markup) === kana)
+    const word = wordsOf(l).find(w => w.isActive && w.id !== exceptId && kanaOfMarkup(w.markup) === kana)
     if (word) return { lesson: l, word }
   }
   return null
@@ -244,9 +261,15 @@ const saveEdit = () => run(async () => {
   editing.value = null
 })
 
-const toggleActive = (w: AdminWord) => run(async () => {
-  const saved = await api<AdminWord>(`/words/${w.id}`, { method: 'PATCH', body: { isActive: !w.isActive } })
+/**
+ * "Xoá" (spec 07): the word leaves the editor and the lessons, but its row stays (`isActive`
+ * off), so its id is never given again and saved progress never points at another word.
+ */
+const removeWord = (w: AdminWord) => run(async () => {
+  if (!confirm(`Xoá "${kanaOfMarkup(w.markup)}" (${w.meaning}) khỏi bài?`)) return
+  const saved = await api<AdminWord>(`/words/${w.id}`, { method: 'PATCH', body: { isActive: false } })
   placeWord(saved)
+  if (editing.value?.id === w.id) editing.value = null
   if (lesson.value?.status === 'published') changed = true
 })
 
@@ -309,12 +332,14 @@ export function useWordEditor() {
     createLesson,
     publish,
     createGroup,
+    renameLesson,
+    renameGroup,
     duplicateOf,
     addWord,
     startEdit,
     cancelEdit,
     saveEdit,
-    toggleActive,
+    removeWord,
     answerQuiz,
     nextQuiz,
     stopQuiz,

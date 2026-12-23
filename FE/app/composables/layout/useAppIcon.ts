@@ -1,4 +1,4 @@
-export type IconName = 'home' | 'kana' | 'vocab' | 'settings' | 'back' | 'user' | 'logout' | 'down' | 'edit'
+export type IconName = 'home' | 'kana' | 'vocab' | 'settings' | 'back' | 'user' | 'logout' | 'down' | 'edit' | 'trash' | 'search'
 
 /** Line icons on a 24×24 grid, drawn with the current text colour. */
 const PATHS: Record<IconName, string[]> = {
@@ -11,6 +11,8 @@ const PATHS: Record<IconName, string[]> = {
   logout: ['M9 4H5v16h4', 'M14 8l4 4-4 4', 'M18 12H9'],
   down: ['M6 9l6 6 6-6'],
   edit: ['M4 20h4L19 9l-4-4L4 16z', 'M13 7l4 4'],
+  trash: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13', 'M10 11v6', 'M14 11v6'],
+  search: ['M11 18a7 7 0 1 0 0-14a7 7 0 0 0 0 14z', 'M16 16l5 5'],
 }
 
 export function useAppIcon(props: { name: IconName }) {

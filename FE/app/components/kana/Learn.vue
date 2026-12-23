@@ -42,15 +42,15 @@
   </template>
 
   <template v-else>
-    <QuizResultHead :stamp="g.miss.size ? 'ganbatte' : 'yoku'">
-      <h3>Xong bài!</h3>
+    <QuizResultHead :wrong="g.miss.size" :total="asked">
+      <h3>{{ resultTitle }}</h3>
       <p class="sub" style="margin:0 0 6px">
         Bạn vừa học: <span class="kana" style="font-size:20px;font-weight:700;color:var(--ink)">{{ g.les.chars.join(' ') }}</span>
       </p>
-      <p v-if="g.miss.size" class="sub">
+      <p class="sub">{{ resultLine }}</p>
+      <p v-if="g.miss.size && g.miss.size < asked" class="sub">
         Chữ còn nhầm: <span class="kana" style="color:var(--bad);font-weight:700">{{ [...g.miss].join(' ') }}</span>. Những chữ này sẽ được hỏi nhiều hơn ở các bài sau.
       </p>
-      <p v-else class="sub">Không sai câu nào.</p>
     </QuizResultHead>
     <div class="btns">
       <button v-if="next && !g.les.custom" id="lgo" v-autofocus class="btn" @click="learnById(next.id)">
@@ -67,7 +67,7 @@ import type { LearnGame } from '~/composables/kana/useKanaGame'
 
 const props = defineProps<{ g: LearnGame }>()
 const {
-  kana, tips, it, options, k2r, wrong, timedOut, next, progressLabel, timerKey, cardState, optionLabel, split,
+  kana, tips, it, options, k2r, wrong, timedOut, next, progressLabel, timerKey, cardState, optionLabel, split, asked, resultTitle, resultLine,
   limitMs, pick, advance, learnById, toMenu,
 } = useKanaLearnView(props)
 </script>

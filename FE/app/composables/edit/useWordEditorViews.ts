@@ -125,6 +125,27 @@ export function useEditLessonBar() {
 
   const nextNo = computed(() => Math.max(0, ...ed.lessons.value.filter(l => l.kind === 'lesson').map(l => l.no)) + 1)
 
+  /** Which name is being edited, and the text typed. One at a time; adding closes it. */
+  const renaming = ref<'lesson' | 'group' | null>(null)
+  const renameText = ref('')
+  const currentGroup = computed(() => ed.lesson.value?.groups.find(g => g.id === ed.groupId.value) ?? null)
+
+  function openRename(what: 'lesson' | 'group') {
+    renameText.value = (what === 'lesson' ? ed.lesson.value?.title : currentGroup.value?.name) ?? ''
+    renaming.value = what
+    addingLesson.value = false
+    addingGroup.value = false
+  }
+
+  async function saveRename() {
+    const text = renameText.value.trim()
+    if (!text || !renaming.value) return
+    await (renaming.value === 'lesson' ? ed.renameLesson(text) : ed.renameGroup(text))
+    if (!ed.error.value) renaming.value = null
+  }
+  // Another lesson or group chosen: the box would rename the wrong one.
+  watch([ed.lessonId, ed.groupId], () => { renaming.value = null })
+
   async function createLesson() {
     if (!newLesson.value.trim()) return
     await ed.createLesson(newLesson.value.trim())
@@ -158,10 +179,18 @@ export function useEditLessonBar() {
     newGroup,
     addingLesson,
     addingGroup,
-    openLesson: () => { addingLesson.value = true },
+    openLesson: () => { addingLesson.value = true; renaming.value = null },
     closeLesson: () => { addingLesson.value = false },
-    openGroup: () => { addingGroup.value = true },
+    openGroup: () => { addingGroup.value = true; renaming.value = null },
     closeGroup: () => { addingGroup.value = false },
+    renaming,
+    renameText,
+    /** The "Số đếm" topic is found by its title (spec 07, 7b), so it keeps it. */
+    canRenameLesson: computed(() => !!ed.lesson.value && ed.lesson.value.kind === 'lesson'),
+    canRenameGroup: computed(() => !!currentGroup.value),
+    openRename,
+    closeRename: () => { renaming.value = null },
+    saveRename,
     createLesson,
     createGroup,
     publish: ed.publish,
@@ -197,12 +226,12 @@ export function useEditWordForm() {
   }
 }
 
-/** The words of the lesson, each editable in place. */
+/** The words of the lesson (deleted ones left out): a click on a row edits it in place. */
 export function useEditWordList() {
   const ed = useWordEditor()
   const groupName = (id: number) => ed.lesson.value?.groups.find(g => g.id === id)?.name ?? ''
   return {
-    rows: computed(() => (ed.lesson.value ? wordsOf(ed.lesson.value) : []).map(w => ({
+    rows: computed(() => (ed.lesson.value ? wordsOf(ed.lesson.value) : []).filter(w => w.isActive).map(w => ({
       word: w,
       kana: kanaOfMarkup(w.markup),
       group: groupName(w.groupId),
@@ -214,9 +243,9 @@ export function useEditWordList() {
     startEdit: ed.startEdit,
     cancelEdit: ed.cancelEdit,
     saveEdit: ed.saveEdit,
-    toggleActive: ed.toggleActive,
+    removeWord: ed.removeWord,
     busy: ed.busy,
-    /** Hiding words is for admins only. */
+    /** Deleting words is for admins only. */
     isAdmin: computed(() => useAuth().user?.role === 'admin'),
   }
 }

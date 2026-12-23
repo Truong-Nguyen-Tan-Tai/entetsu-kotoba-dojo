@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Samurai buồn bã, khóc dưới đám mây mưa" width="140" height="140" viewBox="0 0 120 120">
+<ellipse cx="60" cy="114" rx="24" ry="3.5" fill="#000" opacity=".25"/>
+<path d="M14 18 a8 8 0 0 1 15 -4 a10 10 0 0 1 18 4 a7 7 0 0 1 1 14 h-33 a7 7 0 0 1 -1 -14z" fill="#64748B"/>
+<path d="M21 36 l-2 6 M31 36 l-2 6 M41 36 l-2 6" stroke="#93C5FD" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M45 98 L40 111" stroke="#1C2350" stroke-width="8" stroke-linecap="round"/>
+<path d="M75 98 L80 111" stroke="#1C2350" stroke-width="8" stroke-linecap="round"/>
+<circle cx="39" cy="112" r="4.5" fill="#FDD5B8"/>
+<circle cx="81" cy="112" r="4.5" fill="#FDD5B8"/>
+<path d="M45 92 H75 L81 112 H39 Z" fill="#1C2350"/>
+<rect x="42" y="102" width="36" height="4" fill="#F5BE4B"/>
+<g transform="rotate(8 60 62)">
+<path d="M37 44 C29 38 26 28 27 18 C32 28 38 34 47 37 Z" fill="#F5BE4B"/>
+<path d="M83 44 C91 38 94 28 93 18 C88 28 82 34 73 37 Z" fill="#F5BE4B"/>
+<path d="M30 60 A30 27 0 0 1 90 60 Z" fill="#1C2350"/>
+<circle cx="60" cy="47" r="5.5" fill="#F5BE4B"/>
+</g>
+<path d="M38 68 H82 V78 C82 90 72 96 60 96 C48 96 38 90 38 78 Z" fill="#FDD5B8"/>
+<g transform="rotate(8 60 62)">
+<path d="M24 59 H96 L88 70 H32 Z" fill="#2E3A8F"/>
+</g>
+<path d="M43 77 l10 -4" stroke="#1C2350" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M67 73 l10 4" stroke="#1C2350" stroke-width="3.2" stroke-linecap="round"/>
+<path d="M45 82 q4 3.5 8 0" stroke="#1C2350" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M67 82 q4 3.5 8 0" stroke="#1C2350" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M49 86 c2 4 3 6 3 8 a3 3 0 0 1 -6 0 c0 -2 1 -4 3 -8z" fill="#7DD3FC"/>
+<path d="M52 93 q8 -6 16 0" stroke="#1C2350" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

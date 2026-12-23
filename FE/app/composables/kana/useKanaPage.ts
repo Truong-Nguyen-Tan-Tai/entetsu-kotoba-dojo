@@ -54,7 +54,7 @@ export function useKanaPage(script: KanaScript) {
 
 /** What the kana section renders: the game, view flags and the script's name. */
 export function useKanaSection() {
-  const { game, ui } = useKanaGame()
+  const { game, ui, toMenu } = useKanaGame()
   const kana = useKana()
   return {
     game,
@@ -62,5 +62,11 @@ export function useKanaSection() {
     name: computed(() => kana.name),
     /** A round is in progress: the practice pane gets the wider column (main[data-run] in main.css). */
     running: computed(() => game.value.m !== 'idle'),
+    /**
+     * The back button: during a round (or on its result) it returns to the menu of lessons and
+     * modes; only from that menu does it leave for the alphabet picker (/ja/kana).
+     */
+    backLabel: computed(() => (game.value.m === 'idle' ? 'Chữ cái' : 'Chọn bài')),
+    back: computed(() => (game.value.m === 'idle' ? undefined : toMenu)),
   }
 }

@@ -1,8 +1,10 @@
 <template>
-  <main class="page edit">
-    <PageHead to="/admin" label="Soạn bài" />
-    <h1 style="margin-top:14px">Nhập số đếm</h1>
-    <p class="sub">Thứ, ngày, tháng. Đánh dấu ⚠ các mục đọc đặc biệt (ついたち, よっか, しがつ…). Chủ đề ở dạng nháp cho tới khi bạn bấm Xuất bản.</p>
+  <main class="page edit fit">
+    <div class="etop">
+      <PageHead to="/admin" label="Soạn bài" />
+      <h1>Nhập số đếm</h1>
+      <p class="sub">Thứ, ngày, tháng. Đánh dấu ⚠ các mục đọc đặc biệt (ついたち, よっか, しがつ…). Chủ đề ở dạng nháp cho tới khi bạn bấm Xuất bản.</p>
+    </div>
 
     <div v-if="status === 'loading' || status === 'idle'" class="box ebox">Đang tải…</div>
     <div v-else-if="status === 'error'" class="box ebox">

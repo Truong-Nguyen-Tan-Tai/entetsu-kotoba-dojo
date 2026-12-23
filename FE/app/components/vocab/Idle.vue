@@ -1,47 +1,48 @@
 <template>
-  <div class="vhead">
-    <h2>Từ vựng Minna no Nihongo</h2>
-    <label class="bsel">
-      <span>Chọn bài</span>
+  <div class="card">
+    <p class="eyebrow">{{ eyebrow }}</p>
+    <label class="bsel vsel">
+      <span class="sr">Chọn bài</span>
       <select v-model.number="lesson" aria-label="Chọn bài">
         <option v-for="l in lessons" :key="l.value" :value="l.value">{{ l.label }}</option>
       </select>
     </label>
+    <p v-if="topicNote" class="sub">{{ topicNote }}</p>
+    <div class="vprog">
+      <span>{{ groupProgress }}</span>
+      <span class="ptrack"><i :style="{ width: groupWidth }" /></span>
+    </div>
+    <button class="btn vgo" :disabled="startDisabled" @click="start">
+      <span>{{ startLabel }}</span><small>{{ startCount }} ›</small>
+    </button>
+    <p v-if="allDone" class="sub">Bạn đã học hết các nhóm. Làm bài kiểm tra cả bài để xem nhớ được bao nhiêu.</p>
+    <button v-if="weak.length" class="btn2" @click="reviewWeak">Ôn lại {{ weak.length }} từ hay sai</button>
+    <p class="vsum">
+      <span>{{ summary }}</span>
+      <button class="linkbtn" type="button" @click="openOptions">Tùy chọn</button>
+    </p>
+    <p v-if="last" class="sub">Kiểm tra lần gần nhất: <b>{{ last.ok }}/{{ last.n }}</b> · tốt nhất: <b>{{ last.best }}%</b></p>
   </div>
-  <p class="sub">{{ intro }}</p>
-  <TimeNote>(ghép cặp gấp 3). Hết giờ thì câu đó tính là sai.</TimeNote>
-  <div class="lbl">Cách học</div>
-  <QuizModeCards v-model="ui.mode" :modes="modes" cols="three" />
 
-  <template v-if="ui.mode === 'learn'">
-    <div class="btns" style="margin-top:16px">
-      <button v-if="next >= 0" class="btn" @click="startLearn(next)">{{ doneCount ? 'Học tiếp' : 'Bắt đầu học' }}: {{ nextName }}</button>
-      <p v-else class="sub">Bạn đã học hết các nhóm. Hãy thử chế độ Kiểm tra.</p>
-    </div>
-    <div class="lgrid" style="margin-top:14px">
-      <button v-for="gr in groups" :key="gr.index" class="les" :class="gr.status" style="font-size:16px" @click="startLearn(gr.index)">
-        {{ gr.index + 1 }}. {{ gr.name }}<small>{{ gr.note }}</small>
-      </button>
-    </div>
-  </template>
-  <div v-else-if="ui.mode === 'match'" class="btns">
-    <button class="btn" @click="startMatch">Bắt đầu ghép · 20 từ</button>
+  <div v-if="groups.length" class="card">
+    <h2 class="h2s">Các nhóm trong bài</h2>
+    <ol class="steps2">
+      <li v-for="gr in groups" :key="gr.index">
+        <button class="step" :class="gr.status" @click="startLearn(gr.index)">
+          <span class="dot" aria-hidden="true">{{ gr.status === 'done' ? '✓' : gr.index + 1 }}</span>
+          <span class="sname">{{ gr.name }}<small>{{ gr.count }}</small></span>
+          <span v-if="gr.tag" class="stag">{{ gr.tag }}</span>
+        </button>
+      </li>
+    </ol>
   </div>
-  <template v-else>
-    <div class="btns">
-      <button class="btn" @click="startTest">Bắt đầu kiểm tra · {{ ids.length }} từ{{ tlim ? ` · ${tlim} giây/câu` : '' }}</button>
-    </div>
-    <p v-if="last" class="sub" style="margin-top:8px">Lần gần nhất: <b>{{ last.ok }}/{{ last.n }}</b> · tốt nhất: <b>{{ last.best }}%</b></p>
-  </template>
 
-  <div v-if="weak.length" class="btns">
-    <button class="btn ghost" @click="reviewWeak">Ôn {{ weak.length }} từ hay sai</button>
-  </div>
+  <VocabOptions />
 </template>
 
 <script setup lang="ts">
 const {
-  ui, modes, lessons, lesson, intro, ids, weak, doneCount, next, nextName, last, tlim, groups,
-  startLearn, startMatch, startTest, reviewWeak,
+  eyebrow, lessons, lesson, topicNote, groupProgress, groupWidth, startLabel, startCount, start, startDisabled,
+  allDone, weak, reviewWeak, summary, openOptions, last, groups, startLearn,
 } = useVocabIdle()
 </script>

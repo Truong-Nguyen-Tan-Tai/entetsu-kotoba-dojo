@@ -3,10 +3,18 @@
     <h2>Từ trong bài ({{ rows.length }})</h2>
     <p v-if="!rows.length" class="ehint">Chưa có từ nào.</p>
     <ol class="ewords">
-      <li v-for="r in rows" :key="r.word.id" :class="{ off: !r.word.isActive }">
+      <li
+        v-for="r in rows"
+        :key="r.word.id"
+        :class="isEditing(r.word) ? 'eon' : 'ehov'"
+        :tabindex="isEditing(r.word) ? undefined : 0"
+        :title="isEditing(r.word) ? undefined : 'Bấm để sửa'"
+        @click="isEditing(r.word) || startEdit(r.word)"
+        @keydown.enter.self="startEdit(r.word)"
+      >
         <template v-if="isEditing(r.word) && editing">
-          <form class="eedit" @submit.prevent="saveEdit">
-            <p class="ekana kana">{{ r.kana }}</p>
+          <form class="eedit" @submit.prevent="saveEdit" @click.stop>
+            <p class="ekana kana eclose" title="Bấm để đóng" @click="cancelEdit">{{ r.kana }}</p>
             <div v-if="!r.kanji" class="fld">
               <span>Kana mới <em>(để trống nếu giữ nguyên)</em></span>
               <EditKanaInput v-model="editing.romaji" v-model:katakana="editing.katakana" label="Romaji mới" placeholder="romaji" check />
@@ -25,16 +33,14 @@
             </label>
             <div class="btns">
               <button class="btn sm" type="submit" :disabled="busy || !editing.meaning.trim()">Lưu</button>
-              <button class="btn ghost sm" type="button" @click="cancelEdit">Huỷ</button>
-            </div>
+              <button class="btn ghost sm" type="button" @click="cancelEdit">Huỷ</button>            </div>
           </form>
         </template>
         <template v-else>
           <span class="ekana kana">{{ r.kana }}</span>
           <span class="emean"><span><b v-if="r.word.irregular" class="eirr" title="Cách đọc đặc biệt">⚠ </b>{{ r.word.meaning }}</span><small>{{ r.word.romaji }} · {{ r.group }}<template v-if="r.word.note"> · {{ r.word.note }}</template></small></span>
           <span class="eact">
-            <button class="linkbtn" type="button" @click="startEdit(r.word)">Sửa</button>
-            <button v-if="isAdmin" class="linkbtn" type="button" :disabled="busy" @click="toggleActive(r.word)">{{ r.word.isActive ? 'Ẩn' : 'Hiện lại' }}</button>
+            <button v-if="isAdmin" class="edel" type="button" title="Xoá" aria-label="Xoá" :disabled="busy" @click.stop="removeWord(r.word)"><AppIcon name="trash" /></button>
           </span>
         </template>
       </li>
@@ -43,7 +49,10 @@
 </template>
 
 <script setup lang="ts">
-/** `counting`: also shows and edits the irregular reading and the note (spec 07, 7b). */
+/**
+ * `counting`: also shows and edits the irregular reading and the note (spec 07, 7b).
+ * A click (or Enter) on a row opens it for editing; "Xoá" removes the word (admins only).
+ */
 defineProps<{ counting?: boolean }>()
-const { rows, editing, isEditing, groupOptions, startEdit, cancelEdit, saveEdit, toggleActive, busy, isAdmin } = useEditWordList()
+const { rows, editing, isEditing, groupOptions, startEdit, cancelEdit, saveEdit, removeWord, busy, isAdmin } = useEditWordList()
 </script>

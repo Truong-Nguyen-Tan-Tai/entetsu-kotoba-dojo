@@ -1,6 +1,6 @@
 <template>
-  <span class="chip c-ok">Đạt 50 lần <b>{{ done }}/{{ total }}</b></span>
-  <span class="chip c-bad">Từ hay sai <b>{{ weak }}</b></span>
+  <span class="spill">Đã thuộc <b>{{ done }}/{{ total }}</b> từ</span>
+  <span class="spill">Hay sai <b class="c-bad">{{ weak }}</b> từ</span>
 </template>
 
 <script setup lang="ts">

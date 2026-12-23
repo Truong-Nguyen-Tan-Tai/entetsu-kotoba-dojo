@@ -19,8 +19,17 @@ export function useKanaLearnView(props: { g: LearnGame }) {
   const cardState = computed(() => (props.g.pick ? (wrong.value ? 'bad' : 'ok') : ''))
   const optionLabel = (v: string) => (k2r.value ? kana.item(v).r : v)
   const split = (s: string) => s.split('').join(' / ')
+  /** Characters asked in the round (new ones and reviewed ones); `g.miss` holds those answered wrong at least once. */
+  const asked = computed(() => new Set(props.g.q.map(x => x.k)).size)
+  const missed = computed(() => props.g.miss.size)
   return {
-    kana, tips, it, options, k2r, wrong, timedOut, next, progressLabel, timerKey, cardState, optionLabel, split,
+    kana, tips, it, options, k2r, wrong, timedOut, next, progressLabel, timerKey, cardState, optionLabel, split, asked,
+    resultTitle: computed(() => (missed.value && missed.value >= asked.value ? 'Chưa ổn rồi…' : 'Xong bài!')),
+    resultLine: computed(() => (!missed.value
+      ? 'Không sai câu nào.'
+      : missed.value >= asked.value
+        ? `Sai cả ${asked.value} chữ. Học lại từ đầu nhé.`
+        : `Sai ${missed.value} / ${asked.value} chữ. Ôn lại ${missed.value} chữ này nhé.`)),
     limitMs: progress.limitMs,
     pick: kg.learnPick, advance: kg.learnNext, learnById: kg.learnById, toMenu: kg.toMenu,
   }
@@ -133,6 +142,8 @@ export function useKanaTestResult(props: { g: TestGame }) {
   const keys = computed(() => Object.keys(props.g.res))
   const pct = computed(() => Math.round(props.g.score / props.g.n * 100))
   const grade = computed(() => (pct.value >= 95 ? 'Xuất sắc' : pct.value >= 80 ? 'Tốt' : pct.value >= 60 ? 'Khá' : 'Cần ôn thêm'))
+  /** 80% or more passes: the stamp says ごうかく. */
+  const stamp = computed(() => (pct.value >= 80 ? 'goukaku' as const : undefined))
   const best = computed(() => progress.kanaRecords(kana.script).test?.best ?? 0)
   const timedOut = computed(() => keys.value.filter(k => props.g.res[k]!.to).length)
   const wrong = computed(() => kg.testWrong(props.g))
@@ -156,7 +167,7 @@ export function useKanaTestResult(props: { g: TestGame }) {
     return { k, reading: kana.item(k).r, answer: r.v, style: TEST_STYLE_LABELS[r.style], to: !!r.to, tip: kana.item(k).m }
   }))
   return {
-    pct, grade, best, timedOut, wrong, tables, wrongItems,
+    pct, stamp, grade, best, timedOut, wrong, tables, wrongItems,
     relearn: () => kg.learnCustom(wrong.value), retest: kg.startTest, toMenu: kg.toMenu,
   }
 }

@@ -1,5 +1,5 @@
 <template>
-  <QuizResultHead :stamp="pct >= 80 ? 'goukaku' : 'ganbatte'">
+  <QuizResultHead :wrong="g.n - g.score" :total="g.n" :stamp="stamp">
     <h3>{{ grade }} · {{ pct }}%</h3>
     <div class="nums">
       <span class="c-ok"><b>{{ g.score }}</b> đúng</span>
@@ -52,5 +52,5 @@
 import type { TestGame } from '~/composables/kana/useKanaGame'
 
 const props = defineProps<{ g: TestGame }>()
-const { pct, grade, best, timedOut, wrong, tables, wrongItems, relearn, retest, toMenu } = useKanaTestResult(props)
+const { pct, stamp, grade, best, timedOut, wrong, tables, wrongItems, relearn, retest, toMenu } = useKanaTestResult(props)
 </script>

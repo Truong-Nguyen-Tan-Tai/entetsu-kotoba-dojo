@@ -1,8 +1,10 @@
 <template>
-  <main class="page edit">
-    <PageHead to="/admin" label="Soạn bài" />
-    <h1 style="margin-top:14px">Nhập từ mới</h1>
-    <p class="sub">Gõ romaji, app đổi sang kana. Bài mới ở dạng nháp cho tới khi bạn bấm Xuất bản.</p>
+  <main class="page edit fit">
+    <div class="etop">
+      <PageHead to="/admin" label="Soạn bài" />
+      <h1>Nhập từ mới</h1>
+      <p class="sub">Gõ romaji, app đổi sang kana. Bài mới ở dạng nháp cho tới khi bạn bấm Xuất bản.</p>
+    </div>
 
     <div v-if="status === 'loading' || status === 'idle'" class="box ebox">Đang tải…</div>
     <div v-else-if="status === 'error'" class="box ebox">

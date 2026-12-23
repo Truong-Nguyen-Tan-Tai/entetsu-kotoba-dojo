@@ -52,6 +52,11 @@ export interface Progress extends KanaRecords {
   vtests: Record<string, TestRecord>
   /** Chosen vocab lesson. */
   vbai?: number
+  /** Vocab study options (spec 05, section 5): the mode, and the question types that are on (at least one). */
+  vmode?: 'learn' | 'match' | 'test'
+  vq?: ('j2v' | 'v2j' | 'type')[]
+  /** Whether a vocab test mixes in match rounds (default on). */
+  vtm?: boolean
   /** Last opened section; 'kana' is katakana (the name is kept from old saves). */
   sec?: 'kana' | 'hira' | 'vocab'
   /** Seconds per question; 0 means no limit. */

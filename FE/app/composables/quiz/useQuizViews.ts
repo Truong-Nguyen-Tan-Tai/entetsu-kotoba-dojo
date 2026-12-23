@@ -26,11 +26,33 @@ export function useMatchGrid<T>(props: { got: T[], selLeft: T | null, selRight: 
   return { stateOf }
 }
 
-export type Stamp = 'ganbatte' | 'yoku' | 'goukaku'
-const STAMPS: Record<Stamp, string[]> = { ganbatte: ['がんばって'], yoku: ['よく', 'できました'], goukaku: ['ごうかく'] }
+/**
+ * A result by wrong answers (spec 05, section 5.3): no mistakes is green, some wrong yellow, all
+ * wrong red. The stamp, the box and the samurai take that colour.
+ */
+export type ResultTone = 'ok' | 'mid' | 'bad'
+export const resultTone = (wrong: number, total: number): ResultTone =>
+  (wrong <= 0 ? 'ok' : total > 0 && wrong >= total ? 'bad' : 'mid')
 
-/** Lines of the red ink stamp on a result screen. */
-export function useResultStamp(props: { stamp: Stamp }) {
-  const lines = computed(() => STAMPS[props.stamp])
-  return { lines }
+const STAMP: Record<ResultTone, string[]> = { ok: ['よく', 'できました'], mid: ['もう', 'すこし'], bad: ['がんばろう'] }
+const MASCOT: Record<ResultTone, string> = { ok: 'mascot-perfect', mid: 'mascot-some', bad: 'mascot-fail' }
+const CHEER: Record<ResultTone, string> = {
+  ok: 'Tuyệt vời! Giữ phong độ nhé!',
+  mid: 'Khá lắm! Cố thêm chút nữa.',
+  bad: 'Đừng nản, mình làm lại nào!',
+}
+
+/**
+ * The stamp, box colour and samurai of a result header. A test passed with 80% or more stamps
+ * ごうかく (`stamp: 'goukaku'`) unless every answer was wrong.
+ */
+export function useResultStamp(props: { wrong: number, total: number, stamp?: 'goukaku' }) {
+  const tone = computed(() => resultTone(props.wrong, props.total))
+  return {
+    lines: computed(() => (props.stamp === 'goukaku' && tone.value !== 'bad' ? ['ごうかく'] : STAMP[tone.value])),
+    tone: computed(() => 'rt-' + tone.value),
+    cheerText: computed(() => CHEER[tone.value]),
+    /** The samurai picture for the result, from `public/mascot/`. */
+    mascot: computed(() => `/mascot/${MASCOT[tone.value]}.svg`),
+  }
 }

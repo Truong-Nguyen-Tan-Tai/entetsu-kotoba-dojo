@@ -1,6 +1,6 @@
 <template>
   <main :data-pv="ui.pane" :data-run="running || undefined">
-    <PageHead to="/ja/kana" label="Chữ cái"><KanaStats /></PageHead>
+    <PageHead to="/ja/kana" :label="backLabel" :back="back"><KanaStats /></PageHead>
     <PaneTabs v-model="ui.pane" play-label="Luyện tập" board-label="Bảng chữ cái" />
     <section id="play" class="box play" :aria-label="`Luyện ${name}`">
       <KanaLearn v-if="game.m === 'learn'" :g="game" />
@@ -18,5 +18,5 @@
 
 <script setup lang="ts">
 /** The kana section (practice pane and chart) for the script its page chose. */
-const { game, ui, name, running } = useKanaSection()
+const { game, ui, name, running, backLabel, back } = useKanaSection()
 </script>

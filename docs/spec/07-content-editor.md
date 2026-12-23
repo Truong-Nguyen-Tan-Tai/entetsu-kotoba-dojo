@@ -47,9 +47,10 @@ Bố cục hai cột trên máy tính (điện thoại một cột): trái là f
 
 1. **Chọn bài**: danh sách bài (bài nháp có nhãn "Nháp") và nút **"+ Bài mới"**: số bài tự lấy số tiếp theo (bài 4), nhập tên bài.
 2. **Chọn nhóm** trong bài ("Nghề nghiệp", "Quốc gia"…) hoặc thêm nhóm mới.
+   - Nút bút chì cạnh ô Bài và ô Nhóm (chỉ admin, bổ sung 22/12/2026): **đổi tên** bài hoặc nhóm đang chọn, ngay tại chỗ (Enter lưu, Esc huỷ). Không đổi tên chủ đề "Số đếm" và các nhóm Thứ, Ngày, Tháng của nó, vì app tìm chủ đề theo tên và gợi ý nghĩa theo tên nhóm.
 3. **Form một từ**: ô romaji (đổi ra kana), ô nghĩa tiếng Việt. Enter để lưu; lưu xong ô romaji trống và được focus lại để nhập từ tiếp.
 4. **Cảnh báo trùng** (không chặn): kana đã có ở bài khác thì hiện "Đã có ở bài 2: これ (cái này)".
-5. **Danh sách từ** của bài, theo thứ tự nhập: sửa tại chỗ (kana, nghĩa, nhóm), nút **Ẩn / Hiện lại**. Từ ẩn hiện mờ, vẫn nằm trong danh sách. Sửa kana: gõ romaji mới, để trống thì giữ nguyên.
+5. **Danh sách từ** của bài, theo thứ tự nhập. Di chuột qua thì dòng sáng lên; **bấm vào dòng** (hoặc Enter) thì mở sửa tại chỗ (kana, nghĩa, nhóm), không còn nút Sửa. Nút **Xoá** (chỉ admin, hỏi lại trước khi xoá): từ biến khỏi danh sách và khỏi phần học. Xoá là **xoá mềm** (C5; đổi 22/12/2026, thay cho nút Ẩn / Hiện lại): dòng vẫn còn trong DB với `is_active = false`, id không dùng lại; giao diện không có cách hiện lại. Từ đã xoá không tính trùng, nên thêm lại cùng kana vào bài vẫn được (id mới). Sửa kana: gõ romaji mới, để trống thì giữ nguyên.
 6. **Hỏi nhanh để học thuộc**: cứ 5 từ vừa nhập, app hỏi lại: hiện nghĩa, gõ romaji. Sai thì hiện đáp án. Có thể tắt hoặc bỏ qua. Không tính điểm, không lưu tiến độ.
 7. Bài nháp: nút **"Xuất bản"**. Bài đã xuất bản vẫn thêm và sửa từ được; mọi người thấy thay đổi ở lần mở app sau.
 
@@ -176,7 +177,7 @@ Gõ romaji đôi khi ra kana khác với từ định nhập (`konnya` ra `こ�
 | Lấy gì | Mỗi ô tiếng Nhật cho một hoặc nhiều từ, nghĩa lấy ở cột nghĩa gần nhất bên trái (không có thì bên phải). Cột không phải dạng gốc thì nghĩa thêm loại: `Bố (kính trọng)`, `Ăn (thể ます)`, `Nói (tôn kính ngữ)`. Cột `Trái nghĩa`: nghĩa là ghi chú trong ngoặc của ô (`安い（やすい） (rẻ)` → `rẻ`), không có thì `trái nghĩa của "To"`. Ô có `/` tách thành nhiều từ (`どうして / なぜ`, `四（よん / し）`). Chữ Hán không ghi cách đọc (`行きます`, `弟さん`) đọc theo ô khác cùng dòng (`行く（いく）` → 行 = い). Bỏ phần sau dấu gạch (`なさる – na-xa-rư`). Cùng với **cấp** (N5/N4/N3, từ tên file) và **chủ đề** (tiêu đề `##`). Romaji tự sinh từ kana (C3). **Không lấy kanji** (C4) |
 | Ô không đọc được | Kana còn chữ Hán hoặc chữ Latin (ví dụ `ICカード`): bỏ qua và **in ra** khi import để sửa file |
 
-Lệnh `npm run vocab:import -- <thư mục>`: đọc mọi file `.md` trong thư mục, **xóa hết rồi ghi lại** (sửa file thì chạy lại). In ra số từ mỗi file, các dòng bỏ qua, và các kana trùng nhau giữa các file (chỉ để biết, vẫn nạp).
+Lệnh `npm run vocab:import -- <thư mục>`: đọc mọi file `.md` trong thư mục, **xóa hết rồi ghi lại** (sửa file thì chạy lại). In ra số từ mỗi file, các dòng bỏ qua, và các kana trùng nhau. Kana trùng (cùng file hay khác file) **chỉ giữ một dòng** (đổi 22/12/2026): lấy trình độ dễ nhất (N5 trước N4, N4 trước N3; cùng trình độ thì dòng đứng trước), các nghĩa khác nhau nối bằng ` / ` (`かみ`: `Giấy / Tóc`), nên tìm theo nghĩa nào cũng ra.
 
 ### Dữ liệu
 
@@ -279,7 +280,7 @@ Chủ dự án quyết định 18/12/2026: có thể tạm mở màn soạn bài
 | Thêm từ, sửa từ (kana, nghĩa, nhóm) | ✅ | ✅ |
 | Thêm nhóm | ✅ | ✅ |
 | Tạo bài mới, đổi tên bài, **xuất bản**, đổi tên nhóm | ✅ | ❌ `403 FORBIDDEN` (FE ẩn nút) |
-| Ẩn / hiện lại từ | ✅ | ❌ `403 FORBIDDEN` (FE ẩn nút) |
+| Xoá từ (xoá mềm) | ✅ | ❌ `403 FORBIDDEN` (FE ẩn nút) |
 
 Như vậy mọi người chỉ nhập vào bài có sẵn (kể cả bài nháp); admin xem lại rồi mới xuất bản cho cả nhóm.
 
@@ -318,7 +319,7 @@ Trước 7a: đặt `role = admin` cho tài khoản của chủ dự án (một 
 - Tài khoản không phải admin không thấy hàng "Soạn bài" và nhận 403 khi gọi `/api/admin/…`.
 - Gõ `kaisha` thấy `かいしゃ`, `KO-HI-` thấy `コーヒー`; lưu xong romaji trong DB khớp kana.
 - Tạo bài 4 (nháp), nhập 5 từ: hỏi nhanh xuất hiện. Người khác chưa thấy bài 4; bấm Xuất bản thì họ thấy ở lần mở app sau.
-- Ẩn một từ: nó biến khỏi phần học, tiến độ của các từ khác không đổi; Hiện lại thì từ quay về với id cũ.
+- Xoá một từ: nó biến khỏi danh sách soạn bài và phần học, tiến độ của các từ khác không đổi; thêm lại cùng kana thì được id mới.
 - Sửa nghĩa một từ bài 1 rồi chạy lại `npm run seed`: nghĩa mới vẫn giữ.
 - Số đếm: ngày 1 `ついたち` có nhãn ⚠; "Số đếm" học được như một bài.
 - Mẫu câu: thêm `N1 は N2 です` kèm 2 ví dụ, thấy ở thẻ "Mẫu câu" của bài 1. Nhập `いきます` nhóm I, thể て `いって`: app nhắc khác quy tắc nhưng vẫn lưu được.
