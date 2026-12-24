@@ -9,6 +9,7 @@ import { env } from './config/env.js';
 import { ContentModule } from './content/content.module.js';
 import { ContentAdminModule } from './content-admin/content-admin.module.js';
 import { RefWordsModule } from './ref-words/ref-words.module.js';
+import { DrillsModule } from './drills/drills.module.js';
 import { databaseOptions } from './database/database.options.js';
 
 @Module({
@@ -41,6 +42,7 @@ import { databaseOptions } from './database/database.options.js';
     ContentModule,
     ContentAdminModule,
     RefWordsModule,
+    DrillsModule,
     AuthModule,
   ],
   controllers: [AppController, AppConfigController],

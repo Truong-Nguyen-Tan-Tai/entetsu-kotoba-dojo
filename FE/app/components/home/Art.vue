@@ -45,6 +45,15 @@
       <path class="ver" d="M30 30l8 14h-6l4 14-12-18h7z" />
       <path class="ver" d="M130 30l-8 14h6l-4 14 12-18h-7z" />
     </g>
+    <g v-else-if="kind === 'grammar'">
+      <!-- A verb turning into another form: たべます → たべて. -->
+      <rect class="bg sk" x="22" y="30" width="116" height="34" rx="9" />
+      <text class="kana ink" x="80" y="53" text-anchor="middle" font-size="17" font-weight="700">たべます</text>
+      <path class="gdl ln" d="M80 68v12m-6-6 6 6 6-6" />
+      <rect class="p" x="42" y="84" width="76" height="30" rx="9" />
+      <text class="kana bg" x="80" y="105" text-anchor="middle" font-size="17" font-weight="700">たべて</text>
+      <path class="gd" d="M138 14l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" />
+    </g>
     <g v-else-if="kind === 'editWords'">
       <!-- A card being written: romaji in, kana out. -->
       <rect class="bg sk" x="30" y="30" width="100" height="62" rx="10" />

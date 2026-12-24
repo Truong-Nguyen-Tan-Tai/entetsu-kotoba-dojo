@@ -1,6 +1,6 @@
 # 07. Soạn bài: nhập từ mới, số đếm, mẫu câu
 
-Trạng thái: **đã duyệt** (18/12/2026, E1–E6 theo đề xuất). **7a đã code** (Nhập từ mới, quyền admin, `user:set-role`, `content:export`); **7b đã code** (18/12/2026); **7c-1 đã code** (cấu trúc câu, câu ví dụ, thẻ "Mẫu câu"); 7c-2 (chia động từ) chưa làm. Mục **7a+ (tìm từ theo nghĩa tiếng Việt)** đã duyệt (18/12/2026, G1–G5 theo đề xuất) và **đã code**; phần JMdict làm trước đó đã gỡ.
+Trạng thái: **đã duyệt** (18/12/2026, E1–E6 theo đề xuất). **7a đã code** (Nhập từ mới, quyền admin, `user:set-role`, `content:export`); **7b đã code** (18/12/2026); **7c-1 đã code** (cấu trúc câu, câu ví dụ, thẻ "Mẫu câu"). **7c-2 đổi hướng và 7c-3 mới** (chia động từ và ghép câu thành bài tập, nội dung lấy từ file tự soạn): **đã duyệt** (23/12/2026, D1–D8 theo đề xuất), **7c-2 đã code** (23/12/2026, chưa chạy thử), 7c-3 chưa làm; xem mục "7c-2, 7c-3". Mục 7c+ bỏ. Mục **7a+ (tìm từ theo nghĩa tiếng Việt)** đã duyệt (18/12/2026, G1–G5 theo đề xuất) và **đã code**; phần JMdict làm trước đó đã gỡ.
 
 ## Mục tiêu
 
@@ -12,7 +12,7 @@ Ba menu riêng:
 |---|---|
 | **Nhập từ mới** | Từ vựng theo từng bài: kana (gõ bằng romaji), nghĩa, nhóm |
 | **Nhập số đếm** | Thứ, ngày, tháng (sau này thêm giờ, phút, trợ từ đếm), kèm đánh dấu cách đọc đặc biệt |
-| **Nhập mẫu câu** | Cấu trúc câu theo bài (`N1 は N2 です`, giải thích, câu ví dụ) và chia động từ (thể ます, て, ない, た, từ điển) |
+| **Nhập mẫu câu** | Cấu trúc câu theo bài (`N1 は N2 です`, giải thích, câu ví dụ). Chia động từ không nhập ở đây nữa: nó thành bài tập, nội dung lấy từ file (mục "7c-2, 7c-3") |
 
 ## Quyết định
 
@@ -73,14 +73,14 @@ Hai thẻ trong màn hình:
 - Mỗi mẫu: **cấu trúc** (`N1 は N2 です`; gõ romaji cho phần tiếng Nhật, ký hiệu viết HOA như `N1`, `V`, `A` giữ nguyên, kể cả dính với romaji: `Vte` → `Vて`; `~` ra `〜`), **ý nghĩa và cách dùng** (tiếng Việt), **ghi chú** (không bắt buộc).
 - Mỗi mẫu có **câu ví dụ** (một hoặc nhiều): câu tiếng Nhật (gõ romaji, có dấu cách giữa các từ để dễ đọc) và nghĩa tiếng Việt. Câu ví dụ do chủ dự án **tự đặt**, không chép từ sách.
 
-**b. Chia động từ**:
+**b. Chia động từ** (**bỏ**, 23/12/2026: thay bằng bài tập ở mục "7c-2, 7c-3"; phần dưới giữ lại để biết lý do):
 
 - Chọn một động từ **đã có trong từ vựng** (tìm theo kana hoặc nghĩa), ví dụ `たべます`.
 - Chọn **nhóm** I, II, III.
 - Gõ các thể: **từ điển** (`たべる`), **ます** (`たべます`), **て** (`たべて`), **ない** (`たべない`), **た** (`たべた`). Thể nào chưa học thì bỏ trống.
 - E2: app tự tính các thể theo quy tắc của nhóm để **kiểm tra** (không điền sẵn): khác quy tắc thì hiện "Theo quy tắc là たべて, bạn nhập …, kiểm tra lại?" (vẫn lưu được, vì có ngoại lệ như `いきます → いって`).
 
-**Phần học** (đợt này chỉ đọc): màn Từ vựng có thêm thẻ **"Mẫu câu"** cạnh bảng từ của bài: danh sách cấu trúc kèm ví dụ, và bảng chia động từ của các động từ trong bài. Bài luyện mẫu câu và chia động từ để giai đoạn sau.
+**Phần học** (đợt này chỉ đọc): màn Từ vựng có thêm thẻ **"Mẫu câu"** cạnh bảng từ của bài: danh sách cấu trúc kèm ví dụ. Bài luyện chia động từ và ghép câu: mục "7c-2, 7c-3".
 
 ## Dữ liệu
 
@@ -95,7 +95,7 @@ Thay đổi bảng hiện có (một migration):
 | `words` | `is_active` BOOLEAN NOT NULL, mặc định true | Ẩn thay cho xóa (C5) |
 | `words` | `updated_at`, `updated_by` (FK `users`, NULL) | Biết ai sửa, lúc nào |
 
-Các cột trên có ở migration `ContentEditor` (7a). Bảng `patterns`, `pattern_examples` có ở migration `Patterns` (7c-1); `verb_forms` thêm ở 7c-2.
+Các cột trên có ở migration `ContentEditor` (7a). Bảng `patterns`, `pattern_examples` có ở migration `Patterns` (7c-1). Bảng `verb_forms` dưới đây **bỏ** (23/12/2026): thay bằng các bảng `drill_*` ở mục "7c-2, 7c-3".
 
 Bảng mới:
 
@@ -123,7 +123,7 @@ Bảng mới:
 | romaji | VARCHAR(300) | BE sinh từ `jp` |
 | vi | VARCHAR(300) | Nghĩa |
 
-**`verb_forms`**: chia động từ, một dòng cho một động từ.
+**`verb_forms`** (bỏ, không tạo): chia động từ, một dòng cho một động từ.
 
 | Cột | Kiểu | Ghi chú |
 |---|---|---|
@@ -136,11 +136,11 @@ Bảng mới:
 
 Mọi endpoint soạn bài nằm dưới `/api/admin/…`, cần đăng nhập **và** `role = admin` (thiếu quyền: `403 FORBIDDEN`, mã lỗi mới). Dữ liệu gửi lên kiểm tra bằng zod như các endpoint khác. Độ dài: tên bài, tên nhóm 1–100; kana 1–100; nghĩa 1–200; ghi chú tối đa 200.
 
-7a có các endpoint bài, nhóm, từ; `patterns` và `verb-forms` làm ở 7c.
+7a có các endpoint bài, nhóm, từ; `patterns` làm ở 7c-1; `verb-forms` bỏ (mục "7c-2, 7c-3").
 
 | Method | Path | Mục đích |
 |---|---|---|
-| GET | `/api/admin/courses/:code/lessons` | Như API học, nhưng có cả bài nháp, từ bị ẩn, mẫu câu, chia động từ |
+| GET | `/api/admin/courses/:code/lessons` | Như API học, nhưng có cả bài nháp, từ bị ẩn, mẫu câu |
 | POST | `/api/admin/lessons` | Tạo bài nháp `{ courseCode, kind, title }`; BE cấp `no` |
 | PATCH | `/api/admin/lessons/:id` | Đổi tên, xuất bản `{ title?, status? }` |
 | POST | `/api/admin/lessons/:id/groups` | Thêm nhóm `{ name }` |
@@ -149,7 +149,6 @@ Mọi endpoint soạn bài nằm dưới `/api/admin/…`, cần đăng nhập *
 | PATCH | `/api/admin/words/:id` | Sửa `{ kana?, meaning?, groupId?, note?, irregular?, isActive? }` |
 | POST | `/api/admin/patterns` | Thêm cấu trúc `{ lessonId, structure, meaning, note?, examples: [{ jp, vi }] }` |
 | PATCH | `/api/admin/patterns/:id` | Sửa, ẩn, thay danh sách ví dụ |
-| PUT | `/api/admin/words/:id/verb-forms` | Lưu chia động từ `{ verbGroup, dict?, masu?, te?, nai?, ta? }` |
 
 - `kana`, `jp` và các thể động từ chỉ nhận hiragana, katakana, `ー`, `〜`/`～`, dấu cách và dấu câu Nhật (`。、？`). Có kanji hoặc chữ Latin thì `VALIDATION_FAILED`.
 - Thêm từ trùng kana trong **cùng bài**: `409 WORD_DUPLICATE`. Trùng ở bài khác thì chỉ là cảnh báo ở FE.
@@ -158,7 +157,7 @@ API học (`GET /api/courses/:code/lessons`) thay đổi:
 
 - Bỏ bài `draft` và từ, mẫu câu bị ẩn.
 - Mỗi bài thêm `kind`, `patterns: [{ id, structure, meaning, note, examples }]`.
-- Mỗi từ thêm `note`, `irregular`, và `verbForms` nếu có.
+- Mỗi từ thêm `note`, `irregular`.
 
 ## 7a+. Tìm từ theo nghĩa tiếng Việt
 
@@ -229,7 +228,9 @@ Migration mới xóa luôn các bảng `dict_*` của bản JMdict nếu đã c�
 - Tài khoản không phải admin gọi `/api/admin/ref-words` nhận 403.
 - Không còn bảng `dict_*`, lệnh `dict:import` và dòng ghi nguồn JMdict.
 
-## 7c+. Tìm mẫu câu từ file tự soạn (chờ duyệt)
+## 7c+. Tìm mẫu câu từ file tự soạn (bỏ)
+
+**Bỏ** (23/12/2026, chưa code): mẫu câu theo thể nay soạn thẳng trong file `dictionary/verbs/Mau-cau-theo-the.md` và thành bài tập (mục "7c-2, 7c-3"), không cần ô "Tìm mẫu" ở màn soạn. Phần dưới giữ lại để biết lý do.
 
 Giống 7a+ (tìm từ theo nghĩa), cho màn Nhập mẫu câu. Nguồn: file Markdown chủ dự án soạn trong `dictionary/verbs/`, ví dụ `Chia-dong-tu-va-mau-cau-tieng-Nhat.md`.
 
@@ -265,6 +266,195 @@ Bảng mới `ref_patterns` (tham khảo, người học không thấy), lệnh 
 | P3 | Tìm theo nghĩa (không dấu), theo mẫu (kana hoặc romaji)? | Có |
 | P4 | Chỉ lấy bảng có cột `Mẫu`; bỏ bảng quy tắc và bảng chia mẫu? | Có |
 
+## 7c-2, 7c-3. Chia động từ và ghép câu (đã duyệt; 7c-2 đã code)
+
+Đổi hướng ngày 23/12/2026, thay cho 7c-2 cũ (gõ tay 5 thể cho từng động từ ở `/admin/patterns`) và 7c+ (tìm mẫu câu).
+
+### Vấn đề
+
+- Gõ tay 5 thể cho từng động từ tốn công. Người học cũng chỉ **đọc** bảng chia, chưa có bài luyện.
+- Muốn luyện mẫu câu thì phải tự đặt câu được. Bài **ghép câu** kiểu Duolingo luyện cả hai việc: chọn đúng thể động từ và xếp đúng thứ tự từ trong câu.
+
+### Ý tưởng
+
+- **Chia động từ**: chỉ cần biết **nhóm** (I, II, III) của động từ, app tự chia theo quy tắc. Người học nhìn thể ます rồi chọn hoặc gõ thể khác. Đáp án sai là các **lỗi hay gặp** (chia nhóm II theo quy tắc nhóm I: `たべって`).
+- **Ghép câu**: câu tiếng Nhật được tách thành **thẻ** theo dấu cách (`わたし は ベトナム じん です` ra 5 thẻ). App xáo thẻ, người học nhìn nghĩa tiếng Việt rồi bấm thẻ để xếp lại câu.
+- **Nội dung soạn trong file**, không có màn soạn: chủ dự án (hoặc agent soạn tài liệu) sửa file Markdown trong `dictionary/`, rồi chạy lệnh import. File có trong git, nên deploy chỉ cần `git pull` rồi chạy lại lệnh.
+
+### Nguồn dữ liệu
+
+| File | Nội dung |
+|---|---|
+| `dictionary/verbs/Mau-cau-theo-the.md` | Mục `## Động từ`: bảng `\| Thể ます \| Nhóm \| Nghĩa \| Ngoại lệ \|` (51 động từ). Các mục `## Thể ます`, `## Thể て`, `## Thể ない`, `## Thể た`, `## Thể từ điển`: bảng `\| Mẫu \| Nghĩa \| Câu \| Dịch \| Câu đúng khác \|` (21 mẫu, 81 câu) |
+| `dictionary/sentences/*.md` | Hiện có `Cau-ghep-theo-bai.md`. Mỗi mục `## Bài <số>`, dòng `Mẫu: …` liệt kê ngữ pháp của bài, rồi bảng `\| Câu \| Dịch \| Câu đúng khác \|` (bài 1–10, 132 câu) |
+
+`Chia-dong-tu-va-mau-cau-tieng-Nhat.md` chỉ để đọc, lệnh import không đọc file này.
+
+Quy ước trong file (đã viết thành prompt cho agent soạn tài liệu; hai file hiện có đã kiểm tra, không lỗi):
+
+- **Câu**: mỗi thẻ cách nhau đúng một dấu cách. Trợ từ là thẻ riêng; động từ đã chia là một thẻ, phần đi sau tách riêng (`かいて ください`). Không có dấu câu, câu hỏi kết thúc bằng thẻ `か`.
+- **Kanji** viết `{漢字|かな}` (cú pháp furigana của app). Đang tắt kanji (`SHOW_KANJI = false`) thì chỉ hiện kana; bật lại thì không phải soạn lại.
+- **Câu đúng khác**: các thứ tự khác cũng đúng, cùng bộ thẻ, cách nhau bằng ` · `.
+- **Ngoại lệ** của động từ: `て: いって · た: いった`, chỉ ghi khi thể đó khác quy tắc.
+
+### Lệnh import
+
+`npm run drill:import -- ../dictionary` (giống `vocab:import`):
+
+- Đọc `verbs/Mau-cau-theo-the.md` và mọi file `.md` trong `sentences/`. **Xóa hết rồi ghi lại** trong một transaction.
+- Kiểm tra từng dòng theo quy ước trên. Dòng sai (thiếu cột, kanji không có cách đọc, có dấu câu, câu đúng khác không cùng bộ thẻ, nhóm không phải 1/2/3…) bị **bỏ qua và in ra** để sửa file.
+- **Cảnh báo** (vẫn ghi) khi một câu ở file theo thể không có thể chia nào của động từ trong bảng Động từ: thường là thiếu động từ trong bảng hoặc chia sai.
+- In số động từ, số mẫu và số câu của từng file.
+
+### Quy tắc chia (BE, `conjugate.ts`, có test)
+
+Từ thể ます (bỏ `ます` ra gốc) và nhóm, tính 4 thể: **từ điển**, **て**, **た**, **ない**. Ô Ngoại lệ ghi đè thể tương ứng.
+
+| Nhóm | Từ điển | て / た | ない |
+|---|---|---|---|
+| I | âm cuối của gốc hàng い → hàng う (`のみ` → `のむ`) | `い ち り` → `って`; `み び に` → `んで`; `き` → `いて`; `ぎ` → `いで`; `し` → `して` (た: đổi `て/で` thành `た/だ`) | hàng い → hàng あ + `ない`, `い` → `わ` (`かい` → `かわない`) |
+| II | gốc + `る` | gốc + `て` / `た` | gốc + `ない` |
+| III | `します` → `する`; `きます` → `くる`; `Nします` → `Nする` | `して`, `きて` | `しない`, `こない` |
+
+**Đáp án sai** cho bài chọn (3 cái, khác đáp án đúng, không trùng nhau), lấy theo thứ tự:
+
+1. Chia theo quy tắc của nhóm khác (`たべます` nhóm II chia như nhóm I: `たべって`; `かえります` nhóm I chia như nhóm II: `かえて`).
+2. Đổi đuôi て sai (`って` ↔ `んで` ↔ `いて`: `のみます` → `のって`, `のいて`). Bỏ ngoại lệ (`いきます` → `いいて`).
+3. Thể khác của chính động từ (hỏi thể て thì có `たべた`, `たべない`).
+
+### Dữ liệu
+
+Migration `Drills`, ba bảng mới (nội dung học nhưng không soạn qua app; mỗi lần import ghi lại hết):
+
+**`drill_verbs`**
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | INT UNSIGNED PK AUTO_INCREMENT | |
+| masu | VARCHAR(100) | Như trong file: `{食\|た}べます` |
+| kana | VARCHAR(100), `utf8mb4_bin`, UNIQUE | `たべます` |
+| meaning | VARCHAR(200) | |
+| verb_group | TINYINT | 1, 2, 3 |
+| dict, te, ta, nai | VARCHAR(100) | Kana đã chia (quy tắc + ngoại lệ), tính lúc import |
+
+**`drill_sets`**: một mẫu của file theo thể, hoặc một bài của file theo bài.
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | INT UNSIGNED PK AUTO_INCREMENT | |
+| kind | ENUM('form','lesson') | |
+| form | ENUM('masu','te','nai','ta','dict') NULL | Với `form` |
+| lesson_no | SMALLINT UNSIGNED NULL | Với `lesson` |
+| position | SMALLINT UNSIGNED | Thứ tự trong file |
+| structure | VARCHAR(200) | Mẫu (`〜てください`) hoặc dòng `Mẫu:` của bài |
+| meaning | VARCHAR(1000) NULL | Nghĩa của mẫu |
+
+**`drill_sentences`**
+
+| Cột | Kiểu | Ghi chú |
+|---|---|---|
+| id | INT UNSIGNED PK AUTO_INCREMENT | |
+| set_id | FK `drill_sets` ON DELETE CASCADE | |
+| position | SMALLINT UNSIGNED | |
+| jp | VARCHAR(300) | Như trong file, thẻ cách nhau bằng dấu cách |
+| kana | VARCHAR(300), `utf8mb4_bin` | Bản kana: khóa tiến độ (D5) |
+| vi | VARCHAR(300) | |
+| alts | JSON | Danh sách câu đúng khác (bản kana) |
+
+### API
+
+| Method | Path | Mục đích |
+|---|---|---|
+| GET | `/api/drills` | Quyền như API học (cần đăng nhập, hoặc mở khi `PUBLIC_LEARNING=1`). Trả `{ verbs: [{ masu, kana, meaning, group, forms: { dict, te, ta, nai }, wrong: { dict: […], te: […], ta: […], nai: […] }, exceptions: ['te', 'ta'] }], forms: [{ form, patterns: [{ structure, meaning, sentences }] }], lessons: [{ no, grammar, sentences }] }`, mỗi câu `{ jp, kana, vi, alts }`. Khoảng 30 KB; FE tải một lần khi mở trang Ngữ pháp |
+
+Chưa import: trả mảng rỗng, trang hiện "Chưa có bài luyện".
+
+### Màn hình: trang Ngữ pháp (`/ja/grammar`)
+
+Bố cục như màn Từ vựng (thẻ chọn bên trái, danh sách bên phải; điện thoại một cột). Trang chủ có ô **"Ngữ pháp"** (D2).
+
+**Menu**: hai thẻ chọn.
+
+1. **Ghép câu**: chọn nguồn **Theo bài** (Bài 1 … Bài 10, kèm dòng ngữ pháp của bài) hoặc **Theo thể** (ます, て, ない, た, từ điển). Nút **Bắt đầu · 10 câu**.
+2. **Chia động từ**: chọn thể cần luyện (て, ない, た, từ điển; chọn nhiều được) và dạng câu hỏi (**Chọn đáp án**, **Gõ kana**; chọn một hay cả hai, như "Dạng câu hỏi" ở Từ vựng). Nút **Bắt đầu · 10 câu**.
+
+Bên phải: **Mẫu câu theo thể** của thể đang chọn (cấu trúc, nghĩa, câu ví dụ kèm dịch), cùng kiểu với thẻ "Mẫu câu" ở Từ vựng.
+
+**Một câu Ghép câu**:
+
+```
+  Tôi là người Việt Nam
+  ┌─────────────────────────────────────────┐
+  │ わたし  は                               │   ← câu đang ghép
+  └─────────────────────────────────────────┘
+  [ です ] [ ベトナム ] [ じん ]                 ← thẻ còn lại (đã xáo, có thẻ bẫy)
+                               [ Kiểm tra ]
+```
+
+- Bấm thẻ ở dưới thì thẻ lên câu; bấm thẻ trên câu thì thẻ về chỗ cũ. Không dùng kéo thả (khó dùng trên điện thoại).
+- **Kiểm tra** (Enter) khi câu có ít nhất một thẻ. Đúng khi câu ghép (bản kana) trùng câu chính, một câu đúng khác, hoặc câu đổi chỗ theo D4. Không bắt dùng hết thẻ (thẻ bẫy để lại là đúng).
+- Sau khi kiểm tra: hiện đúng/sai (`QuizFeedback`), câu đúng kèm romaji; sai thì hiện câu đúng ngay dưới câu đã ghép. Nút **Tiếp tục**.
+- **Thẻ bẫy** (D3): 1–2 thể chia sai của động từ trong câu (`たべて` thì bẫy `たべた`, `たべって`). Không bao giờ bẫy bằng `わたし`, trợ từ, hoặc chữ trùng một thẻ đã có trong câu (`は` "răng" với trợ từ `は`). Câu không có động từ trong bảng thì không có bẫy.
+- So sánh theo chữ, không theo thẻ: câu có hai thẻ giống nhau (`かぎ … かぎ`) chọn thẻ nào trước cũng được.
+
+**Một câu Chia động từ**:
+
+```
+  たべます (ăn) · nhóm II
+  Thể て ?
+  [ たべて ] [ たべって ] [ たべた ] [ たべない ]
+```
+
+- Dạng **chọn**: 4 đáp án (đúng + 3 sai theo "Quy tắc chia"). Dạng **gõ**: gõ romaji, app đổi ra kana như ô nhập ở màn soạn bài (`romajiToKana`), so bằng kana.
+- Hiện nhóm ở đề bài (đợt này; sau có thể thêm tùy chọn ẩn nhóm để luyện cả việc nhận nhóm).
+- Sai thì hiện đáp án và **quy tắc** áp dụng: "Nhóm II: bỏ ます, thêm て".
+
+**Kết quả** của cả hai bài: khung kết quả chung (`QuizResultHead`, màu và samurai theo số câu sai), danh sách câu sai.
+
+**Không đếm giờ** (D6). Bàn phím: 1–4 chọn đáp án; Enter kiểm tra hoặc tiếp tục; Backspace bỏ thẻ cuối ở Ghép câu.
+
+### Tiến độ
+
+Lưu localStorage như các phần khác (`useProgress`), lên BE ở giai đoạn 1c:
+
+- `sent`: theo **bản kana của câu** (D5), điểm yếu `s` như từ vựng (+2 khi sai, −1 khi đúng). Một lượt lấy câu có trọng số theo điểm yếu (`weightedSample`).
+- `conj`: theo `<kana thể ます>:<thể>` (`たべます:te`), cùng cách tính.
+- Sửa chữ một câu trong file thì tiến độ của câu đó bắt đầu lại (khóa đổi); thêm câu, xếp lại thứ tự hay import lại không ảnh hưởng.
+
+### Màn soạn bài thay đổi
+
+- `/admin/patterns` không có thẻ "Chia động từ" (b) như kế hoạch cũ. Ô "Nhập mẫu câu" ở `/admin` đổi chữ thành "Cấu trúc câu theo bài".
+- Không có màn soạn cho Ghép câu, Chia động từ: sửa file, chạy `drill:import`.
+
+### Câu hỏi (đã duyệt theo đề xuất, 23/12/2026)
+
+| # | Câu hỏi | Đề xuất |
+|---|---|---|
+| D1 | Nội dung lấy thẳng từ hai file trong `dictionary/`, sửa bằng file và `drill:import`, không có màn soạn? | Có |
+| D2 | Trang mới `/ja/grammar` "Ngữ pháp". Ô trang chủ: **thay ô "Thách đấu"** (đang tạm hoãn, chưa bấm được) bằng ô "Ngữ pháp"; khi làm bảng xếp hạng thì xếp lại | Có |
+| D3 | Thẻ bẫy chỉ là thể chia sai của động từ trong câu; không bẫy bằng trợ từ (dễ ra câu khác mà vẫn đúng: `マイさん と あいました`)? | Có |
+| D4 | App tự chấp nhận đổi chỗ từ chỉ thời gian đứng đầu câu với cụm `X は` (`きのう わたし は …` ↔ `わたし は きのう …`)? Danh sách từ chỉ thời gian cố định trong code (`きょう`, `あした`, `きのう`, `まいにち`, `まいあさ`, `けさ`, `こんばん`, `らいしゅう`, `せんしゅう`, `しゅうまつ`, `いま`…) | Có. Các thứ tự đúng khác vẫn ghi ở cột "Câu đúng khác" |
+| D5 | Tiến độ theo chữ của câu (bản kana), không theo id (id đổi mỗi lần import)? | Có |
+| D6 | Không đếm giờ ở cả hai bài (đợt đầu)? | Có |
+| D7 | Chia động từ đợt này 4 thể: từ điển, て, た, ない (ます là đề bài). Thể khả năng, ý chí… để sau | Có |
+| D8 | Ghép câu theo bài hiện đủ bài 1–10 có trong file, kể cả bài chưa nhập từ vựng (tên bài lấy từ DB nếu có, không thì "Bài N")? | Có |
+
+### Thứ tự làm
+
+1. **7c-2** ✅ (23/12/2026): `conjugate.ts` + test, migration `Drills`, `drill:import`, `GET /api/drills`; trang Ngữ pháp với bài **Chia động từ** và danh sách **Mẫu câu theo thể**; ô trang chủ. Thẻ "Ghép câu" ở menu hiện "Sắp ra mắt" và số câu đã có. `exceptions` (các thể ngoại lệ của động từ) thêm vào API để màn hình ghi "Ngoại lệ" thay cho quy tắc.
+2. **7c-3**: bài **Ghép câu** (theo bài, theo thể), thẻ bẫy, D4.
+
+### Nghiệm thu
+
+- `npm run drill:import -- ../dictionary` in: 51 động từ, 21 mẫu, 81 câu theo thể; 10 bài, 132 câu theo bài; không có dòng bỏ qua.
+- Test quy tắc: `のみます` → `のんで`, `のまない`; `かいます` → `かわない`; `いきます` (ngoại lệ) → `いって`; `かえります` nhóm I → `かえって`; `きます` → `こない`; `かくにんします` → `かくにんして`.
+- Chia động từ, dạng chọn: hỏi `たべます` thể て thì có `たべて` và 3 đáp án sai khác nhau, trong đó có `たべって`.
+- Ghép câu bài 1: `わたし は ベトナム じん です` ghép đúng thì đúng; ghép `ベトナム じん は わたし です` thì sai và hiện câu đúng.
+- Câu `きのう わたし は べんきょうしました` ghép thành `わたし は きのう べんきょうしました` vẫn đúng (D4).
+- Câu theo thể て có thẻ bẫy là thể chia sai của động từ trong câu; không có thẻ `わたし` hay trợ từ làm bẫy.
+- Sửa một câu trong file, import lại: câu khác vẫn giữ tiến độ.
+- Chưa import: trang Ngữ pháp báo "Chưa có bài luyện", các trang khác như cũ.
+
 ## Mở soạn bài cho mọi người (cờ `CONTENT_EDIT_OPEN`)
 
 Chủ dự án quyết định 18/12/2026: có thể tạm mở màn soạn bài cho mọi người cùng nhập từ. Sửa C1: quyền soạn bài là `role = admin` **hoặc** cờ đang bật.
@@ -298,8 +488,8 @@ Như vậy mọi người chỉ nhập vào bài có sẵn (kể cả bài nháp
 | 7a+ ✅ | Tìm từ theo nghĩa tiếng Việt từ danh sách tự soạn: bảng `ref_words`, `vocab:import`, ô "Tìm theo nghĩa"; bỏ phần JMdict |
 | 7b ✅ | **Nhập số đếm** và chủ đề "Số đếm" ở phần học. Chủ đề tạo bằng một nút (nháp, nhóm Thứ, Ngày, Tháng); xuất bản như bài thường |
 | 7c-1 ✅ | **Nhập mẫu câu** (`/admin/patterns`): cấu trúc câu, câu ví dụ, ẩn (chỉ admin); thẻ "Mẫu câu" ở bảng từ của bài |
-| 7c-2 | **Chia động từ** (bảng `verb_forms`, kiểm tra theo quy tắc E2) |
-| Sau | Bài luyện mẫu câu, chia động từ |
+| 7c-2 ✅ | **Chia động từ** thành bài tập: lệnh `drill:import`, bảng `drill_*`, `GET /api/drills`, trang Ngữ pháp với bài Chia động từ và danh sách mẫu câu theo thể (mục "7c-2, 7c-3") |
+| 7c-3 | **Ghép câu** kiểu Duolingo, theo bài và theo thể |
 
 Trước 7a: đặt `role = admin` cho tài khoản của chủ dự án (một câu SQL, hoặc thêm lệnh `npm run user:set-role`).
 
@@ -308,7 +498,7 @@ Trước 7a: đặt `role = admin` cho tài khoản của chủ dự án (một 
 | # | Câu hỏi | Đề xuất |
 |---|---|---|
 | E1 | Dùng thư viện wanakana (C3)? | Có |
-| E2 | Chia động từ: app tự tính theo quy tắc để **kiểm tra** (không điền sẵn)? | Có: vẫn tự gõ để học, app chỉ nhắc khi khác quy tắc |
+| E2 | Chia động từ: app tự tính theo quy tắc để **kiểm tra** (không điền sẵn)? | Có: vẫn tự gõ để học, app chỉ nhắc khi khác quy tắc. **Thay bằng D1–D8** (mục "7c-2, 7c-3"): không nhập tay nữa |
 | E3 | Số đếm đợt đầu chỉ Thứ, Ngày, Tháng? Sau thêm Giờ, Phút, Tuổi, trợ từ đếm (`〜つ`, `〜にん`, `〜まい`…) | Đợt đầu 3 nhóm; nhóm mới thêm được ngay trong màn nhập |
 | E4 | Thẻ "Mẫu câu" ở màn Từ vựng (cạnh bảng từ của bài)? | Có |
 | E5 | Đặt quyền admin bằng SQL hay thêm lệnh `npm run user:set-role -- <username> admin`? | Thêm lệnh, giống `user:reset-password` |
@@ -322,4 +512,4 @@ Trước 7a: đặt `role = admin` cho tài khoản của chủ dự án (một 
 - Xoá một từ: nó biến khỏi danh sách soạn bài và phần học, tiến độ của các từ khác không đổi; thêm lại cùng kana thì được id mới.
 - Sửa nghĩa một từ bài 1 rồi chạy lại `npm run seed`: nghĩa mới vẫn giữ.
 - Số đếm: ngày 1 `ついたち` có nhãn ⚠; "Số đếm" học được như một bài.
-- Mẫu câu: thêm `N1 は N2 です` kèm 2 ví dụ, thấy ở thẻ "Mẫu câu" của bài 1. Nhập `いきます` nhóm I, thể て `いって`: app nhắc khác quy tắc nhưng vẫn lưu được.
+- Mẫu câu: thêm `N1 は N2 です` kèm 2 ví dụ, thấy ở thẻ "Mẫu câu" của bài 1.

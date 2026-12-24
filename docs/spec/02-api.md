@@ -47,6 +47,7 @@ FE dựa vào `code` để hiện thông báo, không dựa vào `message`.
 | GET | `/api/auth/me` | Có | 1b | Người đang đăng nhập |
 | GET | `/api/courses` | Có | 1a | Danh sách course |
 | GET | `/api/courses/:code/lessons` | Có | 1a | Toàn bộ bài, nhóm và từ của một course |
+| GET | `/api/drills` | Có | 7c-2 | Bài luyện Chia động từ, mẫu câu theo thể, câu ghép theo bài ([07-content-editor.md](07-content-editor.md), mục "7c-2, 7c-3") |
 | GET | `/api/me/progress` | Có | 1c | Toàn bộ tiến độ và cài đặt |
 | PATCH | `/api/me/settings` | Có | 1c | Đổi cài đặt |
 | PATCH | `/api/me/profile` | Có | 1c | Đổi biệt danh, cách hiện tên |

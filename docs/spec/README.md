@@ -11,7 +11,7 @@ Tài liệu thiết kế của app. Đọc theo thứ tự:
 | [04-door-animation.md](04-door-animation.md) | Animation cửa shoji mở khi vào app |
 | [05-ui.md](05-ui.md) | Giao diện mới: màu xanh nhạt sáng/tối, header và menu sticky, trang chủ 4 ô |
 | [06-leaderboard.md](06-leaderboard.md) | Bảng xếp hạng ở trang chủ và trong lúc làm bài (bản nháp, chờ duyệt) |
-| [07-content-editor.md](07-content-editor.md) | Soạn bài trong app: nhập từ mới, số đếm, mẫu câu; chỉ admin; tìm từ theo nghĩa tiếng Việt (đã duyệt; 7a, 7a+ đã code) |
+| [07-content-editor.md](07-content-editor.md) | Soạn bài trong app: nhập từ mới, số đếm, mẫu câu; chỉ admin; tìm từ theo nghĩa tiếng Việt (đã duyệt; 7a, 7a+, 7b, 7c-1 đã code); chia động từ và ghép câu từ file tự soạn (7c-2, 7c-3: chờ duyệt) |
 | [08-public-learning.md](08-public-learning.md) | Học tự do không cần đăng nhập (công tắc `PUBLIC_LEARNING`), soạn bài ở `/admin` chỉ admin đăng nhập (đã duyệt, đã code) |
 
 Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào theo spec này.

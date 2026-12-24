@@ -168,3 +168,39 @@ export interface RefWords {
   loaded: boolean
   words: RefWord[]
 }
+
+/** A form the "Chia động từ" drill asks for (docs/spec/07-content-editor.md, "7c-2, 7c-3"). */
+export type VerbForm = 'dict' | 'te' | 'ta' | 'nai'
+/** A section of the verb file: the forms above, plus ます. */
+export type DrillForm = 'masu' | 'te' | 'nai' | 'ta' | 'dict'
+
+/** A sentence to rebuild from its tiles (BE `DrillSentenceDto`). */
+export interface ApiDrillSentence {
+  /** Tiles separated by single spaces, kanji as `{漢字|かな}`. */
+  jp: string
+  kana: string
+  vi: string
+  /** Other right orders, in kana. */
+  alts: string[]
+}
+
+/** A verb of the "Chia động từ" drill (BE `DrillVerbDto`). */
+export interface ApiDrillVerb {
+  /** With furigana markup: `{食|た}べます`. */
+  masu: string
+  kana: string
+  meaning: string
+  group: 1 | 2 | 3
+  forms: Record<VerbForm, string>
+  /** Forms that do not follow the rules (`いきます`: te, ta). */
+  exceptions: VerbForm[]
+  /** Three wrong answers per form: the usual mistakes. */
+  wrong: Record<VerbForm, string[]>
+}
+
+/** `GET /api/drills` (BE `DrillsDto`). */
+export interface ApiDrills {
+  verbs: ApiDrillVerb[]
+  forms: { form: DrillForm, patterns: { structure: string, meaning: string | null, sentences: ApiDrillSentence[] }[] }[]
+  lessons: { no: number, grammar: string, sentences: ApiDrillSentence[] }[]
+}

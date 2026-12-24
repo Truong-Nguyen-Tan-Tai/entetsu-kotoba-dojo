@@ -1,4 +1,4 @@
-export type TileArt = 'vocab' | 'homework' | 'kana' | 'challenge' | 'hira' | 'kata' | 'editWords' | 'editCount' | 'editPattern'
+export type TileArt = 'vocab' | 'homework' | 'kana' | 'challenge' | 'grammar' | 'hira' | 'kata' | 'editWords' | 'editCount' | 'editPattern'
 
 export interface Tile {
   key: string
@@ -15,7 +15,8 @@ export function useHome() {
     { key: 'learn', title: 'Ôn từ mới', text: 'Học từ vựng Minna theo từng nhóm nhỏ', art: 'vocab', to: '/ja/vocab?mode=learn' },
     { key: 'test', title: 'Làm bài tập về nhà', text: 'Chọn bài Minna rồi làm bài kiểm tra từ vựng', art: 'homework', to: '/ja/vocab?mode=test' },
     { key: 'kana', title: 'Học bảng chữ cái', text: 'Luyện Hiragana và Katakana', art: 'kana', to: '/ja/kana' },
-    { key: 'duel', title: 'Thách đấu', text: 'Thi với đồng nghiệp', art: 'challenge', to: null },
+    // 'Thách đấu' (art 'challenge') comes back with the leaderboard (spec 06); until then this spot is Ngữ pháp (spec 07, D2).
+    { key: 'grammar', title: 'Ngữ pháp', text: 'Chia động từ, mẫu câu theo thể', art: 'grammar', to: '/ja/grammar' },
   ]
   return { tiles }
 }
@@ -75,7 +76,7 @@ export function useAdminHome() {
   const tiles: Tile[] = [
     { key: 'edit-words', title: 'Nhập từ mới', text: 'Gõ romaji, vừa nhập vừa học thuộc', art: 'editWords', to: '/admin/words' },
     { key: 'edit-count', title: 'Nhập số đếm', text: 'Thứ, ngày, tháng và cách đọc đặc biệt', art: 'editCount', to: '/admin/counting' },
-    { key: 'edit-pattern', title: 'Nhập mẫu câu', text: 'Cấu trúc câu và chia động từ', art: 'editPattern', to: '/admin/patterns' },
+    { key: 'edit-pattern', title: 'Nhập mẫu câu', text: 'Cấu trúc câu theo bài', art: 'editPattern', to: '/admin/patterns' },
   ]
   return { tiles }
 }

@@ -1,4 +1,4 @@
-import { toKana, toKatakana } from 'wanakana'
+import { toKana, toKatakana, toRomaji } from 'wanakana'
 
 /**
  * Romaji typed in the editor, as kana (docs/spec/07-content-editor.md, C2): lower case gives
@@ -40,4 +40,9 @@ export function isPatternText(value: string): boolean {
 /** The reading of a furigana markup: `{私|わたし}たち` → `わたしたち`. */
 export function kanaOfMarkup(markup: string): string {
   return markup.replace(/\{[^|}]*\|([^}]*)\}/g, '$1')
+}
+
+/** `たべて` → `tabete`: the romaji shown under a kana sentence. */
+export function romajiOfKana(kana: string): string {
+  return toRomaji(kana)
 }

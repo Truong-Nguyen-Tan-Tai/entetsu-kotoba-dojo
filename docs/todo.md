@@ -6,10 +6,11 @@ Ghi theo ngày, mới nhất ở trên. Đánh dấu `[x]` khi xong; việc chư
 
 Làm theo thứ tự:
 
-1. [ ] **Chạy thử 7c-1** (đã code, chưa thử): build BE và FE, restart BE (migration `Patterns`), vào `/admin/patterns`, thêm `N1 ha N2 desu` kèm 2 ví dụ ở bài 1; xem thẻ "Mẫu câu" ở màn Từ vựng bài 1. Ổn thì deploy (trên server: pull, build, restart; migration tự chạy).
-2. [ ] **Duyệt 7c+** (`spec/07-content-editor.md`, mục 7c+, P1–P4): import file mẫu câu trong `dictionary/verbs/`, ô "Tìm mẫu" ở màn Nhập mẫu câu. Duyệt xong thì code.
-3. [ ] **7c-2: Chia động từ** (spec đã duyệt, E2): bảng `verb_forms`, chọn động từ trong từ vựng, nhập 5 thể (từ điển, ます, て, ない, た), app kiểm tra theo quy tắc nhóm I/II/III và nhắc khi khác.
-4. [ ] Nhập nội dung bài 4 trở đi bằng màn soạn bài; ghi lại chỗ nào nhập còn bất tiện.
+1. [x] **Chạy thử 7c-1** (đã code, chưa thử): build BE và FE, restart BE (migration `Patterns`), vào `/admin/patterns`, thêm `N1 ha N2 desu` kèm 2 ví dụ ở bài 1; xem thẻ "Mẫu câu" ở màn Từ vựng bài 1. Ổn thì deploy (trên server: pull, build, restart; migration tự chạy).
+2. [x] **Duyệt 7c-2, 7c-3** (`spec/07-content-editor.md`, mục "7c-2, 7c-3", D1–D8; 23/12/2026): chia động từ và ghép câu thành bài tập ở trang Ngữ pháp, nội dung từ `dictionary/verbs/Mau-cau-theo-the.md` và `dictionary/sentences/`, lệnh `drill:import`. Thay cho 7c+ (bỏ) và 7c-2 cũ. Duyệt xong thì code.
+3. [ ] **Chạy thử 7c-2** (đã code 23/12): BE `npm run build`, restart (migration `Drills`), `npm run drill:import -- ../dictionary`; mở `/ja/grammar` từ ô "Ngữ pháp" ở trang chủ. Ổn thì deploy; trên server nhớ chạy `drill:import` sau khi pull và build.
+4. [ ] **Code 7c-3** (Ghép câu).
+5. [ ] Nhập nội dung bài 4 trở đi bằng màn soạn bài; ghi lại chỗ nào nhập còn bất tiện.
 
 Để sau (ý tưởng lớn hơn ở [ideas.md](ideas.md): Ôn hôm nay, nút phát âm, sao lưu tự động, CI…):
 

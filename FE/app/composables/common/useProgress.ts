@@ -1,4 +1,4 @@
-import type { KanaScript } from '~/data/types'
+import type { KanaScript, VerbForm } from '~/data/types'
 
 /**
  * All learning progress, kept in one localStorage object.
@@ -57,14 +57,19 @@ export interface Progress extends KanaRecords {
   vq?: ('j2v' | 'v2j' | 'type')[]
   /** Whether a vocab test mixes in match rounds (default on). */
   vtm?: boolean
+  /** Conjugation stats (spec 07, "7c-2, 7c-3"), keyed '<ます form in kana>:<form>' (`たべます:te`). */
+  conj: Record<string, Stat>
+  /** Conjugation drill options: the forms asked and the question types that are on (at least one each). */
+  gforms?: VerbForm[]
+  gq?: ('choose' | 'type')[]
   /** Last opened section; 'kana' is katakana (the name is kept from old saves). */
-  sec?: 'kana' | 'hira' | 'vocab'
+  sec?: 'kana' | 'hira' | 'vocab' | 'grammar'
   /** Seconds per question; 0 means no limit. */
   tlim?: number
 }
 
 function load(): Progress {
-  const d: Progress & { vtest?: TestRecord } = { s: {}, n: {}, done: {}, best: 0, hira: { best: 0 }, v: {}, vdone: {}, vtests: {} }
+  const d: Progress & { vtest?: TestRecord } = { s: {}, n: {}, done: {}, best: 0, hira: { best: 0 }, v: {}, vdone: {}, vtests: {}, conj: {} }
   if (import.meta.client) {
     try {
       const x = JSON.parse(localStorage.getItem(KEY) ?? 'null')
@@ -75,6 +80,7 @@ function load(): Progress {
   d.v ??= {}
   d.vdone ??= {}
   d.vtests ??= {}
+  d.conj ??= {}
   // Old saves keyed vocab groups without the lesson number (lesson 1 only).
   for (const k of Object.keys(d.vdone)) {
     if (/^\d+$/.test(k)) {
@@ -146,5 +152,9 @@ export function useProgress() {
     vocabWeak: (id: number) => vocabStat(id).s >= 3,
     recordVocab: (id: number, good: boolean) => record(data.v, id, good),
     sampleVocab: (pool: readonly number[], n: number) => weightedSample(pool, n, id => weightOf(data.v[id])),
+
+    conjWeak: (key: string) => (data.conj[key]?.s ?? 0) >= 3,
+    recordConj: (key: string, good: boolean) => record(data.conj, key, good),
+    sampleConj: (pool: readonly string[], n: number) => weightedSample(pool, n, k => weightOf(data.conj[k])),
   }
 }

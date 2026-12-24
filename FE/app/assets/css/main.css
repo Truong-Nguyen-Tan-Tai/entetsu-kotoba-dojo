@@ -3426,12 +3426,14 @@ button.edel .ico {
 
 /* --- Màn Từ vựng --- */
 @media(min-width:960px) {
-  main.vocab {
+  main.vocab,
+  main.grammar {
     max-width: 1180px;
     grid-template-columns: minmax(0, 440px) minmax(0, 1fr)
   }
 
-  main.vocab[data-run] {
+  main.vocab[data-run],
+  main.grammar[data-run] {
     max-width: 1320px;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr)
   }
@@ -3444,7 +3446,8 @@ button.edel .ico {
   background: none
 }
 
-main.vocab .board {
+main.vocab .board,
+main.grammar .board {
   border: 1px solid var(--line);
   border-radius: var(--rcard);
   background: var(--card);
@@ -3760,4 +3763,35 @@ main.vocab .board {
   a.tile:hover {
     transform: none
   }
+}
+
+/* --- Màn Ngữ pháp (spec 07, mục "7c-2, 7c-3") --- */
+.gsoon {
+  position: relative;
+  opacity: .75
+}
+
+.gsoon .soontag {
+  top: 18px;
+  right: 18px
+}
+
+/* Tiêu đề nhỏ trong thẻ Chia động từ */
+.gcard h3.h2s {
+  margin: 16px 0 10px
+}
+
+/* Kana của phần romaji đang gõ, ngay dưới ô */
+.gprev {
+  min-height: 30px;
+  margin: 8px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--pri)
+}
+
+/* Quy tắc chia, hiện khi trả lời sai */
+.grule {
+  margin-top: 6px;
+  font-weight: 600
 }
