@@ -1,5 +1,13 @@
 # 03. Các luồng chính
 
+| | |
+|---|---|
+| Trạng thái | Luồng 1, 2, 5: **đã code**. Luồng 3, 4 (1c): **đã duyệt, chưa code**. Đăng ký tự do (H1–H4): **tạm gác** |
+| Cập nhật | 24/12/2026 |
+| Phụ thuộc | [01](01-data-model.md), [02](02-api.md), [08](08-public-learning.md) |
+
+> **Đang chạy ở chế độ học tự do** (`PUBLIC_LEARNING=1`, 08): chỉ admin đăng nhập, ở `/admin/login`; không mở đăng ký; tiến độ lưu localStorage. Luồng 1, 2 (phần người học), 3 và 4 chỉ áp dụng khi cờ **tắt**.
+
 ## 1. Đăng ký
 
 ```mermaid
@@ -54,7 +62,7 @@ Hai người đăng ký cùng lúc với cùng họ tên hoặc cùng username: 
 
 **Có người đăng ký nhầm tên người khác:** người thật sẽ gặp lỗi `EMPLOYEE_ALREADY_REGISTERED` và báo người quản lý. Người quản lý xóa tài khoản sai trong DB (tiến độ của tài khoản đó bị xóa theo), người thật đăng ký lại.
 
-### Đăng ký tự do (cờ `REGISTER_OPEN`, chờ duyệt)
+### Đăng ký tự do (cờ `REGISTER_OPEN`, tạm gác)
 
 Chủ dự án yêu cầu 18/12/2026: có công tắc cho người **không có trong danh sách nhân viên** cũng đăng ký được.
 
@@ -175,7 +183,7 @@ flowchart LR
   BE --> M[(MySQL của công ty)]
 ```
 
-- Thêm vào vhost hiện có một `ProxyPass /api/ http://127.0.0.1:3090/api/` (đặt trước dòng chuyển `/` sang FE). Cổng 3090 chờ PM xác nhận (Q1).
+- Thêm vào vhost hiện có một `ProxyPass /api/ http://127.0.0.1:3090/api/` (đặt trước dòng chuyển `/` sang FE). BE chạy cổng 3090 (Q1).
 - BE chỉ nghe trên `127.0.0.1`, không mở ra ngoài.
 - pm2 thêm app thứ hai trong `ecosystem.config.cjs` hiện có: `cwd` là `BE`, chạy `dist/main.js`. File `.env` của BE chỉ nằm trên server.
 - Migration chạy tự động khi BE khởi động (`migrationsRun: true`).

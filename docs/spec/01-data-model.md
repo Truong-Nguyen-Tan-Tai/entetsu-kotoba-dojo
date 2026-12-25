@@ -1,8 +1,14 @@
 # 01. Mô hình dữ liệu
 
+| | |
+|---|---|
+| Trạng thái | Nội dung, tài khoản: **đã code**. Tiến độ (nhóm 3): **đã duyệt, chưa code**, cần bổ sung trước khi làm 1c (mục cuối) |
+| Cập nhật | 24/12/2026 |
+| Phụ thuộc | [07](07-content-editor.md) (mẫu câu, bài luyện), [03](03-flows.md) (chuyển dữ liệu) |
+
 DB: MySQL (máy dev dùng MariaDB 10.4 của XAMPP). Charset `utf8mb4`, collation `utf8mb4_unicode_ci`. Mọi cột thời gian là `DATETIME` lưu giờ UTC (quyết định D13).
 
-Thay đổi DB chỉ qua migration TypeORM. Bảng `minna_lessons` / `minna_words` hiện có sẽ được chuyển sang `lessons` / `lesson_groups` / `words` bằng một migration, giữ nguyên id của từ.
+Thay đổi DB chỉ qua migration TypeORM. Bảng `minna_lessons` / `minna_words` cũ đã được chuyển sang (1a) `lessons` / `lesson_groups` / `words` bằng một migration, giữ nguyên id của từ.
 
 ## ERD
 
@@ -12,6 +18,9 @@ erDiagram
   lessons ||--o{ lesson_groups : "chia nhóm"
   lessons ||--o{ words : "có"
   lesson_groups ||--o{ words : "thuộc nhóm"
+  lessons ||--o{ patterns : "mẫu câu"
+  patterns ||--o{ pattern_examples : "ví dụ"
+  drill_sets ||--o{ drill_sentences : "có"
 
   employees ||--o| users : "có tối đa 1 tài khoản"
   users ||--o{ auth_sessions : "đăng nhập"
@@ -113,7 +122,7 @@ erDiagram
   }
 ```
 
-`welcome_messages` không có khóa ngoại: nó nối với `employees` qua giá trị `level`.
+`welcome_messages` không có khóa ngoại: nó nối với `employees` qua giá trị `level`. `drill_sets`, `drill_verbs`, `ref_words` không có khóa ngoại tới bảng khác, vì mỗi lần import ghi lại hết.
 
 ## Nhóm 1: Nội dung
 
@@ -164,7 +173,7 @@ Index: `UNIQUE (lesson_id, position)`.
 | lesson_id | INT UNSIGNED | FK → lessons.id, ON DELETE CASCADE | |
 | group_id | INT UNSIGNED | FK → lesson_groups.id | |
 | position | SMALLINT UNSIGNED | NOT NULL | Thứ tự trong bài |
-| markup | VARCHAR(255) | NOT NULL | Chữ viết có furigana: `{私|わたし}` (D9) |
+| markup | VARCHAR(255) | NOT NULL | Chữ viết có furigana: `{私\|わたし}` (D9) |
 | romaji | VARCHAR(255) | NULL | Bản `vi-ja` có thể không dùng |
 | meaning | VARCHAR(500) | NOT NULL | Nghĩa, viết bằng `ui_lang` của course |
 | audio_url | VARCHAR(500) | NULL | File audio dự phòng cho TTS (giai đoạn 4) |
@@ -185,6 +194,15 @@ Kana nằm ở `FE/app/data/ja/kana.ts`. Trong DB, một chữ kana được nh�
 ### Danh sách từ tham khảo: `ref_words`
 
 Danh sách từ N5–N3 do chủ dự án soạn, dùng để tìm theo nghĩa trong màn soạn bài; không phải nội dung học, người học không thấy. Chỉ lệnh `npm run vocab:import` ghi (xóa hết rồi ghi lại); không có khóa ngoại. Cột và lý do: [07-content-editor.md](07-content-editor.md), mục 7a+. `kana` dùng collation `utf8mb4_bin`, vì collation mặc định coi は, ば, ぱ và hiragana, katakana là bằng nhau.
+
+### Mẫu câu và bài luyện
+
+Chi tiết cột nằm ở [07-content-editor.md](07-content-editor.md), không chép lại ở đây.
+
+| Bảng | Nội dung | Ai ghi | Migration |
+|---|---|---|---|
+| `patterns`, `pattern_examples` | Cấu trúc câu của bài và câu ví dụ | Màn `/admin/patterns` | `Patterns` (7c-1) |
+| `drill_verbs`, `drill_sets`, `drill_sentences` | Bài luyện chia động từ, mẫu câu theo thể, câu ghép | Lệnh `drill:import` (xóa hết rồi ghi lại) | `Drills` (7c-2) |
 
 ## Nhóm 2: Người dùng
 
@@ -232,7 +250,7 @@ Index: `INDEX (level)`.
 |---|---|---|---|
 | id | INT UNSIGNED | PK, AUTO_INCREMENT | |
 | employee_id | INT UNSIGNED | FK → employees.id, UNIQUE, NOT NULL | Mỗi nhân viên tối đa 1 tài khoản |
-| username | VARCHAR(50) | UNIQUE, NOT NULL | Lưu chữ thường. 1–50 ký tự, không giới hạn loại ký tự (từ 2026-12-18, migration `UsernameLength`) |
+| username | VARCHAR(50) | UNIQUE, NOT NULL | Lưu chữ thường. 1–50 ký tự, không giới hạn loại ký tự (từ 18/12/2026, migration `UsernameLength`) |
 | password_hash | VARCHAR(255) | NOT NULL | scrypt, do `PasswordHasher` của `@nestjs/authentication` tạo (`$scrypt$ln=17,r=8,p=1$…`). Chuỗi tự ghi tham số, nên sau này tăng độ khó được mà mật khẩu cũ vẫn dùng được |
 | nickname | VARCHAR(50) | NULL | Biệt danh |
 | leaderboard_name | ENUM('full_name','nickname','hidden') | NOT NULL, mặc định 'full_name' | Tên hiện trên bảng xếp hạng. `hidden`: hiện "Ẩn danh" |
@@ -383,3 +401,16 @@ Dùng khi chuyển dữ liệu cũ (luồng ở [03-flows.md](03-flows.md#3-chuy
 | `tlim`, `sec`, `vbai` | `user_settings` | `vbai` đổi thành `lessons.id` |
 
 Dữ liệu chuyển sang **không** tạo dòng `answer_logs`, nên không được tính điểm xếp hạng. Như vậy ai cũng bắt đầu bảng xếp hạng từ 0.
+
+## Cần bổ sung trước khi làm 1c
+
+Các phần thêm sau khi viết nhóm 3 chưa có chỗ lưu ở BE. Đây là **khoảng trống**, chưa phải thiết kế đã duyệt.
+
+| # | Khoảng trống | Vì sao |
+|---|---|---|
+| M1 | `item_stats.item_type`, `answer_logs.item_type` chỉ có `kana`, `word` | Trang Ngữ pháp có thêm tiến độ `conj` (chia động từ) và `sent` (ghép câu) |
+| M2 | `item_key` là VARCHAR(16) (`item_stats`, `answer_logs`) | Khóa `sent` là cả câu kana (tới 300 ký tự), khóa `conj` dạng `たべます:te` có thể dài hơn 16. Collation mặc định còn coi は, ば, ぱ và hiragana, katakana là bằng nhau: phải dùng `utf8mb4_bin` cho mọi khóa kana |
+| M3 | Bảng `mode`, `exercise_type` chưa có giá trị cho chia động từ, ghép câu | Như M1 |
+| M4 | `user_settings` chưa có cột sáng/tối (`kd-theme`), cách học và dạng câu hỏi (`vmode`, `vq`, `vtm`) | 05-ui nói sẽ chuyển từ localStorage lên |
+| M5 | Bảng ánh xạ localStorage chưa có `vmode`, `vq`, `vtm`, `sent`, `conj` | Chuyển dữ liệu cũ sẽ bỏ sót |
+| M6 | Mục tiêu "thuộc" của **từ vựng** chưa ghi rõ (`mastered_at` chỉ ghi kana 50 lần) | App đang hiện x/50 cho từ. Liên quan điểm +5 ở 06 và câu hỏi R4 ở [09](09-learning-ux.md) |

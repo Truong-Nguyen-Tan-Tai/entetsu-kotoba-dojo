@@ -186,7 +186,7 @@ Bảng màu xanh nước mát, điểm một chút son đỏ của con dấu. Gi
 
 **The Result Colour Rule.** Xanh lá, vàng, đỏ nói về kết quả học, không dùng để trang trí.
 
-**Lệch đã biết:** ở chế độ sáng `--ok`, `--bad`, `--gold` chưa đạt 4.5:1. Giá trị thay thế ở mục F3 của `docs/09-learning-ux.md`; frontmatter ghi giá trị đang chạy, cập nhật khi đã sửa code.
+**Lệch đã biết:** ở chế độ sáng `--ok`, `--bad`, `--gold` chưa đạt 4.5:1. Giá trị thay thế ở mục F3 của `docs/spec/09-learning-ux.md`; frontmatter ghi giá trị đang chạy, cập nhật khi đã sửa code.
 
 ## Typography
 
@@ -210,7 +210,7 @@ Hai vai tách bạch: font Nhật cho chữ Nhật, font hệ thống cho tiến
 
 **The Two Voices Rule.** Câu tiếng Việt không bao giờ nằm trong `.kana`; font Nhật làm vỡ dấu chồng. Chỉ bọc riêng phần kana.
 
-**The Fourteen Rule.** Chữ phụ không nhỏ hơn 14px. CSS hiện còn nhiều chỗ 11–13px (mục F4 của `docs/09-learning-ux.md`): đó là lỗi cần sửa, không phải mẫu để theo.
+**The Fourteen Rule.** Chữ phụ không nhỏ hơn 14px. CSS hiện còn nhiều chỗ 11–13px (mục F4 của `docs/spec/09-learning-ux.md`): đó là lỗi cần sửa, không phải mẫu để theo.
 
 ## Layout
 

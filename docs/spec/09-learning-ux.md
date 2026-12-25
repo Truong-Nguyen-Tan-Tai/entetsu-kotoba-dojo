@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Trạng thái | F2–F9: **sửa được ngay** (lỗi, hoặc lệch với spec đã duyệt). F1 và R1–R10: **chờ duyệt** |
-| Cập nhật | 24/12/2026 |
+| Cập nhật | 25/12/2026 (đối chiếu với code: F3, F6–F8, ghi chú R1, R2, R4, R5) |
 | Phụ thuộc | [05](05-ui.md) (màu, bố cục, U3), [08](08-public-learning.md) (K5, K6) |
 
 ## 1. Đã xem gì
@@ -28,7 +28,7 @@ Cột "Nguyên nhân" bên dưới là **phỏng đoán từ bên ngoài**, tr�
 | F4 | Nhiều chữ 12px, 13px (ô bài học, mẹo nhớ, mô tả nhóm) | 05 mục 4: chữ phụ ≥ 14px | Đã đo | Nâng lên 14px |
 | F5 | Máy tính, đang làm bài: hàng tab bảng chữ bị cắt, có thanh cuộn ngang | 05 mục 5.3: không có thanh cuộn ngang | Cột phải hẹp | Cho tab xuống dòng, hoặc ẩn tab khi bảng đang bị che |
 | F6 | Điện thoại: trả lời xong, "Tiếp tục" nằm ngoài màn hình (375×667: đáy nút ở 847px) | 05 mục 4: nút chính ở vị trí cố định, ngay trên thanh menu | Đã đo | Ghim nút chính của màn làm bài ở đáy (`position: sticky/fixed`), tính cả `env(safe-area-inset-bottom)` |
-| F7 | Vào "học chữ mới" thì trang tự cuộn: điện thoại mất nửa trên あ い, máy tính mất tiêu đề và nút "Dừng". Phần giới thiệu từ vựng cũng bị trên máy tính | | Có thể do tự focus vào nút chính ở cuối | `focus({ preventScroll: true })`, và đưa về đầu khung khi đổi bước |
+| F7 | Vào "học chữ mới" thì trang tự cuộn: điện thoại mất nửa trên あ い, máy tính mất tiêu đề và nút "Dừng". Phần giới thiệu từ vựng cũng bị trên máy tính | | Không phải do focus: `plugins/autofocus.ts` đã có `preventScroll`. Theo code, nhiều khả năng do `scrollToPlay()` (`useKanaGame.ts`, `useVocabGame.ts`) cuộn khung lên sát mép trên nên header dính che mất. Chưa chạy thử để xác nhận | Thêm `scroll-margin-top` cho `#play`, `#vplay` bằng chiều cao header; điện thoại cộng thêm hàng tab dính |
 | F8 | Điện thoại, học từ vựng: thanh tiến độ co lại thành một chấm hoặc mất hẳn | | Tên bài và nút "Dừng" chiếm hết hàng | Thanh tiến độ nằm hàng riêng, rộng 100%. Nếu làm R1 thì gộp vào R1 |
 | F9 | Chữ có dấu đậm nhạt không đều ở "Bắt đầu học", "Kiểm tra cả bài", ô chọn bài | | `font-weight: 800` với font hệ thống; có thể nét 800 thiếu ký tự có dấu | Hạ xuống 700. **Không** tải web font (05 mục 5.1) |
 
@@ -46,6 +46,14 @@ Cột "Nguyên nhân" bên dưới là **phỏng đoán từ bên ngoài**, tr�
 | R8 | Bớt mảng đỏ ở màn kết quả? | Có: ô chữ sai nền `--card`, chỉ viền và đáp án màu `--bad`. Giữ khung kết quả 3 màu và samurai. Ô "Dễ nhầm" đổi từ đỏ sang `--gold`, vì là mẹo chứ không phải lỗi |
 | R9 | Ẩn mục "Cửa chào mừng" trong Cài đặt khi chưa đăng nhập? (K6 đang ghi là hiện) | Có, vì người chưa đăng nhập không bao giờ thấy cửa |
 | R10 | Gọn trang luyện chữ cái? | Có: "Bắt đầu học" lên trên phần giải thích; giải thích dài thu vào nút "?"; khi làm bài chỉ một nút "Tra bảng chữ", ghi rõ "trừ nửa điểm" |
+
+### Ghi chú khi làm (25/12/2026, đối chiếu với code)
+
+Bổ sung cho các đề xuất trên, **vẫn chờ duyệt** cùng với chúng:
+
+- **R1:** ẩn header, tab, menu bằng class khi đang làm bài, **không** đổi layout của Nuxt giữa bài: đổi layout tạo lại trang, mà rời trang thì `leave()` xóa lượt đang làm. "Tra bảng chữ" trên điện thoại chuyển sang khung bảng chữ, nên khi ẩn tab phải có nút quay lại bài.
+- **R2:** Enter ở ô cuối cũng chấm điểm nên cũng phải hỏi lại. Hết giờ thì chấm luôn, không hỏi.
+- **R4, R5:** thanh màu hiện chia 1–19, 20–39, 40–49, đủ 50. Nếu duyệt thì dùng chung mức của R4 (1–19, 20–49, đủ 50) cho cả nhãn, thanh màu và chú thích.
 
 ### Bố cục R1 trên điện thoại
 
@@ -81,7 +89,7 @@ Nhìn chung bảng màu dễ chịu: tông xanh nhạt, chữ chính 15:1, chữ
 | `--bad` | `#d33a3a` | 4.00 | `#b82a2a` | 5.22 |
 | `--gold` | `#b07d06` | 3.24 | `#855c00` | 5.31 |
 
-`--gold` cũng dùng trong hình minh họa (sao, bút chì). Màu mới làm hình tối đi thì tách biến riêng cho hình.
+`--gold` cũng dùng trong hình minh họa (sao, bút chì). Nên tách biến riêng cho hình (`home/Art.vue`, `auth/Art.vue`) để hình không bị tối đi.
 
 **R7, biến mới `--edge`** (viền cần ≥ 3:1 với nền, hiện `--line` chỉ 1.2–1.3 ở chế độ sáng):
 
@@ -103,8 +111,8 @@ Nhìn chung bảng màu dễ chịu: tông xanh nhạt, chữ chính 15:1, chữ
 
 ## 7. Thứ tự làm
 
-1. **9a**: F2–F9 và F1 nếu đã đồng ý.
-2. **9b**: R1.
+1. **9a**: F2, F3, F4, F5, F7, F9, và F1 nếu đã đồng ý.
+2. **9b**: R1 cùng F6, F8, vì R1 làm lại đúng hai chỗ đó. Không duyệt R1 thì sửa F6, F8 riêng.
 3. **9c**: R2–R10 đã duyệt.
 
 Trang Ngữ pháp (7c-2, 7c-3) dùng chung khung làm bài thì áp dụng cùng quy tắc. Nên xong 9b rồi mới code 7c-3, để màn Ghép câu không phải làm lại.

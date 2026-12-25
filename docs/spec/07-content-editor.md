@@ -1,6 +1,12 @@
 # 07. Soạn bài: nhập từ mới, số đếm, mẫu câu
 
-Trạng thái: **đã duyệt** (18/12/2026, E1–E6 theo đề xuất). **7a đã code** (Nhập từ mới, quyền admin, `user:set-role`, `content:export`); **7b đã code** (18/12/2026); **7c-1 đã code** (cấu trúc câu, câu ví dụ, thẻ "Mẫu câu"). **7c-2 đổi hướng và 7c-3 mới** (chia động từ và ghép câu thành bài tập, nội dung lấy từ file tự soạn): **đã duyệt** (23/12/2026, D1–D8 theo đề xuất), **7c-2 đã code** (23/12/2026, chưa chạy thử), 7c-3 chưa làm; xem mục "7c-2, 7c-3". Mục 7c+ bỏ. Mục **7a+ (tìm từ theo nghĩa tiếng Việt)** đã duyệt (18/12/2026, G1–G5 theo đề xuất) và **đã code**; phần JMdict làm trước đó đã gỡ.
+| | |
+|---|---|
+| Trạng thái | 7a, 7a+, 7b, 7c-1: **đã code**. 7c-2: **đã code** 23/12/2026, **chưa chạy thử**. 7c-3: **đã duyệt, chưa code**. 7c+ và phần chia động từ nhập tay: **bỏ** |
+| Cập nhật | 24/12/2026 |
+| Phụ thuộc | [01](01-data-model.md), [02](02-api.md), [08](08-public-learning.md) (đường dẫn `/admin`) |
+
+Mã `D1`–`D8` trong file này là câu hỏi của mục 7c-2, 7c-3, **khác** D1–D13 trong README. File khác nhắc tới thì viết `07-D2`.
 
 ## Mục tiêu
 
@@ -18,7 +24,7 @@ Ba menu riêng:
 
 | # | Quyết định | Lý do |
 |---|---|---|
-| C1 | **Chỉ `role = admin` được nhập và sửa** (chủ dự án quyết định 2026-12-17). Từ 18/12/2026 có thể tạm mở cho mọi người bằng cờ `CONTENT_EDIT_OPEN` (mục "Mở soạn bài cho mọi người"). Người khác không thấy các menu này; gọi API soạn bài thì nhận `403 FORBIDDEN` | Nội dung 18 người cùng học: một người gõ sai là cả nhóm học sai. Muốn cho thêm người thì đổi `role` của họ |
+| C1 | **Chỉ `role = admin` được nhập và sửa** (chủ dự án quyết định 17/12/2026). Từ 18/12/2026 có thể tạm mở cho mọi người bằng cờ `CONTENT_EDIT_OPEN` (mục "Mở soạn bài cho mọi người"). Người khác không thấy các menu này; gọi API soạn bài thì nhận `403 FORBIDDEN` | Nội dung 18 người cùng học: một người gõ sai là cả nhóm học sai. Muốn cho thêm người thì đổi `role` của họ |
 | C2 | **Gõ romaji, app đổi sang kana** ngay khi gõ. Chữ thường ra hiragana, CHỮ HOA ra katakana, `-` ra `ー`; có nút gạt Hiragana/Katakana | Chủ dự án chưa quen gõ bàn phím tiếng Nhật |
 | C3 | Dùng thư viện **wanakana** (MIT) để đổi romaji ↔ kana, ở cả FE (ô nhập) và BE (BE tự sinh `romaji` từ kana khi lưu) | Thư viện phổ biến, xử lý đủ `っ`, `ん`, `ー`, katakana. Một nguồn quy tắc cho cả hai phía, nên romaji lưu trong DB luôn khớp với kana |
 | C4 | **Không nhập kanji**: từ nhập qua app chỉ có kana (`SHOW_KANJI = false` từ trước). Từ cũ có kanji trong `markup` thì chỉ sửa được nghĩa và nhóm, không sửa chữ, để không mất kanji | Người học ở N5–N4 |
@@ -171,7 +177,7 @@ Gõ romaji đôi khi ra kana khác với từ định nhập (`konnya` ra `こ�
 
 | | |
 |---|---|
-| File | Các file Markdown `Tu-vung-N5-…md`, `…N4…`, `…N3…` do chủ dự án soạn, để trong thư mục `dictionary/` ở gốc repo, có trong git (file tự soạn, không lấy từ sách; đổi ngày 2026-12-23) |
+| File | Các file Markdown `Tu-vung-N5-…md`, `…N4…`, `…N3…` do chủ dự án soạn, để trong thư mục `dictionary/` ở gốc repo, có trong git (file tự soạn, không lấy từ sách; đổi ngày 23/12/2026) |
 | Dạng bảng | Tiêu đề bảng cho biết vai trò từng cột (bổ sung 18/12/2026): cột **nghĩa** (`Tiếng Việt`, `Nghĩa`, `Số`, `Tên`, `Họ`, `Dùng khi`), cột **bỏ qua** (`Đọc`, `Romaji`), còn lại là cột **tiếng Nhật**, có thể nhiều cột (`Tiếng Nhật`, `Của mình`, `Kính trọng`, `Thể từ điển`, `Thể ます`, `Trái nghĩa`, `Tôn kính ngữ…`). Bảng không có tiêu đề quen: cột 1 là nghĩa, cột 2 là tiếng Nhật. Ô tiếng Nhật viết `会社（かいしゃ）`, `休み（やすみ）`, `お待（ま）ちください` hoặc chỉ kana (`パソコン`) |
 | Lấy gì | Mỗi ô tiếng Nhật cho một hoặc nhiều từ, nghĩa lấy ở cột nghĩa gần nhất bên trái (không có thì bên phải). Cột không phải dạng gốc thì nghĩa thêm loại: `Bố (kính trọng)`, `Ăn (thể ます)`, `Nói (tôn kính ngữ)`. Cột `Trái nghĩa`: nghĩa là ghi chú trong ngoặc của ô (`安い（やすい） (rẻ)` → `rẻ`), không có thì `trái nghĩa của "To"`. Ô có `/` tách thành nhiều từ (`どうして / なぜ`, `四（よん / し）`). Chữ Hán không ghi cách đọc (`行きます`, `弟さん`) đọc theo ô khác cùng dòng (`行く（いく）` → 行 = い). Bỏ phần sau dấu gạch (`なさる – na-xa-rư`). Cùng với **cấp** (N5/N4/N3, từ tên file) và **chủ đề** (tiêu đề `##`). Romaji tự sinh từ kana (C3). **Không lấy kanji** (C4) |
 | Ô không đọc được | Kana còn chữ Hán hoặc chữ Latin (ví dụ `ICカード`): bỏ qua và **in ra** khi import để sửa file |
@@ -484,7 +490,7 @@ Như vậy mọi người chỉ nhập vào bài có sẵn (kể cả bài nháp
 
 | Đợt | Nội dung |
 |---|---|
-| 7a ✅ | Quyền admin (C1), migration, ô nhập romaji, **Nhập từ mới** (bài nháp, xuất bản, hỏi nhanh), hàng "Soạn bài" ở trang chủ (2 ô còn lại hiện "Sắp ra mắt"), `user:set-role`, `content:export` |
+| 7a ✅ | Quyền admin (C1), migration, ô nhập romaji, **Nhập từ mới** (bài nháp, xuất bản, hỏi nhanh), trang `/admin`, `user:set-role`, `content:export` |
 | 7a+ ✅ | Tìm từ theo nghĩa tiếng Việt từ danh sách tự soạn: bảng `ref_words`, `vocab:import`, ô "Tìm theo nghĩa"; bỏ phần JMdict |
 | 7b ✅ | **Nhập số đếm** và chủ đề "Số đếm" ở phần học. Chủ đề tạo bằng một nút (nháp, nhóm Thứ, Ngày, Tháng); xuất bản như bài thường |
 | 7c-1 ✅ | **Nhập mẫu câu** (`/admin/patterns`): cấu trúc câu, câu ví dụ, ẩn (chỉ admin); thẻ "Mẫu câu" ở bảng từ của bài |
@@ -506,7 +512,7 @@ Trước 7a: đặt `role = admin` cho tài khoản của chủ dự án (một 
 
 ## Nghiệm thu
 
-- Tài khoản không phải admin không thấy hàng "Soạn bài" và nhận 403 khi gọi `/api/admin/…`.
+- Trang chủ người học không có hàng "Soạn bài" (08). Tài khoản không phải admin vào `/admin` thì bị đưa ra và nhận 403 khi gọi `/api/admin/…`.
 - Gõ `kaisha` thấy `かいしゃ`, `KO-HI-` thấy `コーヒー`; lưu xong romaji trong DB khớp kana.
 - Tạo bài 4 (nháp), nhập 5 từ: hỏi nhanh xuất hiện. Người khác chưa thấy bài 4; bấm Xuất bản thì họ thấy ở lần mở app sau.
 - Xoá một từ: nó biến khỏi danh sách soạn bài và phần học, tiến độ của các từ khác không đổi; thêm lại cùng kana thì được id mới.

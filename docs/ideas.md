@@ -9,7 +9,7 @@ Các ý tưởng chưa lên lịch, ghi lại ngày 18/12/2026 sau khi rà soát
 - [ ] **"Ôn hôm nay"**: một nút gom các từ hay sai và các từ lâu chưa ôn, lấy từ mọi bài, theo kiểu lặp lại ngắt quãng. App đã có điểm yếu `s` của từng từ (`useProgress`); còn thiếu ngày ôn gần nhất và một hàng đợi theo ngày. Là tính năng giúp nhớ từ lâu nhất.
 - [ ] **Nút 🔊 phát âm** cạnh mỗi từ, dùng giọng đọc có sẵn của trình duyệt (`speechSynthesis`, giọng `ja-JP`). Miễn phí, không vướng bản quyền như audio giáo trình (U4). Kiểm tra trước: máy Windows của công ty có giọng tiếng Nhật không.
 - [ ] **Xuất / nhập tiến độ**: tiến độ chỉ nằm trong localStorage, đổi máy, đổi trình duyệt hay xóa dữ liệu là mất. Nút xuất ra một đoạn mã hoặc file, và nút nhập lại. Không cần đăng nhập.
-- [ ] Thay ô **"Thách đấu"** ("Sắp ra mắt") ở trang chủ bằng ô "Ôn hôm nay", vì thách đấu đã tạm gác.
+- [ ] Chỗ đặt **"Ôn hôm nay"** ở trang chủ: ô "Thách đấu" đã dành cho "Ngữ pháp" (07-D2), nên cần chỗ khác, ví dụ card "Tiếp tục bài đang học".
 
 ## 2. Biết app được dùng thế nào
 

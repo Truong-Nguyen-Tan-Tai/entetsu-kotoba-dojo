@@ -1,22 +1,29 @@
 # Spec: Kotoba Dojo (にほんご どうじょう)
 
-Tài liệu thiết kế của app. Đọc theo thứ tự:
-
-| File | Nội dung |
+| | |
 |---|---|
-| `README.md` (file này) | Mục tiêu, phạm vi, các quyết định đã chốt, lộ trình, câu hỏi còn mở |
-| [01-data-model.md](01-data-model.md) | ERD và chi tiết từng bảng (MySQL) |
-| [02-api.md](02-api.md) | Danh sách endpoint, request/response, mã lỗi |
-| [03-flows.md](03-flows.md) | Luồng đăng ký, đăng nhập, lưu tiến độ, chuyển dữ liệu cũ từ localStorage, deploy |
-| [04-door-animation.md](04-door-animation.md) | Animation cửa shoji mở khi vào app |
-| [05-ui.md](05-ui.md) | Giao diện mới: màu xanh nhạt sáng/tối, header và menu sticky, trang chủ 4 ô |
-| [06-leaderboard.md](06-leaderboard.md) | Bảng xếp hạng ở trang chủ và trong lúc làm bài (bản nháp, chờ duyệt) |
-| [07-content-editor.md](07-content-editor.md) | Soạn bài trong app: nhập từ mới, số đếm, mẫu câu; chỉ admin; tìm từ theo nghĩa tiếng Việt (đã duyệt; 7a, 7a+, 7b, 7c-1 đã code); chia động từ và ghép câu từ file tự soạn (7c-2, 7c-3: chờ duyệt) |
-| [08-public-learning.md](08-public-learning.md) | Học tự do không cần đăng nhập (công tắc `PUBLIC_LEARNING`), soạn bài ở `/admin` chỉ admin đăng nhập (đã duyệt, đã code) |
+| Trạng thái | Đang chạy ở `https://kotoba.entetsu.org`, chế độ học tự do (08) |
+| Cập nhật | 24/12/2026 |
+| Quy chuẩn viết tài liệu | [00-quy-chuan.md](00-quy-chuan.md) |
 
-Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào theo spec này.
+Tài liệu thiết kế của app. Đây là file đọc đầu tiên. Trạng thái chi tiết nằm ở đầu từng file.
 
-**Việc tiếp theo:** làm **1b** (đăng ký, đăng nhập): BE và FE đã code và có test (FE thử với API giả), còn chạy thử với DB thật. **Không deploy BE 1b trước FE 1b**: từ 1b mọi API (cả từ vựng) cần đăng nhập, FE cũ sẽ không tải được từ vựng. U1–U4 trong [05-ui.md](05-ui.md) đã chốt; bài nghe theo giáo trình không làm (U4, vì bản quyền audio). Làm từng việc một theo thứ tự lộ trình ở mục 5; xong việc nào thì ghi "✅" cạnh tên giai đoạn trong bảng lộ trình.
+| File | Nội dung | Trạng thái |
+|---|---|---|
+| [00-quy-chuan.md](00-quy-chuan.md) | Cách viết tài liệu, nhãn trạng thái, mã quyết định, quy trình làm việc | Áp dụng |
+| [01-data-model.md](01-data-model.md) | ERD và chi tiết từng bảng (MySQL) | Một phần đã code |
+| [02-api.md](02-api.md) | Endpoint, request/response, mã lỗi | Một phần đã code |
+| [03-flows.md](03-flows.md) | Đăng ký, đăng nhập, lưu tiến độ, chuyển localStorage, deploy | Một phần đã code |
+| [04-door-animation.md](04-door-animation.md) | Cửa shoji khi vào app | Đã code |
+| [05-ui.md](05-ui.md) | Màu, bố cục, trang chủ, các màn hình | Đã code, trừ layout `focus` |
+| [06-leaderboard.md](06-leaderboard.md) | Bảng xếp hạng | Tạm gác |
+| [07-content-editor.md](07-content-editor.md) | Soạn bài, chia động từ, ghép câu | 7c-2 chờ chạy thử, 7c-3 chưa code |
+| [08-public-learning.md](08-public-learning.md) | Học không cần đăng nhập, `/admin` | Đã code, đang bật |
+| [09-learning-ux.md](09-learning-ux.md) | Rà soát giao diện phần học và màu: lỗi cần sửa, đề xuất | F2–F9: sửa được ngay. F1, R: chờ duyệt |
+
+Ngoài thư mục này: `todo.md` (việc đang làm), `ideas.md` (ý tưởng chưa lên lịch).
+
+**Việc tiếp theo:** xem đầu `todo.md`.
 
 ## 1. Bối cảnh
 
@@ -26,15 +33,17 @@ Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào t
   - **Tiếng Việt cho người Nhật** (chưa làm): dành cho sếp người Nhật, giao diện tiếng Nhật. Spec này chỉ *chừa chỗ* cho bản này (bảng `courses`), chưa thiết kế chi tiết.
 - Trình độ người học: N5–N4. Chữ Hán đang ẩn (`SHOW_KANJI = false` ở FE), dữ liệu vẫn giữ chữ Hán.
 
-## 2. Hiện trạng (tháng 12/2026)
+## 2. Hiện trạng (24/12/2026)
 
 | Phần | Công nghệ | Tình trạng |
 |---|---|---|
-| FE | Nuxt 4 + Vue 3 + TypeScript, SPA (`ssr:false`) | Đã deploy: `https://kotoba.entetsu.org` (pm2, cổng 3089, sau Apache; đã bỏ basic auth) |
-| BE | NestJS 12 + TypeORM + MySQL | Có API từ vựng `/api/minna/lessons` (bài 1–3, 132 từ), **chưa deploy** |
-| Dữ liệu từ vựng | `FE/app/data/ja/minna.ts`, bản sao trong DB của BE | FE vẫn đọc file của chính nó |
-| Dữ liệu kana | `FE/app/data/ja/kana.ts` (mẹo nhớ, nhóm chữ dễ nhầm) | Chỉ có ở FE |
-| Tiến độ học | localStorage, key `katakana-dojo-v3` | Mỗi máy một bản, mất khi đổi máy |
+| FE | Nuxt 4 + Vue 3 + TypeScript, SPA (`ssr:false`) | Production: pm2, cổng 3089, sau Apache |
+| BE | NestJS 12 + TypeORM + MySQL | Production: pm2, Apache chuyển `/api/*` (cổng 3090) |
+| Từ vựng | DB, soạn ở `/admin`, FE đọc qua API | Trang thật có bài 1–5. `minna.json` đóng băng ở bài 1–3 (07, C7) |
+| Kana | `FE/app/data/ja/kana.ts` | Chỉ có ở FE (D8) |
+| Bài luyện ngữ pháp | File trong `dictionary/`, nạp bằng `drill:import` | Đã code 23/12, chưa chạy thử, chưa lên production |
+| Đăng nhập | `@nestjs/authentication` | Có, nhưng đang chỉ admin dùng (08) |
+| Tiến độ học | localStorage, key `katakana-dojo-v3` | Mỗi máy một bản, mất khi đổi máy hoặc xóa dữ liệu |
 
 ## 3. Phạm vi
 
@@ -48,7 +57,7 @@ Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào t
 
 **Ngoài phạm vi (để sau, nhưng thiết kế không chặn):**
 
-- Màn hình admin (quản lý nhân viên, nội dung). Trước mắt thao tác trực tiếp trên DB. Cột `role` đã có sẵn.
+- Màn hình quản lý nhân viên: thao tác trực tiếp trên DB. (Soạn nội dung đã có ở `/admin`, 07.)
 - Bản tiếng Việt cho người Nhật.
 - SRS (ôn tập ngắt quãng). Cột `next_review_at` đã có sẵn.
 - Chấm phát âm (SpeechRecognition, Azure).
@@ -56,17 +65,19 @@ Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào t
 
 ## 4. Quyết định đã chốt
 
+**Đang tạm gác** vì `PUBLIC_LEARNING=1` (08): D5, D6. Code vẫn giữ, tắt cờ là quay lại.
+
 | # | Quyết định | Lý do |
 |---|---|---|
 | D1 | Dùng **MySQL** | Server công ty đã có MySQL. BE đã dùng MySQL và có migration |
-| D2 | **Bỏ basic auth của Apache** ngay từ 1a++ (chủ dự án quyết định 2026-12-17, sớm hơn kế hoạch cũ là chờ login) | Không có dữ liệu nhạy cảm: từ vựng đã công khai trong repo GitHub. Bỏ sớm để FE ở máy dev gọi thẳng API staging, và đồng nghiệp vào thẳng không cần tài khoản chung. Từ 1b, login của app cho biết ai đang dùng |
+| D2 | **Bỏ basic auth của Apache** ngay từ 1a++ (chủ dự án quyết định 17/12/2026, sớm hơn kế hoạch cũ là chờ login) | Không có dữ liệu nhạy cảm: từ vựng đã công khai trong repo GitHub. Bỏ sớm để FE ở máy dev gọi thẳng API staging, và đồng nghiệp vào thẳng không cần tài khoản chung. Từ 1b, login của app cho biết ai đang dùng |
 | D3 | Phiên đăng nhập bằng **session cookie httpOnly**, lưu trong DB | Đơn giản, đăng xuất được thật (xóa session). Không đụng header `Authorization` |
 | D4 | FE và BE **chung một domain**: Apache chuyển `/api/*` sang BE | Cookie không cần cấu hình cross-site, không cần CORS ở production |
-| D5 | **Bắt buộc đăng nhập** mới dùng app (không có chế độ khách). Từ 18/12/2026 tạm gác bằng công tắc `PUBLIC_LEARNING=1`: học không cần tài khoản ([08-public-learning.md](08-public-learning.md)) | Tiến độ chỉ có một nơi lưu là BE. Nội dung Minna không public ra internet |
+| D5 | **Bắt buộc đăng nhập** mới dùng app (không có chế độ khách). Từ 18/12/2026 tạm gác bằng công tắc `PUBLIC_LEARNING=1`: học không cần tài khoản ([08-public-learning.md](08-public-learning.md)) | Tiến độ chỉ có một nơi lưu là BE. (Lý do "nội dung Minna không public" không còn đúng khi bật học tự do: xem mục "Bản quyền" ở 07 và việc `minna.json` trong `ideas.md`) |
 | D6 | Đăng ký hai bước: (1) gõ **họ tên**, khớp với danh sách nhập tay trong bảng `employees` (không phân biệt dấu, hoa thường); (2) đặt username/password. Tên không có trong danh sách thì không đăng ký được. **Không dùng mã mời, không dùng mã nhân viên** | Thân thiện: app chào đúng tên ngay ở bước 1. Bảo mật không phải ưu tiên. Rủi ro đã chấp nhận: ai biết họ tên đồng nghiệp thì đăng ký thay được; xử lý tay khi xảy ra (03-flows) |
 | D7 | Lời chào sau đăng ký lấy từ dữ liệu: mỗi người có cách xưng hô (`anh Tài`) và có thể có lời chào viết riêng; không có thì dùng câu mẫu theo trình độ | Không viết lời chào trong code, không có if/else theo tên |
 | D8 | Dữ liệu kana (mẹo nhớ, nhóm chữ) **vẫn ở FE** | Dữ liệu tĩnh, không bản quyền, gắn chặt với giao diện. Tiến độ và log chỉ cần mã chữ (ví dụ `ア`) |
-| D9 | Từ vựng giữ dạng markup furigana `{漢字|かな}` | Ghi được furigana cho từng chữ, nhiều thông tin hơn cột kanji/kana tách rời. Kana, chữ không furigana… đều sinh ra được từ markup |
+| D9 | Từ vựng giữ dạng markup furigana `{漢字\|かな}` | Ghi được furigana cho từng chữ, nhiều thông tin hơn cột kanji/kana tách rời. Kana, chữ không furigana… đều sinh ra được từ markup |
 | D10 | Có bảng `courses` ngay từ đầu, mọi bài học gắn với một course | Để thêm bản tiếng Việt sau này mà không phải sửa cấu trúc DB |
 | D11 | Giai đoạn 1: BE **tin cờ đúng/sai** FE gửi lên, nhưng lưu kèm đáp án người dùng chọn | Kana chưa có ở BE nên BE chưa tự chấm được. Có đáp án trong log thì sau này chấm lại được. Chuyển sang BE tự chấm ở giai đoạn bảng xếp hạng (xem Q4) |
 | D12 | Danh sách nhân viên (mã, họ tên) **không commit vào git** | Repo đang public trên GitHub. Nhập vào DB từ file ngoài git hoặc bằng SQL trên server |
@@ -79,14 +90,17 @@ Trạng thái: **đã duyệt hướng đi** (16/12/2026). Chưa có code nào t
 | 1a ✅ | Deploy BE lên server, Apache chuyển `/api`. Đổi bảng từ vựng sang cấu trúc mới (courses/lessons/words). FE đọc từ vựng qua API | Mở web, từ vựng lấy từ API; `GET /api/health` trả 200 qua domain |
 | 1a+ ✅ | Animation cửa shoji khi vào app ([04-door-animation.md](04-door-animation.md)). Chưa có tên người, lời chào riêng có từ 1b | Mở app lần đầu trong ngày thấy cửa mở, chạm để bỏ qua |
 | 1a++ ✅ | Giao diện mới ([05-ui.md](05-ui.md)): màu, header/menu sticky, thanh menu dưới trên điện thoại, cài đặt, trang chủ 4 ô. Layout `focus` làm cùng U3 | Theo mục nghiệm thu trong 05-ui |
-| 1b | Bảng employees/users, đăng ký, đăng nhập, đăng xuất. FE có màn hình đăng nhập/đăng ký | 18 người đăng ký được, sai mật khẩu bị từ chối |
+| 1b ✅ | Bảng employees/users, đăng ký, đăng nhập, đăng xuất. FE có màn hình đăng nhập/đăng ký | 18 người đăng ký được, sai mật khẩu bị từ chối. **Đã code; phần người học đang tắt** (08) |
+| 7a–7c-1 ✅ | Soạn bài trong app, số đếm, mẫu câu (07) | Theo 07 |
+| 7c-2, 7c-3 | Chia động từ (đã code, chờ chạy thử), ghép câu (chưa code) | Theo 07 |
+| 9 | Sửa giao diện phần học và màu (09) | Theo 09 |
 | 1c | Tiến độ lưu ở BE (thống kê từng chữ/từ, bài đã xong, kỷ lục, cài đặt). Chuyển dữ liệu localStorage. Ghi log câu trả lời | Học trên máy A, mở máy B thấy cùng tiến độ |
 | 2 | Phần giao diện cần dữ liệu từ BE: lời chào, streak, mục tiêu hôm nay trên trang chủ; trang hồ sơ | Viết spec sau |
 | 3 | Bảng xếp hạng tuần/tháng/tổng, biệt danh, ẩn tên. BE tự chấm | Duyệt theo spec xếp hạng (viết sau) |
 | 4 | Nghe: Web Speech API (`ja-JP`), dự phòng bằng file audio tạo sẵn (`audio_url`) | Bấm loa nghe được trên Chrome/Edge Windows và iPhone |
 | 5 | SRS | Viết spec sau |
 
-Phần giao diện không cần BE (1a++) làm trước đăng nhập. Phần cần streak và tiến độ từ BE (2) làm sau 1c.
+**1c, 2, 3 đang bị chặn** cho tới khi chốt Q7. Nếu mở lại 06 thì thứ tự là 1c-a → 3 → 1c-b (06, chưa duyệt).
 
 ## 6. Yêu cầu phi chức năng
 
@@ -101,11 +115,12 @@ Phần giao diện không cần BE (1a++) làm trước đăng nhập. Phần c�
 
 | # | Câu hỏi | Hỏi ai |
 |---|---|---|
-| Q1 | MySQL trên server là phiên bản nào? Tạo DB và user riêng cho app được không? Cổng nào cho BE (gợi ý 3090)? | PM |
+| Q1 | ✅ Server dùng MySQL 8, app có DB riêng; BE chạy cổng 3090 | PM |
 | Q2 | DB trên server có backup tự động không? | PM |
-| Q3 | ✅ Cột `level` dùng thang JLPT: `N5`, `N4`, `N3`… (chốt 2026-12-17) | Bạn |
+| Q3 | ✅ Cột `level` dùng thang JLPT: `N5`, `N4`, `N3`… (chốt 17/12/2026) | Bạn |
 | Q4 | Bảng xếp hạng tính điểm theo công thức nào? Bản nháp: 1 điểm/câu đúng, +5 khi một chữ/từ lần đầu đạt mục tiêu, +3 cho mỗi ngày có học. Cần BE tự chấm hay tiếp tục tin FE? | Bạn, ở giai đoạn 3 |
 | Q5 | TTS chạy trên máy người dùng, không chạy trên server. Máy Windows của mọi người đã có giọng đọc tiếng Nhật chưa? Nếu chưa, cần làm sẵn file audio | Bạn, ở giai đoạn 4 |
+| Q7 | Người học có đăng nhập lại không? **A**: mở lại đăng nhập, rồi làm 1c, 2, 3. **B**: giữ học tự do, làm xuất/nhập tiến độ và "Ôn hôm nay" trên localStorage. Đề xuất: B trước mắt, vì mọi người không thích đăng nhập (08) | Bạn, trước khi bắt đầu 1c |
 | Q6 | Khi FE đọc từ vựng qua API, bản GitHub Pages không có BE nên trang từ vựng sẽ hỏng. Tắt workflow tự deploy Pages (chỉ chạy tay, hoặc xóa)? Đề xuất: tắt, server công ty là bản chính | Bạn, trước khi xong 1a |
 
 ## 8. Nguồn dữ liệu

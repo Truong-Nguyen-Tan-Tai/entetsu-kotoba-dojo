@@ -1,11 +1,17 @@
 # 02. API
 
+| | |
+|---|---|
+| Trạng thái | Auth, nội dung, `app-config`: **đã code**. Tiến độ (1c) và bảng xếp hạng (3): **đã thiết kế, chưa code** |
+| Cập nhật | 24/12/2026 |
+| Phụ thuộc | [01](01-data-model.md), [08](08-public-learning.md) (quyền khi học tự do) |
+
 ## Quy ước chung
 
 - Mọi endpoint nằm dưới `/api`. Trên production, FE và BE chung domain `https://kotoba.entetsu.org`; Apache chuyển `/api/*` sang BE (D4).
 - JSON, tên trường **camelCase** (DB dùng snake_case, TypeORM tự đổi).
 - Thời gian trong JSON: chuỗi ISO 8601 có `Z` (UTC).
-- Xác thực bằng cookie phiên `__Host-sid` (D3), do `@nestjs/authentication` đặt. Mọi endpoint **cần đăng nhập**, trừ những cái ghi "Công khai". Thiếu hoặc sai cookie thì trả `401 UNAUTHENTICATED`.
+- Xác thực bằng cookie phiên `__Host-sid` (D3), do `@nestjs/authentication` đặt. Mọi endpoint **cần đăng nhập**, trừ những cái ghi "Công khai". Khi `PUBLIC_LEARNING=1`, các endpoint nội dung học (`/api/courses…`, `/api/drills`) không cần đăng nhập (08). Thiếu hoặc sai cookie thì trả `401 UNAUTHENTICATED`.
 - Kiểm tra dữ liệu đầu vào bằng schema zod (`@Body({ schema })`). Trường lạ bị từ chối (`z.strictObject`).
 - Swagger tại `/api/docs`, **chỉ bật khi chạy dev**.
 
@@ -45,9 +51,9 @@ FE dựa vào `code` để hiện thông báo, không dựa vào `message`.
 | POST | `/api/auth/login` | Không | 1b | Đăng nhập |
 | POST | `/api/auth/logout` | Có | 1b | Đăng xuất |
 | GET | `/api/auth/me` | Có | 1b | Người đang đăng nhập |
-| GET | `/api/courses` | Có | 1a | Danh sách course |
-| GET | `/api/courses/:code/lessons` | Có | 1a | Toàn bộ bài, nhóm và từ của một course |
-| GET | `/api/drills` | Có | 7c-2 | Bài luyện Chia động từ, mẫu câu theo thể, câu ghép theo bài ([07-content-editor.md](07-content-editor.md), mục "7c-2, 7c-3") |
+| GET | `/api/courses` | Có (*) | 1a | Danh sách course |
+| GET | `/api/courses/:code/lessons` | Có (*) | 1a | Toàn bộ bài, nhóm và từ của một course |
+| GET | `/api/drills` | Có (*) | 7c-2 | Bài luyện Chia động từ, mẫu câu theo thể, câu ghép theo bài ([07-content-editor.md](07-content-editor.md), mục "7c-2, 7c-3") |
 | GET | `/api/me/progress` | Có | 1c | Toàn bộ tiến độ và cài đặt |
 | PATCH | `/api/me/settings` | Có | 1c | Đổi cài đặt |
 | PATCH | `/api/me/profile` | Có | 1c | Đổi biệt danh, cách hiện tên |
@@ -56,9 +62,9 @@ FE dựa vào `code` để hiện thông báo, không dựa vào `message`.
 | GET | `/api/leaderboard` | Có | 3 | Bảng xếp hạng (chi tiết ở spec giai đoạn 3) |
 | | `/api/admin/…` | Admin | 7 | Soạn bài: xem [07-content-editor.md](07-content-editor.md), mục "API" |
 
-Endpoint cũ `GET /api/minna/lessons` bị bỏ, thay bằng `/api/courses/ja-vi/lessons`. FE chưa dùng endpoint cũ nên đổi không ảnh hưởng gì.
+(*) Không cần khi `PUBLIC_LEARNING=1`; cờ tắt thì cần.
 
-Ở giai đoạn 1a chưa có đăng nhập, nên hai endpoint `/api/courses…` công khai. Apache không còn basic auth (D2); từ vựng vốn đã công khai trong repo (`BE/seed/minna.json`). Sang 1b thì thêm yêu cầu đăng nhập.
+Endpoint cũ `GET /api/minna/lessons` bị bỏ, thay bằng `/api/courses/ja-vi/lessons`.
 
 ## Auth
 
@@ -148,7 +154,7 @@ Response `200`: `{ "user": { …như trên } }`. FE gọi khi mở app để bi�
 
 ### `GET /api/courses/:code/lessons`
 
-Trả toàn bộ nội dung của course trong một lần (hiện 132 từ, vài chục KB). FE tải một lần khi mở app.
+Trả toàn bộ nội dung của course trong một lần. Bỏ bài nháp và từ, mẫu câu bị ẩn. Từ 07, mỗi bài có thêm `kind`, `patterns: [{ id, structure, meaning, note, examples }]`; mỗi từ có thêm `note`, `irregular` (ví dụ dưới lược bớt). FE tải một lần khi mở app.
 
 ```json
 [
@@ -215,6 +221,8 @@ Gửi trường nào thì đổi trường đó: `{ "timeLimitSec": 10 }`, `{ "l
 
 Response `200`: `{ "settings": { … } }`
 
+`user_settings.door_animation` (01) chưa có trong request này: thêm `doorAnimation` khi làm 1c, cùng các cài đặt ở mục M4 của 01.
+
 ### `PATCH /api/me/profile`
 
 `{ "nickname": "Tài", "leaderboardName": "nickname" }`. Response `200`: `{ "user": { … } }`.
@@ -228,6 +236,8 @@ Gửi nguyên đối tượng localStorage `katakana-dojo-v3`, sau khi FE đã c
 ```json
 { "data": { "s": { "ア": { "s": 0, "c": 50, "w": 2 } }, "n": { "ア": 50 }, "done": { "b0": true }, "best": 180, "hira": { "best": 0 }, "v": {}, "vdone": {}, "vtests": {}, "tlim": 0, "sec": "kana" } }
 ```
+
+`sec` trong localStorage là `kana` (Katakana), `hira`, `vocab` hoặc `grammar`; khác với `lastSection` của API.
 
 BE chuyển theo bảng ánh xạ ở 01-data-model. Trường lạ, id từ không tồn tại hoặc giá trị sai kiểu thì bỏ qua, không báo lỗi (dữ liệu cũ có thể bẩn).
 

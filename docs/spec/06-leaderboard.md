@@ -1,6 +1,12 @@
 # 06. Bảng xếp hạng
 
-Trạng thái: **bản nháp, chờ duyệt** (17/12/2026). Chủ dự án muốn có bảng xếp hạng ở trang chủ và ngay trong lúc làm bài, cập nhật gần như trực tiếp.
+| | |
+|---|---|
+| Trạng thái | **Tạm gác** (18/12/2026): cần tài khoản người học, mà app đang học tự do. Bản nháp 17/12/2026, L1–L4 chưa duyệt |
+| Cập nhật | 24/12/2026 |
+| Phụ thuộc | [08](08-public-learning.md) (phải tắt cờ hoặc có cách nhận diện người học), 1c-a |
+
+Chủ dự án muốn có bảng xếp hạng ở trang chủ và ngay trong lúc làm bài, cập nhật gần như trực tiếp.
 
 ## Điều kiện: dữ liệu phải có ở BE trước
 
@@ -78,6 +84,11 @@ Khi đang làm bài, cột bên phải (danh sách từ / bảng chữ cái) v�
 "Trực tiếp" theo nghĩa vài chục giây một lần. Cập nhật tức thì (WebSocket/SSE) không cần cho 18 người, để sau nếu muốn.
 
 ## Câu hỏi cần chốt
+
+Mở lại spec này thì chốt thêm hai điểm đang lệch với tài liệu khác:
+
+- **Ai chấm đúng/sai:** README (D11, giai đoạn 3) ghi BE tự chấm; mục "Cách tính điểm" ở trên ghi vẫn tin cờ FE gửi.
+- **Chỗ đặt bảng khi làm bài:** nếu duyệt layout `focus` (R1 ở [09](09-learning-ux.md)) thì điện thoại chỉ còn một hàng trên cùng, dòng "Hạng 2 tuần này" phải tìm chỗ khác.
 
 | # | Câu hỏi | Đề xuất |
 |---|---|---|

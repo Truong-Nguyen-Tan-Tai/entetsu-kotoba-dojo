@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-25T03:29:14.291Z",
+  "generatedAt": "2026-12-25T03:51:55.549Z",
   "title": "Design System: Nihongo Dojo",
   "extensions": {
     "colorMeta": {
@@ -473,7 +473,7 @@
       },
       {
         "name": "The Fourteen Rule",
-        "body": "Chữ phụ không nhỏ hơn 14px. CSS hiện còn nhiều chỗ 11–13px (mục F4 của `docs/09-learning-ux.md`): đó là lỗi cần sửa, không phải mẫu để theo.",
+        "body": "Chữ phụ không nhỏ hơn 14px. CSS hiện còn nhiều chỗ 11–13px (mục F4 của `docs/spec/09-learning-ux.md`): đó là lỗi cần sửa, không phải mẫu để theo.",
         "section": "typography"
       },
       {
@@ -503,6 +503,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "ed51b3899446a7c07614dc994efdb420b044dca4b91f24147b4ff6e6c6a7ab0f"
+    "digest": "6c30d589341d7ccbd9ed0ac492a825e1905575a00a6491bb38ebe6743ef272ca"
   }
 }

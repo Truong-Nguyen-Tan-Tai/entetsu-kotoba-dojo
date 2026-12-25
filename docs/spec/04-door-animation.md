@@ -1,6 +1,14 @@
 # 04. Animation "bước vào dojo"
 
-Trạng thái: **đã code** (16/12/2026): `components/DojoDoor.vue`, `composables/layout/useDojoDoor.ts`. Chưa có công tắc tắt trong màn hình cài đặt: màn hình này làm ở 1a++ (05-ui), nó chỉ cần ghi `kd-door-off = 1`. Thêm `?door` vào địa chỉ để xem lại cửa bất cứ lúc nào.
+| | |
+|---|---|
+| Trạng thái | **Đã code** (16/12/2026): `components/DojoDoor.vue`, `composables/layout/useDojoDoor.ts`. Công tắc bật/tắt và nút "Xem thử" đã có trong Cài đặt |
+| Cập nhật | 24/12/2026 |
+| Phụ thuộc | [05](05-ui.md) (Cài đặt, đai), [08](08-public-learning.md) (chưa đăng nhập thì không hiện) |
+
+Thêm `?door` vào địa chỉ để xem lại cửa bất cứ lúc nào.
+
+> Khi `PUBLIC_LEARNING=1`, người học không thấy cửa (K6). Mục "Cửa chào mừng" trong Cài đặt vẫn hiện với họ nhưng chỉ có "Xem thử" là có tác dụng: xem R9 ở [09](09-learning-ux.md).
 
 ## Mục tiêu
 

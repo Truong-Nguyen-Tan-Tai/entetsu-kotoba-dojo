@@ -35,7 +35,7 @@ Học từ vựng đi theo từng bài Minna no Nihongo, kèm mẹo nhớ và gi
 **Ràng buộc:**
 
 - Ưu tiên của chủ dự án: **dễ thao tác trước, bắt mắt sau**.
-- Quyết định đã duyệt trong `docs/spec/05-ui.md` là ràng buộc, gồm màu, font, bố cục và cỡ chữ. Phần "Giữ nguyên" trong `docs/09-learning-ux.md` (mục 6) cũng vậy.
+- Quyết định đã duyệt trong `docs/spec/05-ui.md` là ràng buộc, gồm màu, font, bố cục và cỡ chữ. Phần "Giữ nguyên" trong `docs/spec/09-learning-ux.md` (mục 6) cũng vậy.
 - Làm theo spec: chủ dự án duyệt rồi mới code.
 - Nuxt 4, chạy phía trình duyệt (`ssr: false`). Quy ước code ở `FE/CLAUDE.md`.
 - Không đổi khóa localStorage `katakana-dojo-v3`, cấu trúc của nó và id của từ, để tiến độ đã có không mất.
@@ -44,7 +44,7 @@ Học từ vựng đi theo từng bài Minna no Nihongo, kèm mẹo nhớ và gi
 
 **Chưa quyết định, không tự làm:**
 
-- F1 và R1–R10 trong `docs/09-learning-ux.md`: **chờ duyệt**. F2–F9 là lỗi, sửa được ngay.
+- F1 và R1–R10 trong `docs/spec/09-learning-ux.md`: **chờ duyệt**. F2–F9 là lỗi, sửa được ngay.
 - Người học có đăng nhập lại hay không. Bảng xếp hạng và thách đấu tạm gác vì cần tài khoản người học.
 
 ## Brand Commitments
@@ -58,7 +58,7 @@ Học từ vựng đi theo từng bài Minna no Nihongo, kèm mẹo nhớ và gi
 - Nhân vật: `FE/public/mascot/` (`mascot-perfect.svg`, `mascot-some.svg`, `mascot-fail.svg`).
 - Kana và mẹo nhớ: `FE/app/data/ja/kana.ts`. Từ vựng: API `/api/courses/ja-vi/lessons`.
 - Danh sách từ, động từ và câu tự soạn: `dictionary/`.
-- Rà soát giao diện ngày 24/12/2026: `docs/09-learning-ux.md`.
+- Rà soát giao diện ngày 24/12/2026: `docs/spec/09-learning-ux.md`.
 - Không có số liệu sử dụng, lời nhận xét hay kết quả học tập. Không được bịa ra.
 
 ## Product Principles

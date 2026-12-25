@@ -2,6 +2,15 @@
 
 Ghi theo ngày, mới nhất ở trên. Đánh dấu `[x]` khi xong; việc chưa xong thì chép sang ngày sau hoặc để nguyên ở ngày cũ. Thiết kế chi tiết nằm trong `spec/`.
 
+## Từ 24/12/2026: giao diện phần học
+
+Chi tiết và nghiệm thu: `spec/09-learning-ux.md`.
+
+1. [ ] Sửa F2, F3, F4, F5, F7, F9; F1 cần chủ dự án đồng ý trước (sửa K5). F6, F8 làm cùng R1.
+2. [ ] Chủ dự án duyệt F1 và R1–R10. R1 (layout `focus`) quan trọng nhất.
+3. [ ] Code các mục R đã duyệt.
+4. [ ] Chốt Q7 trong `spec/README.md` (người học có đăng nhập lại không) trước khi nghĩ tới 1c.
+
 ## Tuần sau (từ 21/12/2026)
 
 Làm theo thứ tự:
@@ -10,7 +19,7 @@ Làm theo thứ tự:
 2. [x] **Duyệt 7c-2, 7c-3** (`spec/07-content-editor.md`, mục "7c-2, 7c-3", D1–D8; 23/12/2026): chia động từ và ghép câu thành bài tập ở trang Ngữ pháp, nội dung từ `dictionary/verbs/Mau-cau-theo-the.md` và `dictionary/sentences/`, lệnh `drill:import`. Thay cho 7c+ (bỏ) và 7c-2 cũ. Duyệt xong thì code.
 3. [ ] **Chạy thử 7c-2** (đã code 23/12): BE `npm run build`, restart (migration `Drills`), `npm run drill:import -- ../dictionary`; mở `/ja/grammar` từ ô "Ngữ pháp" ở trang chủ. Ổn thì deploy; trên server nhớ chạy `drill:import` sau khi pull và build.
 4. [ ] **Code 7c-3** (Ghép câu).
-5. [ ] Nhập nội dung bài 4 trở đi bằng màn soạn bài; ghi lại chỗ nào nhập còn bất tiện.
+5. [ ] Nhập nội dung bài 6 trở đi (trang thật đã có bài 1–5) bằng màn soạn bài; ghi lại chỗ nào nhập còn bất tiện.
 
 Để sau (ý tưởng lớn hơn ở [ideas.md](ideas.md): Ôn hôm nay, nút phát âm, sao lưu tự động, CI…):
 
@@ -51,26 +60,9 @@ Làm theo thứ tự:
 - [x] Chuyển cổng FE dev sang 3080.
 - [x] Viết nháp spec bảng xếp hạng (`spec/06-leaderboard.md`).
 
-### Chạy thử và dữ liệu
+### Còn lại của ngày 17/12
 
-- [ ] Khởi động lại FE, thử trọn luồng 1b với DB thật: đăng ký, đăng nhập, cánh cửa chào, đăng xuất.
-- [ ] Xoá dữ liệu test (nhân viên "Test Một", "Test Hai" và tài khoản của họ).
-- [ ] Tạo file danh sách nhân viên (để ngoài repo) rồi nạp vào DB.
-- [ ] Đăng ký tài khoản của mình và đặt quyền `admin`.
-- [ ] Deploy 1b: BE và FE lên cùng lúc; trên server nạp lời chào và danh sách nhân viên.
-
-### Duyệt spec
-
-- [ ] Bảng xếp hạng (`spec/06-leaderboard.md`): chốt L1 cách tính điểm, L2 mặc định theo tuần, L3 bảng nhỏ khi làm bài, L4 thứ tự làm.
-- [ ] Soạn bài (`spec/07-content-editor.md`, sẽ viết): chỉ admin được nhập.
-  - Nhập từ mới: gõ romaji, app tự đổi sang kana (chữ hoa ra katakana), có hỏi nhanh để học thuộc ngay khi nhập.
-  - Nhập số đếm: thứ, ngày, tháng, có ghi chú cách đọc đặc biệt (ついたち, はつか, しがつ…).
-  - Nhập mẫu câu: cấu trúc câu và chia động từ, nhập từ bài 1.
-  - Từ đã xuất bản chỉ ẩn, không xoá; id không dùng lại.
-  - Còn hỏi: mẫu câu là menu riêng hay gộp vào "Nhập từ mới".
-- [ ] Chốt thứ tự làm: bảng xếp hạng trước hay soạn bài trước.
-
-### Để sau
-
-- [ ] Cân nhắc đưa `BE/seed/minna.json` ra khỏi repo public.
-- [ ] Thêm gợi ý gần/xa cho この/その/あの ở bài 2.
+- [ ] **Xác nhận** đã làm chưa (các mục 18/12 cho thấy có thể đã xong): thử trọn luồng 1b với DB thật; nạp danh sách nhân viên; tài khoản admin; deploy 1b.
+- [x] Viết và duyệt spec soạn bài (`spec/07-content-editor.md`). Mẫu câu là menu riêng.
+- Thứ tự xếp hạng hay soạn bài trước: đã chọn soạn bài, xếp hạng tạm gác (`spec/08`).
+- Các mục khác (xoá dữ liệu test, `minna.json`, gợi ý この/その/あの, L1–L4) đã chép lên phần "Để sau" ở trên.
