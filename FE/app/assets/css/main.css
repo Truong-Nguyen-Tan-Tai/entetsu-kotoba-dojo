@@ -17,11 +17,13 @@
   --navh: 0px;
   --footh: 46px;
   --ver: light-dark(#e8452c, #ff6a4d);
-  --ok: light-dark(#178a5d, #3ccf91);
+  --ok: light-dark(#0f734b, #3ccf91);
   --okbg: light-dark(#e2f6ec, #11372a);
-  --bad: light-dark(#d33a3a, #ff6b6b);
+  --bad: light-dark(#b82a2a, #ff6b6b);
   --badbg: light-dark(#fde7e7, #3c1818);
-  --gold: light-dark(#b07d06, #f5c04a);
+  --gold: light-dark(#855c00, #f5c04a);
+  /* Vàng trong hình minh họa: sáng hơn --gold (chữ), vì hình không cần đạt tương phản của chữ */
+  --goldart: light-dark(#b07d06, #f5c04a);
   --goldbg: light-dark(#fff3d3, #3a3112);
   /* Belt colours are the belts' own, the same in both themes; the outline keeps them visible on either background. */
   --belt-white: #f7f3ea;
@@ -61,6 +63,17 @@ button,
 input {
   font: inherit;
   color: inherit
+}
+
+/* Nét 700 là đậm nhất: nét 800/900 của font hệ thống làm chữ có dấu đậm nhạt không đều (spec 09, F9) */
+b,
+strong {
+  font-weight: 700
+}
+
+/* Chữ phụ không nhỏ hơn 14px (spec 05, mục 4) */
+small {
+  font-size: 14px
 }
 
 button {
@@ -107,7 +120,7 @@ rt {
 }
 
 .brand {
-  font-weight: 800;
+  font-weight: 700;
   font-size: 20px;
   display: flex;
   align-items: center;
@@ -304,7 +317,7 @@ main {
 .sg small {
   display: block;
   font-weight: 500;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted)
 }
 
@@ -348,7 +361,7 @@ main {
   border-radius: 14px;
   background: var(--pri);
   color: var(--onpri);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 17px;
   box-shadow: 0 4px 0 var(--pri2)
 }
@@ -438,7 +451,7 @@ main {
 }
 
 .fc .hn {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--gold);
   font-weight: 700;
   min-height: 18px;
@@ -485,7 +498,7 @@ main {
 }
 
 .fc .ans {
-  font-weight: 800;
+  font-weight: 700;
   color: var(--bad);
   font-size: 16px
 }
@@ -606,7 +619,7 @@ main {
   gap: 4px;
   max-width: 130px;
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.3
 }
@@ -659,7 +672,7 @@ main {
   display: grid;
   place-items: center;
   font-size: 21px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.15;
   transform: rotate(-10deg);
   text-align: center;
@@ -750,10 +763,9 @@ main {
 
 .tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 12px;
-  overflow-x: auto;
-  padding-bottom: 2px
+  margin-bottom: 12px
 }
 
 .tab {
@@ -802,13 +814,13 @@ main {
 }
 
 .cell .r {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--pri)
 }
 
 .cell .h {
-  font-size: 12px;
+  font-size: 14px;
   color: var(--muted);
   margin-left: 3px
 }
@@ -863,7 +875,7 @@ main {
 }
 
 .legend {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin: 12px 0 0
 }
@@ -935,7 +947,7 @@ main {
 
 .tip b {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--gold)
 }
 
@@ -954,7 +966,7 @@ main {
 
 .lsec {
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   margin: 18px 0 8px;
   color: var(--muted)
 }
@@ -983,7 +995,7 @@ main {
 .les small {
   display: block;
   font-family: var(--sans);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--muted)
 }
@@ -1029,7 +1041,7 @@ main {
 .lbigr {
   font-size: clamp(52px, 12vw, 72px);
   line-height: 1.3;
-  font-weight: 800
+  font-weight: 700
 }
 
 .prog {
@@ -1145,7 +1157,7 @@ main {
 
 .ir {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--pri)
 }
 
@@ -1156,7 +1168,7 @@ main {
 }
 
 .im {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin-top: 6px;
   text-align: left;
@@ -1184,7 +1196,7 @@ main {
   background: var(--bg);
   border-radius: 10px;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--pri);
   min-height: 36px;
   display: grid;
@@ -1322,7 +1334,7 @@ b.t-g {
   background: var(--badbg);
   color: var(--bad);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 18px;
   text-align: center
 }
@@ -1339,7 +1351,7 @@ b.t-g {
 
 .done50 {
   display: inline-block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--ok);
   background: var(--okbg);
@@ -1353,7 +1365,7 @@ b.t-g {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 14px;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   margin: 6px 0 0
 }
@@ -1373,8 +1385,8 @@ b.t-g {
 
 .ttag {
   display: inline-block;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   background: var(--prisoft);
   color: var(--pri);
   border-radius: 99px;
@@ -1397,7 +1409,7 @@ b.t-g {
 
 .ttbl th {
   text-align: left;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   padding: 10px 0 4px
 }
@@ -1442,7 +1454,7 @@ b.t-g {
 }
 
 .trow span {
-  font-weight: 800;
+  font-weight: 700;
   font-size: 14px;
   min-width: 64px;
   text-align: right;
@@ -1512,6 +1524,12 @@ b.t-g {
   color: var(--ink)
 }
 
+/* Khung học được cuộn tới khi bắt đầu bài (scrollToPlay): chừa chỗ cho header dính, và hàng tab dính ở màn hẹp */
+#play,
+#vplay {
+  scroll-margin-top: calc(var(--hdh) + 16px)
+}
+
 .ptabs {
   display: none
 }
@@ -1534,7 +1552,7 @@ b.t-g {
     border: 2px solid var(--line);
     border-radius: 12px;
     background: var(--bg);
-    font-weight: 800;
+    font-weight: 700;
     font-size: 15px;
     color: var(--muted)
   }
@@ -1543,6 +1561,11 @@ b.t-g {
     border-color: var(--pri);
     background: var(--prisoft);
     color: var(--pri)
+  }
+
+  #play,
+  #vplay {
+    scroll-margin-top: calc(var(--hdh) + 64px)
   }
 
   main[data-pv=play] .board,
@@ -1564,7 +1587,7 @@ b.t-g {
   min-height: 44px;
   padding: 0 14px;
   border-radius: 12px;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 15px;
   color: var(--muted);
   text-decoration: none
@@ -1616,7 +1639,7 @@ b.t-g {
   background: var(--bg);
   color: var(--ink);
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 15px;
   cursor: pointer
 }
@@ -1782,7 +1805,7 @@ b.t-g {
   border: 2px solid var(--line);
   background: var(--bg);
   color: var(--ink);
-  font-weight: 800;
+  font-weight: 700;
   text-decoration: none
 }
 
@@ -1793,7 +1816,7 @@ b.t-g {
 
 button.back {
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer
 }
 
@@ -1882,8 +1905,8 @@ a.tile:hover {
   position: absolute;
   top: 22px;
   right: 22px;
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   padding: 3px 10px;
   border-radius: 99px;
   background: var(--goldbg);
@@ -1997,7 +2020,7 @@ a.tile:hover {
   background: var(--bg);
   color: var(--ink);
   padding: 0 12px;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 16px;
   cursor: pointer;
   max-width: 100%
@@ -2057,7 +2080,7 @@ a.tile:hover {
 
 .vbigv {
   font-size: clamp(22px, 5vw, 30px);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.35;
   padding: 14px 0
 }
@@ -2260,7 +2283,7 @@ main.auth {
 .aj {
   margin: 6px 0 0;
   font-size: 28px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .14em;
   color: var(--pri)
 }
@@ -2298,7 +2321,7 @@ main.auth {
 .steps {
   margin: 0;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--pri);
   letter-spacing: .04em
 }
@@ -2309,7 +2332,7 @@ main.auth {
   border-radius: 16px;
   background: var(--goldbg);
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.3
 }
 
@@ -2391,7 +2414,7 @@ main.auth {
   border-radius: 10px;
   background: var(--prisoft);
   color: var(--pri);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 14px
 }
 
@@ -2540,12 +2563,12 @@ main.auth {
 .belt .bt {
   display: flex;
   flex-direction: column;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.25
 }
 
 .belt .bt small {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--muted)
 }
@@ -2957,7 +2980,7 @@ main.edit.fit .ecols {
   border-radius: 14px;
   background: var(--bg);
   color: var(--muted);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 15px;
   cursor: pointer
 }
@@ -3082,7 +3105,7 @@ main.edit.fit .ecols {
 .ehsub small {
   font-weight: 600;
   color: var(--muted);
-  font-size: 13px
+  font-size: 14px
 }
 
 .klisted {
@@ -3133,7 +3156,7 @@ main.edit.fit .ecols {
   padding: 2px 8px;
   border-radius: 999px;
   border: 2px solid var(--line);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--muted)
 }
@@ -3229,7 +3252,7 @@ button.edel .ico {
 
 .emean small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500
 }
 
@@ -3247,7 +3270,7 @@ button.edel .ico {
 .eq {
   margin: 0;
   font-size: 24px;
-  font-weight: 800
+  font-weight: 700
 }
 
 .eres {
@@ -3284,7 +3307,7 @@ button.edel .ico {
 
 .eyebrow {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .08em;
@@ -3307,7 +3330,7 @@ button.edel .ico {
 
 .h2s small {
   margin-left: auto;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600
 }
 
@@ -3407,7 +3430,7 @@ button.edel .ico {
 
 .chipx .ck {
   color: var(--pri);
-  font-weight: 800
+  font-weight: 700
 }
 
 .chipx.bad small {
@@ -3482,7 +3505,7 @@ main.grammar .board {
   gap: 10px;
   flex-wrap: wrap;
   margin: 14px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted)
 }
 
@@ -3526,8 +3549,8 @@ main.grammar .board {
   border-radius: 50%;
   border: 1px solid var(--line);
   background: var(--card);
-  font-size: 13px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--muted)
 }
 
@@ -3539,14 +3562,14 @@ main.grammar .board {
 
 .step .sname small {
   display: block;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--muted)
 }
 
 .step .stag {
   flex: none;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--muted)
 }
@@ -3618,8 +3641,8 @@ main.grammar .board {
   border-radius: 50%;
   background: var(--prisoft);
   color: var(--pri);
-  font-size: 13px;
-  font-weight: 800
+  font-size: 14px;
+  font-weight: 700
 }
 
 /* Danh sách từ: ô tìm, chip lọc, cột */
@@ -3657,7 +3680,7 @@ main.grammar .board {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.3fr) 150px;
   gap: 12px;
   padding: 4px 15px;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .06em;
@@ -3674,7 +3697,7 @@ main.grammar .board {
 }
 
 .vrow .vr {
-  font-size: 13px
+  font-size: 14px
 }
 
 .vlvl {
@@ -3690,7 +3713,7 @@ main.grammar .board {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--muted)
 }
@@ -3700,7 +3723,7 @@ main.grammar .board {
   border-radius: 99px;
   background: var(--badbg);
   color: var(--bad);
-  font-size: 12px
+  font-size: 14px
 }
 
 /* Cột hẹp (đang làm bài, điện thoại): mức thuộc xuống dòng dưới nghĩa */

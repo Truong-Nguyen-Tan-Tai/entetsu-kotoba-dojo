@@ -15,11 +15,11 @@ colors:
   line: "#cfe4f3"
   line-fine: "#e0eef8"
   seal-vermilion: "#e8452c"
-  success: "#178a5d"
+  success: "#0f734b"
   success-soft: "#e2f6ec"
-  error: "#d33a3a"
+  error: "#b82a2a"
   error-soft: "#fde7e7"
-  gold: "#b07d06"
+  gold: "#855c00"
   gold-soft: "#fff3d3"
 typography:
   display:
@@ -186,7 +186,7 @@ Bảng màu xanh nước mát, điểm một chút son đỏ của con dấu. Gi
 
 **The Result Colour Rule.** Xanh lá, vàng, đỏ nói về kết quả học, không dùng để trang trí.
 
-**Lệch đã biết:** ở chế độ sáng `--ok`, `--bad`, `--gold` chưa đạt 4.5:1. Giá trị thay thế ở mục F3 của `docs/spec/09-learning-ux.md`; frontmatter ghi giá trị đang chạy, cập nhật khi đã sửa code.
+**Màu của hình minh họa:** hình SVG dùng `--goldart` (`#b07d06`, tối `#f5c04a`) thay cho `--gold`, vì `--gold` đã làm đậm để chữ đạt 4.5:1.
 
 ## Typography
 
@@ -208,9 +208,11 @@ Hai vai tách bạch: font Nhật cho chữ Nhật, font hệ thống cho tiến
 
 ### Named Rules
 
-**The Two Voices Rule.** Câu tiếng Việt không bao giờ nằm trong `.kana`; font Nhật làm vỡ dấu chồng. Chỉ bọc riêng phần kana.
+**The Two Voices Rule.** Câu tiếng Việt không bao giờ nằm trong `.kana`; font Nhật làm vỡ dấu chồng. Câu có lẫn kana thì dùng `<JpMixed>`, nó chỉ bọc riêng phần kana.
 
-**The Fourteen Rule.** Chữ phụ không nhỏ hơn 14px. CSS hiện còn nhiều chỗ 11–13px (mục F4 của `docs/spec/09-learning-ux.md`): đó là lỗi cần sửa, không phải mẫu để theo.
+**The Fourteen Rule.** Chữ phụ không nhỏ hơn 14px. Ngoại lệ duy nhất là số nhỏ ở góc ô (số phím 1–4, số lần sai).
+
+**The Seven Hundred Rule.** Nét đậm nhất là 700; nét 800 của font hệ thống làm chữ có dấu đậm nhạt không đều.
 
 ## Layout
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-25T03:51:55.549Z",
+  "generatedAt": "2026-12-25T03:57:47.940Z",
   "title": "Design System: Nihongo Dojo",
   "extensions": {
     "colorMeta": {
@@ -202,16 +202,16 @@
       "success": {
         "role": "tertiary",
         "displayName": "Xanh đúng",
-        "canonical": "#178a5d",
+        "canonical": "#0f734b",
         "tonalRamp": [
-          "#000f07",
-          "#002f1c",
-          "#085236",
-          "#0e764e",
-          "#329c6e",
-          "#6dbf95",
-          "#a5ddbe",
-          "#dbf6e7"
+          "#000f06",
+          "#022f1c",
+          "#035334",
+          "#14754d",
+          "#429a6f",
+          "#76bd97",
+          "#aadbbf",
+          "#ddf6e7"
         ]
       },
       "success-soft": {
@@ -232,16 +232,16 @@
       "error": {
         "role": "tertiary",
         "displayName": "Đỏ sai",
-        "canonical": "#d33a3a",
+        "canonical": "#b82a2a",
         "tonalRamp": [
-          "#1e0001",
-          "#4e0207",
-          "#850512",
-          "#b71822",
-          "#e24946",
-          "#fd8078",
-          "#febab3",
-          "#fee9e6"
+          "#1f0001",
+          "#4e0306",
+          "#840811",
+          "#b32425",
+          "#dd4f49",
+          "#fc8177",
+          "#fdbab3",
+          "#ffe9e6"
         ]
       },
       "error-soft": {
@@ -262,16 +262,16 @@
       "gold": {
         "role": "tertiary",
         "displayName": "Vàng nhắc",
-        "canonical": "#b07d06",
+        "canonical": "#855c00",
         "tonalRamp": [
           "#120900",
-          "#352300",
-          "#5c3f00",
-          "#815c0d",
-          "#ae7c02",
-          "#cfa355",
-          "#e9c994",
-          "#fdecd2"
+          "#352200",
+          "#5b3f07",
+          "#825b0c",
+          "#a87e33",
+          "#caa468",
+          "#e5c9a0",
+          "#faecd7"
         ]
       },
       "gold-soft": {
@@ -387,7 +387,7 @@
       "refersTo": "button-primary",
       "description": "Hành động chính, mỗi màn hình một nút.",
       "html": "<button class=\"ds-btn\">Bắt đầu học</button>",
-      "css": ".ds-btn { min-height: 52px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--pri); color: var(--onpri); font: 800 17px var(--sans); box-shadow: 0 4px 0 var(--pri2); cursor: pointer; } .ds-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--pri2); } .ds-btn:focus-visible { outline: 3px solid var(--pri); outline-offset: 2px; }"
+      "css": ".ds-btn { min-height: 52px; padding: 0 22px; border: 0; border-radius: 14px; background: var(--pri); color: var(--onpri); font: 700 17px var(--sans); box-shadow: 0 4px 0 var(--pri2); cursor: pointer; } .ds-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--pri2); } .ds-btn:focus-visible { outline: 3px solid var(--pri); outline-offset: 2px; }"
     },
     {
       "name": "Ghost Button",
@@ -395,7 +395,7 @@
       "refersTo": "button-ghost",
       "description": "Hành động phụ cạnh nút chính.",
       "html": "<button class=\"ds-ghost\">Học lại bài này</button>",
-      "css": ".ds-ghost { min-height: 52px; padding: 0 22px; border: 2px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--pri); font: 800 17px var(--sans); box-shadow: 0 4px 0 var(--line); cursor: pointer; } .ds-ghost:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--pri2); } .ds-ghost:focus-visible { outline: 3px solid var(--pri); outline-offset: 2px; }"
+      "css": ".ds-ghost { min-height: 52px; padding: 0 22px; border: 2px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--pri); font: 700 17px var(--sans); box-shadow: 0 4px 0 var(--line); cursor: pointer; } .ds-ghost:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--pri2); } .ds-ghost:focus-visible { outline: 3px solid var(--pri); outline-offset: 2px; }"
     },
     {
       "name": "Outline Button",
@@ -419,7 +419,7 @@
       "refersTo": "chip-selected",
       "description": "Lọc hoặc chọn nhiều.",
       "html": "<button class=\"ds-chip\" aria-pressed=\"true\"><span class=\"ds-chip-ck\">✓</span>Chọn nghĩa</button>",
-      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--pri); border-radius: 99px; background: var(--prisoft); color: var(--ink); font: 600 14px var(--sans); cursor: pointer; } .ds-chip-ck { color: var(--pri); font-weight: 800; } .ds-chip:focus-visible { outline: 3px solid var(--pri); outline-offset: 2px; }"
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--pri); border-radius: 99px; background: var(--prisoft); color: var(--ink); font: 600 14px var(--sans); cursor: pointer; } .ds-chip-ck { color: var(--pri); font-weight: 700; } .ds-chip:focus-visible { outline: 3px solid var(--pri); outline-offset: 2px; }"
     },
     {
       "name": "Card",
@@ -468,12 +468,17 @@
       },
       {
         "name": "The Two Voices Rule",
-        "body": "Câu tiếng Việt không bao giờ nằm trong `.kana`; font Nhật làm vỡ dấu chồng. Chỉ bọc riêng phần kana.",
+        "body": "Câu tiếng Việt không bao giờ nằm trong `.kana`; font Nhật làm vỡ dấu chồng. Câu có lẫn kana thì dùng `<JpMixed>`, nó chỉ bọc riêng phần kana.",
         "section": "typography"
       },
       {
         "name": "The Fourteen Rule",
-        "body": "Chữ phụ không nhỏ hơn 14px. CSS hiện còn nhiều chỗ 11–13px (mục F4 của `docs/spec/09-learning-ux.md`): đó là lỗi cần sửa, không phải mẫu để theo.",
+        "body": "Chữ phụ không nhỏ hơn 14px. Ngoại lệ duy nhất là số nhỏ ở góc ô (số phím 1–4, số lần sai).",
+        "section": "typography"
+      },
+      {
+        "name": "The Seven Hundred Rule",
+        "body": "Nét đậm nhất là 700; nét 800 của font hệ thống làm chữ có dấu đậm nhạt không đều.",
         "section": "typography"
       },
       {
@@ -503,6 +508,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "6c30d589341d7ccbd9ed0ac492a825e1905575a00a6491bb38ebe6743ef272ca"
+    "digest": "51bc0b24e13e834b614df9d34d391b96730f7c28ccfdc53d00c57e0adb59cebe"
   }
 }

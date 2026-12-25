@@ -10,11 +10,11 @@
             <template v-if="w.v"> · bạn {{ verb }} <s>{{ w.v }}</s></template>
             <template v-else> · bạn bỏ trống</template>
           </div>
-          <div class="l2 kana">
+          <div class="l2">
             <template v-if="help(w).conf">
-              <span class="vs kana">{{ w.k }} = {{ kana.item(w.k).r }}</span> khác <span class="vs kana">{{ w.conf }} = {{ help(w).conf!.r }}</span><br>
+              <span class="vs"><JpMixed :text="`${w.k} = ${kana.item(w.k).r}`" /></span> khác <span class="vs"><JpMixed :text="`${w.conf} = ${help(w).conf!.r}`" /></span><br>
             </template>
-            {{ help(w).text }}
+            <JpMixed :text="help(w).text" />
           </div>
         </div>
       </div>

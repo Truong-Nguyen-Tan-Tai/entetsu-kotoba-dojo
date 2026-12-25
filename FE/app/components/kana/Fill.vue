@@ -11,7 +11,7 @@
   <div class="fgrid">
     <div v-for="(it, i) in g.items" :key="it.k" class="fc" :class="cellState(it.good)">
       <span class="k kana">{{ it.k }}</span>
-      <span class="hn kana">{{ it.hint && !g.done ? 'gợi ý: ' + kana.item(it.k).other : '' }}</span>
+      <span class="hn"><JpMixed v-if="it.hint && !g.done" :text="'gợi ý: ' + kana.item(it.k).other" /></span>
       <input
         v-model="it.v" v-autofocus="i === 0" class="fi" :data-i="i" :disabled="g.done"
         autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"

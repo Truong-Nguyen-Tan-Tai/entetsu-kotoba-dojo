@@ -5,7 +5,7 @@
       v-for="t in tabs" :key="t.value" type="button" class="chipx sm" :class="{ on: ui.board === t.value }"
       :aria-pressed="ui.board === t.value" @click="setTab(t.value)"
     >
-      <span class="kana">{{ t.label }}</span><small>{{ t.n }}</small>
+      <span><JpMixed :text="t.label" /></span><small>{{ t.n }}</small>
     </button>
   </div>
   <div class="vlist">

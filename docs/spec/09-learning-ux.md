@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Trạng thái | F2–F9: **sửa được ngay** (lỗi, hoặc lệch với spec đã duyệt). F1 và R1–R10: **chờ duyệt** |
+| Trạng thái | F2, F3, F4, F5, F7, F9: **đã code** (25/12/2026), **chưa chạy thử**. F6, F8: làm cùng R1. F1 và R1–R10: **chờ duyệt** |
 | Cập nhật | 25/12/2026 (đối chiếu với code: F3, F6–F8, ghi chú R1, R2, R4, R5) |
 | Phụ thuộc | [05](05-ui.md) (màu, bố cục, U3), [08](08-public-learning.md) (K5, K6) |
 

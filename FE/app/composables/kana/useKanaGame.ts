@@ -161,6 +161,7 @@ function learnNext() {
   if (g.ph === 'intro') {
     g.ph = 'quiz'
     ui.open = false
+    scrollToPlay()
     return
   }
   if (g.ph === 'quiz') {
@@ -171,6 +172,7 @@ function learnNext() {
       g.ph = 'end'
       if (!g.les.custom) progress.data.done[g.les.id] = true
       ui.open = true
+      scrollToPlay()
     }
   }
 }

@@ -10,7 +10,7 @@
         v-for="f in forms" :key="f.value" type="button" class="chipx" :class="{ on: f.on }"
         :aria-pressed="f.on" :disabled="f.locked" @click="toggleForm(f.value)"
       >
-        <span v-if="f.on" class="ck" aria-hidden="true">✓</span><span class="kana">{{ f.label }}</span>
+        <span v-if="f.on" class="ck" aria-hidden="true">✓</span><span><JpMixed :text="f.label" /></span>
       </button>
     </div>
 

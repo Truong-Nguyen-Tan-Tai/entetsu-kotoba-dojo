@@ -39,7 +39,7 @@
 <style scoped>
 .blob{fill:var(--prisoft);opacity:.7}
 .p{fill:var(--pri)}.bg{fill:var(--bg)}.ink{fill:var(--ink)}.on{fill:var(--onpri)}
-.gd{fill:var(--gold)}.ver{fill:var(--ver)}
+.gd{fill:var(--goldart)}.ver{fill:var(--ver)}
 .sk{stroke:var(--pri);stroke-width:3}
 .ln{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .mu{stroke:var(--line)}.pl{stroke:var(--pri)}

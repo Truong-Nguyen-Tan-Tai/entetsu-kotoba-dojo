@@ -53,7 +53,7 @@
             <template v-else> · bạn bỏ trống</template>
           </template>
         </p>
-        <p class="kana">{{ kana.item(st.k).m }}</p>
+        <p><JpMixed :text="kana.item(st.k).m" /></p>
       </QuizFeedback>
     </template>
   </template>

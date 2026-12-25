@@ -6,7 +6,7 @@ Ghi theo ngày, mới nhất ở trên. Đánh dấu `[x]` khi xong; việc chư
 
 Chi tiết và nghiệm thu: `spec/09-learning-ux.md`.
 
-1. [ ] Sửa F2, F3, F4, F5, F7, F9; F1 cần chủ dự án đồng ý trước (sửa K5). F6, F8 làm cùng R1.
+1. [ ] **Chạy thử** F2, F3, F4, F5, F7, F9 (đã code 25/12), theo phần Nghiệm thu; F1 cần chủ dự án đồng ý trước (sửa K5). F6, F8 làm cùng R1.
 2. [ ] Chủ dự án duyệt F1 và R1–R10. R1 (layout `focus`) quan trọng nhất.
 3. [ ] Code các mục R đã duyệt.
 4. [ ] Chốt Q7 trong `spec/README.md` (người học có đăng nhập lại không) trước khi nghĩ tới 1c.

@@ -5,11 +5,11 @@
       <div v-for="k in g.les.chars" :key="k" class="ic">
         <div class="ik kana">{{ k }}</div>
         <div class="ir">{{ kana.item(k).r }} <span class="kana">· {{ kana.item(k).other }}</span></div>
-        <div class="im kana">{{ kana.item(k).m }}</div>
+        <div class="im"><JpMixed :text="kana.item(k).m" /></div>
       </div>
     </div>
     <div v-for="t in tips" :key="t.c" class="tip warn" style="margin-top:12px">
-      <b>Dễ nhầm: <span class="kana">{{ split(t.c) }}</span></b><span class="kana">{{ t.t }}</span>
+      <b>Dễ nhầm: <span class="kana">{{ split(t.c) }}</span></b><span><JpMixed :text="t.t" /></span>
     </div>
     <div class="btns">
       <button id="lgo" v-autofocus class="btn" @click="advance">Bắt đầu nhận diện · {{ g.q.length }} câu (Enter)</button>
@@ -37,7 +37,7 @@
         <span class="kana" style="font-weight:700;font-size:20px">{{ it.k }}</span> đọc là <b>{{ kana.item(it.k).r }}</b>
         <template v-if="!k2r && !timedOut"> · còn <span class="kana">{{ g.pick }}</span> đọc là {{ kana.item(g.pick!).r }}</template>
       </p>
-      <p class="kana">{{ kana.item(it.k).m }}</p>
+      <p><JpMixed :text="kana.item(it.k).m" /></p>
     </QuizFeedback>
   </template>
 

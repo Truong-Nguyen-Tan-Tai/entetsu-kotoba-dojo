@@ -275,13 +275,17 @@ function next() {
   const g = game.value
   if (g.m !== 'run') return
   const st = g.steps[g.i]!
-  if (st.t === 'intro') ui.open = false
+  if (st.t === 'intro') {
+    ui.open = false
+    scrollToPlay()
+  }
   else if (st.t === 'match') { if (st.got.length < st.ws.length) return }
   else if (st.ans === undefined) return
   g.i++
   if (g.i < g.steps.length) return
   g.m = 'end'
   ui.open = true
+  scrollToPlay()
   if (g.kind === 'learn' && g.les !== null) progress.data.vdone[groupKey(g.les)] = true
   if (g.kind === 'test') {
     const vals = Object.values(g.res)

@@ -94,10 +94,10 @@
 <style scoped>
 .blob{fill:var(--prisoft);opacity:.7}
 .p{fill:var(--pri)}.ps{fill:var(--prisoft)}.bg{fill:var(--bg)}.ink{fill:var(--ink)}.on{fill:var(--onpri)}
-.gd{fill:var(--gold)}.ver{fill:var(--ver)}
+.gd{fill:var(--goldart)}.ver{fill:var(--ver)}
 .sk{stroke:var(--pri);stroke-width:3}
 .ln{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.okl{stroke:var(--ok)}.mu{stroke:var(--line)}.gdl{stroke:var(--gold)}
+.okl{stroke:var(--ok)}.mu{stroke:var(--line)}.gdl{stroke:var(--goldart)}
 </style>
 
 <script setup lang="ts">

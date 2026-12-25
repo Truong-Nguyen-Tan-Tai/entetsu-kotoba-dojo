@@ -35,7 +35,7 @@
             Đáp án: {{ w.reading }}<template v-if="w.answer"> · bạn trả lời <s>{{ w.answer }}</s></template>
             <span class="sub"> ({{ w.style }}{{ w.to ? ', hết giờ' : '' }})</span>
           </div>
-          <div class="l2 kana">{{ w.tip }}</div>
+          <div class="l2"><JpMixed :text="w.tip" /></div>
         </div>
       </div>
     </div>
