@@ -13,8 +13,11 @@ export function useKanaLearnView(props: { g: LearnGame }) {
   const k2r = computed(() => it.value.dir === 'k2r')
   const wrong = computed(() => !!props.g.pick && props.g.pick !== it.value.k)
   const timedOut = computed(() => props.g.pick === TIMED_OUT)
+  const gaveUp = computed(() => props.g.pick === GAVE_UP)
   const next = computed(() => kg.nextLesson())
-  const progressLabel = computed(() => `Luyện tập ${Math.min(props.g.qi + 1, props.g.q.length)}/${props.g.q.length}`)
+  const progressCount = computed(() => `${Math.min(props.g.qi + 1, props.g.q.length)}/${props.g.q.length}`)
+  const progressLabel = computed(() => `Luyện tập ${progressCount.value}`)
+  const started = computed(() => props.g.qi > 0 || !!props.g.pick)
   const timerKey = computed(() => `l${props.g.uid}_${props.g.qi}`)
   const cardState = computed(() => (props.g.pick ? (wrong.value ? 'bad' : 'ok') : ''))
   const optionLabel = (v: string) => (k2r.value ? kana.item(v).r : v)
@@ -23,7 +26,7 @@ export function useKanaLearnView(props: { g: LearnGame }) {
   const asked = computed(() => new Set(props.g.q.map(x => x.k)).size)
   const missed = computed(() => props.g.miss.size)
   return {
-    kana, tips, it, options, k2r, wrong, timedOut, next, progressLabel, timerKey, cardState, optionLabel, split, asked,
+    kana, tips, it, options, k2r, wrong, timedOut, gaveUp, next, progressLabel, progressCount, started, timerKey, cardState, optionLabel, split, asked,
     resultTitle: computed(() => (missed.value && missed.value >= asked.value ? 'Chưa ổn rồi…' : 'Xong bài!')),
     resultLine: computed(() => (!missed.value
       ? 'Không sai câu nào.'
@@ -31,7 +34,7 @@ export function useKanaLearnView(props: { g: LearnGame }) {
         ? `Sai cả ${asked.value} chữ. Học lại từ đầu nhé.`
         : `Sai ${missed.value} / ${asked.value} chữ. Ôn lại ${missed.value} chữ này nhé.`)),
     limitMs: progress.limitMs,
-    pick: kg.learnPick, advance: kg.learnNext, learnById: kg.learnById, toMenu: kg.toMenu,
+    pick: kg.learnPick, giveUp: () => kg.learnPick(GAVE_UP), advance: kg.learnNext, learnById: kg.learnById, toMenu: kg.toMenu,
   }
 }
 
@@ -58,8 +61,9 @@ export function useKanaMatchView(props: { g: MatchGame }) {
   const kg = useKanaGame()
   const kana = useKana()
   const progress = useProgress()
-  const dotState = (i: number) => (i < props.g.b ? 'on' : i === props.g.b ? 'cur' : '')
-  return { kana, dotState, limitMs: progress.limitMs, matchClick: kg.matchClick, reveal: kg.reveal, toMenu: kg.toMenu }
+  const count = computed(() => `${Math.min(props.g.b + 1, props.g.bs.length)}/${props.g.bs.length}`)
+  const started = computed(() => props.g.b > 0 || props.g.got.length > 0 || props.g.errs.size > 0)
+  return { kana, count, started, limitMs: progress.limitMs, matchClick: kg.matchClick, reveal: kg.reveal, toMenu: kg.toMenu }
 }
 
 /** Score header after a fill or match round. */

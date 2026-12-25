@@ -28,7 +28,7 @@ Tạm gác: quyết định D5 (bắt buộc đăng nhập), D6 (đăng ký theo
 | K2 | Khi bật: **chỉ admin đăng nhập được**. Người khác đăng nhập nhận lỗi như sai mật khẩu (`401 INVALID_CREDENTIALS`), đăng ký nhận `403 REGISTER_CLOSED`. Phiên đăng nhập cũ của người học vẫn dùng được tới khi họ đăng xuất (không hại gì) | Có |
 | K3 | Đường dẫn mới: `/admin` (trang chủ soạn bài: 3 ô Nhập từ mới, Nhập số đếm, Nhập mẫu câu), `/admin/words` (Nhập từ mới, thay `/ja/edit/words`), `/admin/login` (đăng nhập). Chưa đăng nhập mà vào `/admin…` thì sang `/admin/login`; đăng nhập không phải admin thì về trang chủ | Có |
 | K4 | Trang chủ của người học **bỏ hàng "Soạn bài"**. Không có link nào tới `/admin` trên giao diện người học: chủ dự án tự gõ địa chỉ | Có |
-| K5 | Header khi **chưa đăng nhập**: chỉ logo, không có nút tài khoản. Khi admin đã đăng nhập: nút tài khoản như hiện tại, menu có thêm **"Soạn bài"** (tới `/admin`) | Có |
+| K5 | Header khi **chưa đăng nhập**: logo, không có nút tài khoản; máy tính có thêm icon Cài đặt (F1 ở 09, duyệt 25/12/2026; trước đó là chỉ logo). Khi admin đã đăng nhập: nút tài khoản như hiện tại, menu có thêm **"Soạn bài"** (tới `/admin`) | Có |
 | K6 | Cửa chào: chưa đăng nhập thì **không hiện** (cửa chào gọi tên từng người, chủ dự án sẽ chỉnh lại sau). Trang Cài đặt vẫn mở: giao diện sáng/tối, bật/tắt cửa; phần thông tin tài khoản chỉ hiện khi đăng nhập | Có |
 | K7 | `/login`, `/register` khi bật: chuyển về trang chủ (trang vẫn còn trong code) | Có |
 
@@ -51,7 +51,7 @@ Tạm gác: quyết định D5 (bắt buộc đăng nhập), D6 (đăng ký theo
 
 ## Lưu ý: đường vào Cài đặt
 
-K5 bỏ nút tài khoản khi chưa đăng nhập, mà 05 đã bỏ menu trên máy tính. Hai quyết định cộng lại làm người học dùng máy tính **không còn đường vào Cài đặt** từ trang chủ (chỉ còn một link nhỏ trong trang luyện chữ cái). Cách sửa: F1 ở [09](09-learning-ux.md).
+K5 bỏ nút tài khoản khi chưa đăng nhập, mà 05 đã bỏ menu trên máy tính. Hai quyết định cộng lại từng làm người học dùng máy tính **không còn đường vào Cài đặt** từ trang chủ. Đã sửa bằng icon Cài đặt ở góc phải header, từ 768px (F1 ở [09](09-learning-ux.md), 25/12/2026). Điện thoại vẫn vào từ thanh menu dưới.
 
 ## Nghiệm thu
 

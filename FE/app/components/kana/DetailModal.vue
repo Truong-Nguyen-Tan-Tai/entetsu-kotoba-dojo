@@ -8,7 +8,7 @@
           <span class="pill">{{ otherName }} <span class="kana">{{ item.other }}</span></span>
         </div>
         <div class="tip"><b>Mẹo nhớ</b><span><JpMixed :text="item.m" /></span></div>
-        <div v-for="t in tips" :key="t.c" class="tip warn">
+        <div v-for="t in tips" :key="t.c" class="tip">
           <b>Dễ nhầm: <span class="kana">{{ split(t.c) }}</span></b><span><JpMixed :text="t.t" /></span>
         </div>
         <div style="margin:0 0 6px">

@@ -1,13 +1,13 @@
 <template>
   <KanaTestResult v-if="g.done" :g="g" />
   <template v-else>
-    <QuizProgress :label="`Đã kiểm tra ${doneN}/${g.n} chữ`" :fraction="doneN / g.n" @stop="toMenu" />
+    <QuizProgress :label="`Đã kiểm tra ${doneN}/${g.n} chữ`" :fraction="doneN / g.n" :count="`${doneN}/${g.n}`" :started="doneN > 0" @stop="toMenu" />
     <QuizTimerBar :tkey="`t${g.uid}_${g.i}`" :ms="timerMs" />
 
     <template v-if="st.t === 'match'">
-      <p class="sub" style="margin:0 0 10px;font-weight:700;color:var(--ink)"><span class="ttag">{{ styles.match }}</span>Ghép chữ với cách đọc</p>
+      <p class="ask"><span class="ttag">{{ styles.match }}</span>Ghép chữ với cách đọc</p>
       <QuizMatchGrid
-        :left="st.L" :right="st.R" :got="st.got" :sel-left="g.sl" :sel-right="g.sr" :wrong="g.wr"
+        :left="st.L" :right="st.R" :got="st.got" :sel-left="g.sl" :sel-right="g.sr" :wrong="g.wr" :missed="st.left"
         left-class="kana" right-class="lat" @pick="match"
       >
         <template #left="{ value }">{{ value }}</template>
@@ -19,7 +19,7 @@
     </template>
 
     <template v-else>
-      <p class="sub" style="margin:0 0 10px;font-weight:700;color:var(--ink)">
+      <p class="ask">
         <span class="ttag">{{ styles[st.t] }}</span>{{ prompt }}
       </p>
       <div class="lcard" :class="cardState">
@@ -44,15 +44,15 @@
       >
         <template #default="{ value }">{{ optionLabel(value) }}</template>
       </QuizOptions>
+      <div v-if="st.t === 'choose' && !(st.ans !== undefined && !st.ok)" class="btns pin">
+        <button class="btn ghost" type="button" :disabled="st.ans !== undefined" @click="answer('')">Không biết</button>
+      </div>
 
       <QuizFeedback v-if="st.ans !== undefined && !st.ok" :title="st.timeout ? 'Hết giờ' : 'Chưa đúng'" next="Câu tiếp (Enter)" @next="next">
         <p>
           <span class="kana" style="font-weight:700;font-size:20px">{{ st.k }}</span> đọc là <b>{{ kana.item(st.k).r }}</b>
-          <template v-if="st.t === 'type' && !st.timeout">
-            <template v-if="st.ans"> · bạn gõ <s>{{ st.ans }}</s></template>
-            <template v-else> · bạn bỏ trống</template>
-          </template>
         </p>
+        <p v-if="st.t === 'type' && st.ans" class="typed">Bạn gõ: <b>{{ st.ans }}</b></p>
         <p><JpMixed :text="kana.item(st.k).m" /></p>
       </QuizFeedback>
     </template>

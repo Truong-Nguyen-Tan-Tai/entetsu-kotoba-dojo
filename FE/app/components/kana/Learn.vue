@@ -1,6 +1,6 @@
 <template>
   <template v-if="g.ph === 'intro'">
-    <QuizProgress :label="`Giới thiệu ${g.les.chars.length} chữ mới`" :fraction="0" @stop="toMenu" />
+    <QuizProgress :label="`Giới thiệu ${g.les.chars.length} chữ mới`" :fraction="0" :started="false" @stop="toMenu" />
     <div class="igrid">
       <div v-for="k in g.les.chars" :key="k" class="ic">
         <div class="ik kana">{{ k }}</div>
@@ -8,18 +8,18 @@
         <div class="im"><JpMixed :text="kana.item(k).m" /></div>
       </div>
     </div>
-    <div v-for="t in tips" :key="t.c" class="tip warn" style="margin-top:12px">
+    <div v-for="t in tips" :key="t.c" class="tip" style="margin-top:12px">
       <b>Dễ nhầm: <span class="kana">{{ split(t.c) }}</span></b><span><JpMixed :text="t.t" /></span>
     </div>
-    <div class="btns">
+    <div class="btns pin">
       <button id="lgo" v-autofocus class="btn" @click="advance">Bắt đầu nhận diện · {{ g.q.length }} câu (Enter)</button>
     </div>
   </template>
 
   <template v-else-if="g.ph === 'quiz'">
-    <QuizProgress :label="progressLabel" :fraction="g.qi / g.q.length" @stop="toMenu" />
+    <QuizProgress :label="progressLabel" :fraction="g.qi / g.q.length" :count="progressCount" :started="started" @stop="toMenu" />
     <QuizTimerBar :tkey="timerKey" :ms="limitMs()" />
-    <p class="sub" style="margin:0 0 8px;font-weight:700;color:var(--ink)">
+    <p class="ask">
       {{ k2r ? 'Chữ này đọc là gì?' : 'Chọn chữ đọc là:' }}<span v-if="it.rev" class="sub"> (ôn bài cũ)</span>
     </p>
     <div class="lcard" :class="cardState">
@@ -32,10 +32,13 @@
     >
       <template #default="{ value }">{{ optionLabel(value) }}</template>
     </QuizOptions>
+    <div v-if="!wrong" class="btns pin">
+      <button class="btn ghost" type="button" :disabled="!!g.pick" @click="giveUp">Không biết</button>
+    </div>
     <QuizFeedback v-if="wrong" :title="timedOut ? 'Hết giờ' : 'Chưa đúng'" next="Tiếp tục (Enter)" @next="advance">
       <p>
         <span class="kana" style="font-weight:700;font-size:20px">{{ it.k }}</span> đọc là <b>{{ kana.item(it.k).r }}</b>
-        <template v-if="!k2r && !timedOut"> · còn <span class="kana">{{ g.pick }}</span> đọc là {{ kana.item(g.pick!).r }}</template>
+        <template v-if="!k2r && !timedOut && !gaveUp"> · còn <span class="kana">{{ g.pick }}</span> đọc là {{ kana.item(g.pick!).r }}</template>
       </p>
       <p><JpMixed :text="kana.item(it.k).m" /></p>
     </QuizFeedback>
@@ -67,7 +70,7 @@ import type { LearnGame } from '~/composables/kana/useKanaGame'
 
 const props = defineProps<{ g: LearnGame }>()
 const {
-  kana, tips, it, options, k2r, wrong, timedOut, next, progressLabel, timerKey, cardState, optionLabel, split, asked, resultTitle, resultLine,
-  limitMs, pick, advance, learnById, toMenu,
+  kana, tips, it, options, k2r, wrong, timedOut, gaveUp, next, progressLabel, progressCount, started, timerKey, cardState, optionLabel, split, asked, resultTitle, resultLine,
+  limitMs, pick, giveUp, advance, learnById, toMenu,
 } = useKanaLearnView(props)
 </script>

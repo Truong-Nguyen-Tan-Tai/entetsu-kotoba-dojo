@@ -12,8 +12,9 @@ export function useVocabPage() {
   const timer = useQuestionTimer()
 
   progress.data.sec = 'vocab'
-  // The home tiles open this page on a given mode (?mode=learn | test).
-  const mode = useRoute().query.mode
+  // The home screen opens this page on a given mode (?mode=learn | test) or lesson (?lesson=3).
+  const { mode, lesson } = useRoute().query
+  if (lesson && +lesson !== vg.lessonNo.value) vg.setLesson(+lesson)
   if (mode === 'learn' || mode === 'match' || mode === 'test') vg.ui.mode = mode
   watch(vg.timerSpec, spec => timer.apply(spec), { immediate: true })
 
@@ -193,12 +194,14 @@ export function useVocabStepView(props: { g: VocabRun }) {
 
   const st = computed(() => props.g.steps[props.g.i]!)
   const total = computed(() => props.g.steps.length)
+  const count = computed(() => `${Math.min(props.g.i + 1, total.value)}/${total.value}`)
+  const started = computed(() => Object.keys(props.g.res).length > 0)
   const title = computed(() => {
     const g = props.g
     const name = g.kind === 'learn'
       ? (g.les !== null ? `${minna.lessonName(vg.lessonNo.value)} · Nhóm ${g.les + 1}: ${vg.groups.value[g.les]}` : 'Tự chọn')
       : g.kind === 'match' ? 'Ghép cặp' : 'Kiểm tra từ vựng'
-    return `${name} · ${Math.min(g.i + 1, total.value)}/${total.value}`
+    return `${name} · ${count.value}`
   })
   const timerMs = computed(() => progress.limitMs() * (st.value.t === 'match' ? 3 : 1))
   const prompt = computed(() => {
@@ -216,7 +219,7 @@ export function useVocabStepView(props: { g: VocabRun }) {
     if (canonRomaji(typed.value)) vg.answer(typed.value)
   }
   return {
-    st, total, title, timerMs, prompt, cardState, typed, submit,
+    st, total, title, count, started, timerMs, prompt, cardState, typed, submit,
     kinds: KIND,
     word: minna.word,
     options: vg.options,
@@ -236,18 +239,28 @@ export function useVocabEnd(props: { g: VocabRun }) {
   const wrong = computed(() => vg.wrongIds(props.g))
   const next = computed(() => (props.g.kind === 'learn' && props.g.les !== null ? vg.nextGroup() : -1))
   const best = computed(() => progress.data.vtests[vg.lessonNo.value])
+  /** Groups done in the lesson, shown after learning one of them. */
+  const lesson = computed(() => (props.g.kind !== 'learn' || props.g.les === null
+    ? null
+    : {
+        name: minna.lessonLabel(vg.lessonNo.value),
+        done: vg.groups.value.filter((_, i) => vg.groupDone(i)).length,
+        total: vg.groups.value.length,
+      }))
   const title = computed(() => {
     if (props.g.kind === 'test') return (props.g.rec ? 'Kết quả tốt nhất! ' : '') + pct.value + '%'
-    return props.g.kind === 'match' ? 'Xong lượt ghép' : 'Xong bài!'
+    if (props.g.kind === 'match') return 'Xong lượt ghép'
+    return props.g.les !== null ? `Xong nhóm ${props.g.les + 1}!` : 'Xong bài!'
   })
   return {
-    ok, pct, wrong, next, best, title,
+    ok, pct, wrong, next, best, title, lesson,
     /** Words answered in the run (the result's colour compares the wrong ones to these). */
     answered: computed(() => answers.value.length),
     /** A test of 80% or more stamps ごうかく. */
     stamp: computed(() => (props.g.kind === 'test' && pct.value >= 80 ? 'goukaku' as const : undefined)),
     word: minna.word,
-    nextName: computed(() => vg.groups.value[next.value]),
+    /** The next group's name and size: `Quốc gia (10 từ)`. */
+    nextName: computed(() => (next.value < 0 ? '' : `${vg.groups.value[next.value]} (${vg.groupIds(next.value).length} từ)`)),
     startLearn: vg.startLearn, startTest: vg.startTest, startMatch: vg.startMatch, toMenu: vg.toMenu,
   }
 }

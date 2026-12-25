@@ -32,6 +32,8 @@ const props = defineProps<{
   selRight: T | null
   /** The wrong pair just tried, shown shaking. */
   wrong: [T, T] | null
+  /** Pairs left when the time ran out: shown faded, not green. */
+  missed?: T[]
   leftClass?: string
   rightClass?: string
 }>()

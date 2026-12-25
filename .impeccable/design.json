@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-25T03:57:47.940Z",
+  "generatedAt": "2026-12-25T07:18:19.557Z",
   "title": "Design System: Nihongo Dojo",
   "extensions": {
     "colorMeta": {
@@ -508,6 +508,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "51bc0b24e13e834b614df9d34d391b96730f7c28ccfdc53d00c57e0adb59cebe"
+    "digest": "aff03a9b34270f25d5955adf20ec94d70bad5e8cdca50a7a0e6216e754daf6ce"
   }
 }

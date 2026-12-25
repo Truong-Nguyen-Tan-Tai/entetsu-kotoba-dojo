@@ -6,10 +6,11 @@ Ghi theo ngày, mới nhất ở trên. Đánh dấu `[x]` khi xong; việc chư
 
 Chi tiết và nghiệm thu: `spec/09-learning-ux.md`.
 
-1. [ ] **Chạy thử** F2, F3, F4, F5, F7, F9 (đã code 25/12), theo phần Nghiệm thu; F1 cần chủ dự án đồng ý trước (sửa K5). F6, F8 làm cùng R1.
-2. [ ] Chủ dự án duyệt F1 và R1–R10. R1 (layout `focus`) quan trọng nhất.
-3. [ ] Code các mục R đã duyệt.
-4. [ ] Chốt Q7 trong `spec/README.md` (người học có đăng nhập lại không) trước khi nghĩ tới 1c.
+1. [x] **Chạy thử** F2, F3, F4, F5, F7, F9 (25/12).
+2. [x] Duyệt F1 và R1 (25/12).
+3. [ ] **Chạy thử** F1, R1, F6, F8, R6–R8 và trang chủ, màn làm bài, kết quả theo design mới (đã code 25/12), theo phần Nghiệm thu. Bàn phím ảo phải thử trên điện thoại thật.
+4. [ ] Duyệt R2–R5, R9, phần còn lại của R10.
+5. [ ] Chốt Q7 trong `spec/README.md` (người học có đăng nhập lại không) trước khi nghĩ tới 1c.
 
 ## Tuần sau (từ 21/12/2026)
 

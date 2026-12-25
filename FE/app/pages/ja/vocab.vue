@@ -1,5 +1,5 @@
 <template>
-  <main v-if="ready" class="vocab" :data-pv="ui.pane" :data-run="running || undefined">
+  <main v-if="ready" class="vocab" :data-pv="ui.pane" :data-run="running || undefined" :data-focus="running || undefined">
     <PageHead to="/" :label="backLabel" :back="back"><VocabStats /></PageHead>
     <PaneTabs v-model="ui.pane" play-label="Học" board-label="Danh sách từ" />
     <section id="vplay" class="play" :class="playClass" aria-label="Học từ vựng">
@@ -9,6 +9,7 @@
     </section>
     <section class="box board" aria-label="Danh sách từ vựng">
       <VocabBoard />
+      <div class="btns pin toquiz"><button class="btn" type="button" @click="ui.pane = 'play'">Quay lại bài</button></div>
     </section>
   </main>
   <main v-else>

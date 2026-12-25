@@ -19,7 +19,7 @@ Tài liệu thiết kế của app. Đây là file đọc đầu tiên. Trạng 
 | [06-leaderboard.md](06-leaderboard.md) | Bảng xếp hạng | Tạm gác |
 | [07-content-editor.md](07-content-editor.md) | Soạn bài, chia động từ, ghép câu | 7c-2 chờ chạy thử, 7c-3 chưa code |
 | [08-public-learning.md](08-public-learning.md) | Học không cần đăng nhập, `/admin` | Đã code, đang bật |
-| [09-learning-ux.md](09-learning-ux.md) | Rà soát giao diện phần học và màu: lỗi cần sửa, đề xuất | F2–F5, F7, F9: đã code, chưa chạy thử. F6, F8 làm cùng R1. F1, R: chờ duyệt |
+| [09-learning-ux.md](09-learning-ux.md) | Rà soát giao diện phần học và màu: lỗi cần sửa, đề xuất | F2–F5, F7, F9: xong. F1, F6, F8, R1, R6–R8 và design mới: đã code, chưa chạy thử. R2–R5, R9, R10: chờ duyệt |
 
 Ngoài thư mục này: `todo.md` (việc đang làm), `ideas.md` (ý tưởng chưa lên lịch).
 

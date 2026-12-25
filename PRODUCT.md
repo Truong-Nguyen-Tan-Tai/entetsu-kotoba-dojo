@@ -44,7 +44,7 @@ Học từ vựng đi theo từng bài Minna no Nihongo, kèm mẹo nhớ và gi
 
 **Chưa quyết định, không tự làm:**
 
-- F1 và R1–R10 trong `docs/spec/09-learning-ux.md`: **chờ duyệt**. F2–F9 là lỗi, sửa được ngay.
+- R2–R5, R9 và phần còn lại của R10 trong `docs/spec/09-learning-ux.md`: **chờ duyệt**. F1–F9, R1, R6–R8 đã duyệt.
 - Người học có đăng nhập lại hay không. Bảng xếp hạng và thách đấu tạm gác vì cần tài khoản người học.
 
 ## Brand Commitments

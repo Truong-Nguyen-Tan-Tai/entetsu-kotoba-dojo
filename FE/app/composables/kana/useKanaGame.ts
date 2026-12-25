@@ -11,6 +11,8 @@ export const TEST_STYLE_LABELS: Record<TestStyle, string> = { match: 'Ghép cặ
 
 /** A pick of '__to' means the question timed out. */
 export const TIMED_OUT = '__to'
+/** The `pick` of a lesson question answered with "Không biết": counted as wrong. */
+export const GAVE_UP = '__no'
 
 export interface LearnQuestion { k: string, dir: Direction, rev?: boolean, again?: boolean }
 export interface LearnGame {
@@ -268,7 +270,14 @@ function matchClick(side: 'l' | 'r', k: string) {
       progress.recordKana(l, true)
       g.score += 10 * (g.peek ? 0.5 : 1)
     }
-    if (g.got.length >= g.bs[g.b]!.length) matchAdvance(g)
+    if (g.got.length >= g.bs[g.b]!.length) {
+      // Leaves the last pair on screen long enough to turn green (spec 09, R6).
+      const b = g.b
+      setTimeout(() => {
+        const h = game.value
+        if (h.m === 'match' && h.uid === g.uid && h.b === b && !h.done) matchAdvance(h)
+      }, 350)
+    }
   } else {
     if (!g.errs.has(l)) {
       g.errs.add(l)
@@ -362,7 +371,7 @@ function testAnswer(v: string) {
   } else {
     ok = v === st.k
     st.ans = v
-    testMark(g, st.k, ok, 'choose', ok ? '' : st.dir === 'k2r' ? kana.item(v).r : v)
+    testMark(g, st.k, ok, 'choose', ok || !v ? '' : st.dir === 'k2r' ? kana.item(v).r : v)
   }
   st.ok = ok
   if (ok) {
@@ -461,7 +470,7 @@ const timerSpec = computed<TimerSpec | null>(() => {
   if (g.m === 'fill' && !g.done) {
     return { key: `f${g.uid}`, ms: ms * g.items.length, running: true, onExpire: () => { g.to = true; grade() } }
   }
-  if (g.m === 'match' && !g.done) return { key: `m${g.uid}_${g.b}`, ms: ms * 3, running: true, onExpire: matchTimeout }
+  if (g.m === 'match' && !g.done) return { key: `m${g.uid}_${g.b}`, ms: ms * 3, running: g.got.length < g.bs[g.b]!.length, onExpire: matchTimeout }
   return null
 })
 

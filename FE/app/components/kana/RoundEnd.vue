@@ -6,10 +6,9 @@
         <span class="k kana">{{ w.k }}</span>
         <div>
           <div class="l1">
-            Đáp án: {{ kana.item(w.k).r }}
-            <template v-if="w.v"> · bạn {{ verb }} <s>{{ w.v }}</s></template>
-            <template v-else> · bạn bỏ trống</template>
+            Đáp án: <b class="c-bad">{{ kana.item(w.k).r }}</b>
           </div>
+          <div class="typed">{{ w.v ? `Bạn ${verb}: ${w.v}` : 'Bạn bỏ trống' }}</div>
           <div class="l2">
             <template v-if="help(w).conf">
               <span class="vs"><JpMixed :text="`${w.k} = ${kana.item(w.k).r}`" /></span> khác <span class="vs"><JpMixed :text="`${w.conf} = ${help(w).conf!.r}`" /></span><br>

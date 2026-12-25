@@ -1,7 +1,7 @@
 <template>
-  <QuizProgress :label="title" :fraction="fraction" @stop="toMenu" />
+  <QuizProgress :label="title" :fraction="fraction" :count="count" :started="started" @stop="toMenu" />
 
-  <p class="sub" style="margin:0 0 10px;font-weight:700;color:var(--ink)">
+  <p class="ask">
     <span class="ttag">{{ st.t === 'type' ? 'Gõ romaji' : 'Chọn đáp án' }}</span>{{ prompt }}
   </p>
 
@@ -28,12 +28,15 @@
   >
     <template #default="{ value }">{{ value }}</template>
   </QuizOptions>
+  <div v-if="st.t === 'choose' && !(answered && !st.ok)" class="btns pin">
+    <button class="btn ghost" type="button" :disabled="answered" @click="giveUp">Không biết</button>
+  </div>
 
   <QuizFeedback v-if="answered && !st.ok" title="Chưa đúng" next="Tiếp tục (Enter)" @next="next">
     <p>
       <span class="kana" style="font-weight:700;font-size:20px">{{ right }}</span>
-      <template v-if="st.t === 'type' && st.ans"> · bạn gõ <s class="kana">{{ st.ans }}</s></template>
     </p>
+    <p v-if="st.t === 'type' && st.ans" class="typed">Bạn gõ: <b class="kana">{{ st.ans }}</b></p>
     <p class="grule">{{ rule }}</p>
   </QuizFeedback>
 </template>
@@ -43,7 +46,7 @@ import type { ConjRun } from '~/composables/grammar/useGrammarGame'
 
 const props = defineProps<{ g: ConjRun }>()
 const {
-  st, verb, answered, typed, preview, submit, title, fraction, groupName, prompt, cardState, right, rule, options,
+  st, verb, answered, typed, preview, submit, title, count, started, fraction, groupName, prompt, cardState, right, rule, options,
   answer, next, toMenu, giveUp,
 } = useConjStepView(props)
 </script>

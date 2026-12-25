@@ -9,6 +9,8 @@
   --ink: light-dark(#0f2537, #e8f3fb);
   --muted: light-dark(#4f6678, #9fb6c8);
   --line: light-dark(#cfe4f3, #24405a);
+  /* Viền của thứ bấm hoặc gõ được, ≥ 3:1 với nền (spec 09, R7); thẻ thông tin dùng --line */
+  --edge: light-dark(#64879f, #5b7f9b);
   --pri: light-dark(#0369a1, #7cc8f5);
   --pri2: light-dark(#075985, #3d8fc4);
   --prisoft: light-dark(#d4ecfb, #1b3a55);
@@ -19,12 +21,12 @@
   --ver: light-dark(#e8452c, #ff6a4d);
   --ok: light-dark(#0f734b, #3ccf91);
   --okbg: light-dark(#e2f6ec, #11372a);
-  --bad: light-dark(#b82a2a, #ff6b6b);
+  --bad: light-dark(#b82a2a, #ff8a8a);
   --badbg: light-dark(#fde7e7, #3c1818);
   --gold: light-dark(#855c00, #f5c04a);
   /* Vàng trong hình minh họa: sáng hơn --gold (chữ), vì hình không cần đạt tương phản của chữ */
   --goldart: light-dark(#b07d06, #f5c04a);
-  --goldbg: light-dark(#fff3d3, #3a3112);
+  --goldbg: light-dark(#fff3d3, #33280f);
   /* Belt colours are the belts' own, the same in both themes; the outline keeps them visible on either background. */
   --belt-white: #f7f3ea;
   --belt-brown: #7b4a2a;
@@ -35,7 +37,34 @@
   --card: light-dark(#ffffff, #10202f);
   --cell: light-dark(#f3f9fe, #0c1926);
   --line2: light-dark(#e0eef8, #1b3148);
-  --rcard: 18px
+  --rcard: 18px;
+  /* Tranh con đường ở trang chủ (design/README.md mục 3). Nút số bài có viền sáng để tách khỏi đồi ở chế độ tối */
+  --scene-sky: light-dark(#cdeafb, #17324c);
+  --scene-sky-text: light-dark(#2f4a5e, #bcd3e4);
+  --scene-sun: light-dark(#ffffff, #fff3d3);
+  --scene-mountain: light-dark(#9fd0ec, #28506f);
+  --scene-snow: light-dark(#ffffff, #cfe4f3);
+  --scene-hill-back: light-dark(#5fa9d3, #1f4460);
+  --scene-hill: light-dark(#0369a1, #0e2c45);
+  --scene-bush: light-dark(#064b74, #0a2032);
+  --scene-trail: light-dark(#3d93c6, #2f6285);
+  --scene-node: light-dark(#e6f4fd, #1b3a55);
+  --scene-node-text: light-dark(#0369a1, #cfe9fb);
+  --scene-node-edge: light-dark(#ffffff, #7cc8f5);
+  --scene-label: #ffffff;
+  --scene-progress-off: light-dark(#ffffff, #24405a);
+  --scene-podium: #ffd978;
+  --scene-podium2: #f5c04a;
+  /* Icon bốn việc ở trang chủ: giống nhau ở hai chế độ; không dùng đỏ và xanh lá (nghĩa là sai, đúng) */
+  --tile-paper: #ffffff;
+  --tile-ink: #0f2537;
+  --tile-vocab: #0369a1;
+  --tile-vocab2: #7cc8f5;
+  --tile-homework: #7cc8f5;
+  --tile-homework2: #9fb6c8;
+  --tile-kana: #f5c04a;
+  --tile-grammar: #87429b;
+  --tile-grammar2: #ecd5f3
 }
 
 :root[data-theme=light] {
@@ -374,8 +403,8 @@ main {
 .btn.ghost {
   background: var(--bg);
   color: var(--pri);
-  border: 2px solid var(--line);
-  box-shadow: 0 4px 0 var(--line)
+  border: 2px solid var(--edge);
+  box-shadow: none
 }
 
 .btn.sm {
@@ -413,19 +442,6 @@ main {
   color: var(--ink)
 }
 
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-bottom: 14px
-}
-
-.top .t {
-  font-weight: 700
-}
-
 .fgrid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
@@ -461,7 +477,7 @@ main {
 .fi {
   width: 100%;
   min-height: 44px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--edge);
   border-radius: 10px;
   text-align: center;
   font-size: 18px;
@@ -483,24 +499,18 @@ main {
 
 .fc.bad {
   border-color: var(--bad);
-  background: var(--badbg)
+  background: var(--card)
 }
 
-.fc.ok .fi,
-.fc.bad .fi {
+.fc.ok .fi {
   background: transparent;
   border-color: transparent
-}
-
-.fc.bad .fi {
-  text-decoration: line-through;
-  color: var(--bad)
 }
 
 .fc .ans {
   font-weight: 700;
   color: var(--bad);
-  font-size: 16px
+  font-size: 20px
 }
 
 .mgrid {
@@ -517,10 +527,10 @@ main {
 
 .mb {
   min-height: 62px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--edge);
   border-bottom-width: 5px;
-  border-radius: 16px;
-  background: var(--bg);
+  border-radius: 18px;
+  background: var(--card);
   font-size: 28px;
   font-weight: 700
 }
@@ -536,8 +546,27 @@ main {
   color: var(--pri)
 }
 
+/* Ghép đúng: xanh rõ khoảng 0,3 giây rồi mờ (spec 09, R6) */
 .mb.got {
-  opacity: .3;
+  border-color: var(--ok);
+  background: var(--okbg);
+  color: var(--ok);
+  opacity: .5;
+  cursor: default;
+  animation: paired .5s
+}
+
+@keyframes paired {
+
+  0%,
+  60% {
+    opacity: 1
+  }
+}
+
+/* Hết giờ mà chưa ghép */
+.mb.miss {
+  opacity: .5;
   cursor: default
 }
 
@@ -564,26 +593,6 @@ main {
   }
 }
 
-.dots {
-  display: flex;
-  gap: 6px
-}
-
-.dots i {
-  width: 28px;
-  height: 8px;
-  border-radius: 99px;
-  background: var(--line)
-}
-
-.dots i.on {
-  background: var(--ok)
-}
-
-.dots i.cur {
-  background: var(--pri)
-}
-
 .res {
   background: var(--bg);
   border: 2px solid var(--line);
@@ -591,9 +600,21 @@ main {
   padding: 18px;
   margin-bottom: 16px;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 18px;
-  align-items: center
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 18px;
+  align-items: center;
+  text-align: center
+}
+
+/* Samurai và con dấu cạnh nhau ở trên, chữ ở dưới (design/, màn 11) */
+.res>*,
+.cheer>span {
+  grid-column: 1/-1
+}
+
+.res>.stamp {
+  order: -1;
+  grid-column: 2
 }
 
 /* Màu khung kết quả theo số câu sai: 0 xanh lá, 1–2 vàng, từ 3 đỏ (useResultStamp) */
@@ -612,14 +633,10 @@ main {
   background: var(--badbg)
 }
 
-/* Hình người cổ vũ bên phải khung kết quả */
+/* Hình người cổ vũ và câu của họ xếp thẳng vào lưới của .res */
 .cheer {
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  max-width: 130px;
-  text-align: center;
-  font-size: 14px;
+  display: contents;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.3
 }
@@ -647,10 +664,13 @@ main {
   color: var(--bad)
 }
 
-/* Hình samurai (public/mascot/*.svg) bên phải khung kết quả */
+/* Hình samurai (public/mascot/*.svg) */
 .sam {
-  width: 96px;
-  height: 96px
+  order: -2;
+  grid-column: 1;
+  justify-self: end;
+  width: 120px;
+  height: 120px
 }
 
 .rt-ok .sam {
@@ -664,14 +684,14 @@ main {
 }
 
 .stamp {
-  width: 120px;
-  height: 120px;
+  width: 96px;
+  height: 96px;
   border-radius: 50%;
   border: 5px double var(--ver);
   color: var(--ver);
   display: grid;
   place-items: center;
-  font-size: 21px;
+  font-size: 17px;
   font-weight: 700;
   line-height: 1.15;
   transform: rotate(-10deg);
@@ -699,6 +719,7 @@ main {
 
 .res .nums {
   display: flex;
+  justify-content: center;
   gap: 14px;
   flex-wrap: wrap;
   font-weight: 700
@@ -711,19 +732,16 @@ main {
 .wl {
   display: flex;
   flex-direction: column;
-  gap: 10px;
   margin-top: 6px
 }
 
 .wi {
-  background: var(--bg);
-  border-radius: 16px;
-  padding: 12px 14px;
+  padding: 12px 0;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: minmax(88px, auto) minmax(0, 1fr);
   gap: 14px;
   align-items: center;
-  border-left: 5px solid var(--bad)
+  border-top: 1px solid var(--line)
 }
 
 .wi .k {
@@ -737,8 +755,14 @@ main {
   font-weight: 700
 }
 
-.wi .l1 s {
-  color: var(--bad)
+/* Chữ người học đã gõ hoặc chọn khi sai (spec 09, R6): không gạch ngang */
+.typed {
+  font-size: 16px;
+  line-height: 1.35
+}
+
+.fb p.typed {
+  font-size: 16px
 }
 
 .wi .l2 {
@@ -951,14 +975,6 @@ main {
   color: var(--gold)
 }
 
-.tip.warn {
-  background: var(--badbg)
-}
-
-.tip.warn b {
-  color: var(--bad)
-}
-
 .seg.three,
 .seg.four {
   grid-template-columns: repeat(2, minmax(0, 1fr))
@@ -1015,12 +1031,12 @@ main {
 }
 
 .lcard {
-  background: var(--bg);
+  background: var(--card);
   border-radius: 22px;
   padding: 18px;
   text-align: center;
   margin-bottom: 14px;
-  border: 3px solid transparent
+  border: 2px solid var(--line)
 }
 
 .lcard.ok {
@@ -1050,7 +1066,7 @@ main {
   gap: 10px;
   font-weight: 700;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 16px;
   margin-bottom: 14px
 }
 
@@ -1058,14 +1074,14 @@ main {
   flex: 1;
   height: 12px;
   border-radius: 99px;
-  background: var(--line);
+  background: var(--prisoft);
   overflow: hidden
 }
 
 .track i {
   display: block;
   height: 100%;
-  background: var(--ok);
+  background: var(--pri);
   transition: width .3s
 }
 
@@ -1078,10 +1094,10 @@ main {
 .opt {
   position: relative;
   min-height: 70px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--edge);
   border-bottom-width: 5px;
-  border-radius: 16px;
-  background: var(--bg);
+  border-radius: 18px;
+  background: var(--card);
   font-size: 28px;
   font-weight: 700
 }
@@ -1114,7 +1130,7 @@ main {
 }
 
 .opt.dim {
-  opacity: .4
+  opacity: .5
 }
 
 .fb {
@@ -1463,7 +1479,7 @@ b.t-g {
 
 .tbar {
   flex: 1;
-  height: 14px;
+  height: 8px;
   border-radius: 99px;
   background: var(--line);
   overflow: hidden
@@ -1473,7 +1489,7 @@ b.t-g {
   display: block;
   height: 100%;
   border-radius: 99px;
-  background: var(--ok);
+  background: var(--edge);
   transition: width .2s linear
 }
 
@@ -2199,16 +2215,6 @@ a.tile:hover {
     font-size: 16px
   }
 
-  .res {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    text-align: center
-  }
-
-  .res .nums {
-    justify-content: center
-  }
-
   .seg,
   .seg.three,
   .seg.four {
@@ -2364,7 +2370,7 @@ main.auth {
   width: 100%;
   min-height: 50px;
   padding: 0 14px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--edge);
   border-radius: 14px;
   background: var(--soft);
   font-size: 17px;
@@ -2959,7 +2965,7 @@ main.edit.fit .ecols {
   flex: 1;
   min-height: 50px;
   padding: 0 14px;
-  border: 2px solid var(--line);
+  border: 2px solid var(--edge);
   border-radius: 14px;
   background: var(--soft);
   color: var(--ink);
@@ -3314,10 +3320,6 @@ button.edel .ico {
   color: var(--muted)
 }
 
-.eyebrow.acc {
-  color: var(--pri)
-}
-
 .h2s {
   display: flex;
   align-items: center;
@@ -3384,7 +3386,7 @@ button.edel .ico {
   min-height: 44px;
   margin-top: 10px;
   padding: 0 16px;
-  border: 1px solid var(--line);
+  border: 2px solid var(--edge);
   border-radius: 12px;
   background: transparent;
   font-weight: 600;
@@ -3741,49 +3743,410 @@ main.grammar .board {
   }
 }
 
-/* --- Trang chủ --- */
-.hrow {
+/* --- Trang chủ (spec 05 mục 3, spec 09 mục 4b): khung bài đang học với con đường, bốn việc, từ của ngày --- */
+main.home {
+  max-width: 1148px;
+  padding-top: 24px
+}
+
+.hero {
+  overflow: hidden;
+  border-radius: 28px;
+  background: var(--scene-sky)
+}
+
+.heroc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 20px 14px
+}
+
+.heroc p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--scene-sky-text)
+}
+
+.heroc .hgreet {
+  font-size: 16px
+}
+
+.heroc h1 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  text-wrap: balance
+}
+
+.hinfo {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  gap: 16px;
-  margin-top: 20px
+  gap: inherit
 }
 
-.hcont {
-  display: grid;
-  gap: 10px;
-  align-content: start
+/* Đổi bài: chữ cũ trượt ra trái, chữ mới trượt vào từ phải */
+.hslide-enter-active,
+.hslide-leave-active {
+  transition: transform .2s ease-out, opacity .2s ease-out
 }
 
-.hcont .sub {
-  margin: 0
+.hslide-enter-from {
+  opacity: 0;
+  transform: translateX(28px)
 }
 
-.hcont .btn.vgo {
-  justify-content: center;
-  margin-top: 6px
+.hslide-leave-to {
+  opacity: 0;
+  transform: translateX(-28px)
 }
 
-.hday .hword {
-  margin: 4px 0 2px;
-  font-size: 30px;
-  font-weight: 700;
+.heroc .segs i:not(.on) {
+  background: var(--scene-progress-off)
+}
+
+.heroc .btn {
+  align-self: stretch;
+  margin-top: 6px;
+  padding: 11px 20px 13px;
+  font-size: 19px;
   line-height: 1.3
 }
 
-.hmean {
-  margin: 0;
-  font-weight: 600
+.scene {
+  position: relative
 }
 
-@media(max-width:767px) {
-  .hrow {
-    grid-template-columns: 1fr
+.trail {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none
+}
+
+.trail li,
+.runner {
+  position: absolute;
+  left: var(--px);
+  top: var(--py);
+  transform: translate(-50%, -50%)
+}
+
+/* Samurai trên bục vàng, trượt tới bài vừa chọn (useLessonTrail) */
+.runner {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none
+}
+
+.spot {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font: inherit
+}
+
+.spotn {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 2px solid var(--scene-node-edge);
+  border-radius: 50%;
+  background: var(--scene-node);
+  color: var(--scene-node-text);
+  font-size: 17px;
+  font-weight: 700
+}
+
+.spot:hover .spotn {
+  background: var(--card);
+  border-color: var(--gold)
+}
+
+.trail .done .spotn {
+  background: var(--ok);
+  color: var(--onpri)
+}
+
+.trail .done .spot:hover .spotn {
+  background: var(--ok)
+}
+
+/* Bục vàng che chỗ này */
+.trail .now .spotn {
+  visibility: hidden
+}
+
+.runner img {
+  position: absolute;
+  bottom: calc(100% - 9px);
+  width: 60px;
+  height: 60px;
+  /* Viền sáng: thân áo sẫm không chìm vào đồi */
+  filter: drop-shadow(0 0 1px var(--scene-node-edge)) drop-shadow(0 0 1px var(--scene-node-edge))
+}
+
+.podium {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--scene-podium);
+  box-shadow: 0 3px 0 var(--scene-podium2);
+  color: var(--tile-ink);
+  font-size: 17px;
+  font-weight: 700
+}
+
+.spotl {
+  display: none
+}
+
+.stagenav {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  border-radius: 14px;
+  background: var(--card);
+  font-size: 15px;
+  font-weight: 700
+}
+
+.stagenav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--pri)
+}
+
+.stagenav button:disabled {
+  opacity: .35
+}
+
+.stagenav .fwd .ico {
+  transform: scaleX(-1)
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform .15s, border-color .15s
+}
+
+.choice:hover {
+  border-color: var(--pri);
+  transform: translateY(-2px)
+}
+
+.choice svg {
+  flex: none
+}
+
+.choice strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.3
+}
+
+.choice small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--muted)
+}
+
+.hday {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+  margin-top: 16px
+}
+
+.hday h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted)
+}
+
+.hday p {
+  margin: 0
+}
+
+.hday .hword {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.4
+}
+
+.hday .muted {
+  color: var(--muted)
+}
+
+.hday a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--pri)
+}
+
+@media(max-width:599px) {
+  .hday h2,
+  .hday .hword {
+    flex-basis: 100%
+  }
+
+  .hday a {
+    margin-left: auto
+  }
+}
+
+@media(min-width:600px) {
+  .heroc {
+    gap: 12px;
+    padding: 32px 32px 12px
+  }
+
+  .heroc h1 {
+    font-size: 36px;
+    line-height: 1.15
+  }
+
+  .heroc p {
+    font-size: 16px
+  }
+
+  .heroc .hgreet {
+    font-size: 18px
+  }
+
+  .heroc .btn,
+  .heroc .segs {
+    align-self: flex-start;
+    width: min(320px, 100%)
+  }
+
+  .trail li,
+  .runner {
+    left: var(--x);
+    top: var(--y)
+  }
+
+  .spotn,
+  .podium {
+    width: 50px;
+    height: 50px
+  }
+
+  .runner img {
+    bottom: calc(100% - 12px);
+    width: 104px;
+    height: 104px
+  }
+
+  /* Tên bài dưới nút, tối đa hai dòng */
+  .trail li:not(.now) .spotl {
+    position: absolute;
+    top: calc(100% + 1px);
+    display: -webkit-box;
+    overflow: hidden;
+    width: 124px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    color: var(--scene-label);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center
+  }
+
+  /* Nút đầu sát mép dưới: chỉ đủ chỗ một dòng */
+  .trail li:first-child:not(.now) .spotl {
+    top: 100%;
+    width: 164px;
+    -webkit-line-clamp: 1
+  }
+
+  .choices {
+    gap: 16px;
+    margin-top: 24px
+  }
+
+  .choice {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 16px
+  }
+
+  .choice strong {
+    font-size: 17px
+  }
+
+  .hday {
+    margin-top: 24px;
+    padding: 16px 24px
+  }
+
+  .hday a {
+    margin-left: auto
+  }
+}
+
+@media(min-width:960px) {
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+    align-items: end
+  }
+
+  .heroc {
+    align-self: center;
+    padding: 32px 16px 32px 40px
+  }
+
+  .heroc h1 {
+    font-size: 40px
+  }
+
+  .choices {
+    grid-template-columns: repeat(4, minmax(0, 1fr))
   }
 }
 
 @media(prefers-reduced-motion:reduce) {
-  a.tile:hover {
+  a.tile:hover,
+  .choice:hover {
     transform: none
   }
 }
@@ -3817,4 +4180,257 @@ main.grammar .board {
 .grule {
   margin-top: 6px;
   font-weight: 600
+}
+
+/* --- Nút Cài đặt ở header khi chưa đăng nhập (spec 09, F1); điện thoại đã có ở thanh menu dưới --- */
+.setbtn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--muted)
+}
+
+.setbtn:hover {
+  background: var(--soft);
+  color: var(--ink)
+}
+
+@media(max-width:767px) {
+  .setbtn {
+    display: none
+  }
+}
+
+/* Dòng hỏi trên thẻ câu hỏi */
+.ask {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--muted)
+}
+
+/* --- Kết quả một nhóm từ: số từ đúng, tiến độ của bài, nút hai dòng (design/, màn 11) --- */
+.rsum {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700
+}
+
+.lesprog p {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 8px
+}
+
+.lesprog p span {
+  flex: none;
+  color: var(--muted)
+}
+
+.segs {
+  display: flex;
+  gap: 6px
+}
+
+.segs i {
+  flex: 1;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--prisoft)
+}
+
+.segs i.on {
+  background: var(--pri)
+}
+
+.btns .bstack {
+  flex-basis: 100%;
+  margin-bottom: 4px;
+  padding: 11px 20px 13px;
+  line-height: 1.3
+}
+
+.bstack small {
+  display: block;
+  font-size: 15px;
+  font-weight: 500
+}
+
+/* --- Đang làm bài (spec 09, R1 và 4b): main[data-focus]. Chỉ còn hàng ✕ · tiến độ, câu hỏi, và nút
+   chính ghim ở đáy (.pin). Từ 960px có thêm cột bảng chữ/danh sách từ --- */
+:root:has(main[data-focus]) {
+  --hdh: 0px;
+  --navh: 0px;
+  --footh: 0px
+}
+
+:root:has(main[data-focus]) .appbar,
+:root:has(main[data-focus]) .foot,
+main[data-focus] .phead,
+main[data-focus] .ptabs,
+.toquiz {
+  display: none
+}
+
+.askt {
+  font-size: 20px;
+  margin: 0
+}
+
+.pcount {
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums
+}
+
+.pstop {
+  order: -1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-left: -11px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--muted)
+}
+
+.pstop:hover {
+  background: var(--soft);
+  color: var(--ink)
+}
+
+main[data-focus] .play {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none
+}
+
+main[data-focus] #play,
+main[data-focus] #vplay {
+  scroll-margin-top: 0
+}
+
+main[data-focus] .lcard {
+  border-radius: 24px
+}
+
+main[data-focus] .pin {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  margin-top: 0;
+  padding: 12px 0 max(16px, env(safe-area-inset-bottom));
+  background: var(--bg)
+}
+
+main[data-focus] .pin .fb {
+  margin-top: 0
+}
+
+main[data-focus] .pin .btns {
+  margin-top: 12px
+}
+
+@media(min-width:960px) {
+  main[data-focus] {
+    position: relative;
+    max-width: 1100px;
+    padding: 84px 24px 16px
+  }
+
+  /* Hàng tiến độ trải trên cả hai cột */
+  main[data-focus] .prog {
+    position: absolute;
+    top: 16px;
+    left: 24px;
+    right: 24px;
+    margin: 0
+  }
+
+  main[data-focus] .opt {
+    min-height: 84px
+  }
+}
+
+/* Laptop thấp (khoảng 720px): thu gọn để khung giải thích không che đáp án */
+@media(min-width:960px) and (max-height:800px) {
+  main[data-focus] .opt {
+    min-height: 70px
+  }
+
+  main[data-focus] .lcard {
+    padding: 6px 12px
+  }
+
+  main[data-focus] .lbig {
+    font-size: 100px
+  }
+}
+
+/* Màn hình cao thì ô đáp án và thẻ câu hỏi rộng rãi hơn; màn thấp (375×667) giữ cỡ gọn để khỏi cuộn */
+@media(max-width:959px) and (min-height:740px) {
+  main[data-focus] .opt {
+    min-height: 78px
+  }
+
+  main[data-focus] .mb {
+    min-height: 72px
+  }
+}
+
+@media(max-width:959px) {
+  :root:has(main[data-focus]) body {
+    padding-bottom: 0
+  }
+
+  main[data-focus] {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding: 0
+  }
+
+  main[data-focus][data-pv=play] .play,
+  main[data-focus][data-pv=board] .board {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 0;
+    background: none
+  }
+
+  main[data-focus][data-pv=board] .board {
+    padding-top: 16px
+  }
+
+  main[data-focus] .prog {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    min-height: 52px;
+    margin: 0 0 8px;
+    background: var(--bg)
+  }
+
+  main[data-focus] .lcard {
+    padding: 6px 12px
+  }
+
+  main[data-focus] .pin {
+    margin-top: auto
+  }
+
+  main[data-focus] .toquiz {
+    display: flex
+  }
 }

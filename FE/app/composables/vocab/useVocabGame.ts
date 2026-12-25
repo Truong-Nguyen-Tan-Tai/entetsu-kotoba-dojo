@@ -78,6 +78,11 @@ function toggleTestMatch() {
 
 const groupKey = (i: number) => lessonNo.value + '-' + i
 const groupDone = (i: number) => !!progress.data.vdone[groupKey(i)]
+/** Every group of a lesson has been learned. */
+const lessonDone = (no: number) => {
+  const gs = minna.lessons[no]?.groups ?? []
+  return gs.length > 0 && gs.every((_, i) => !!progress.data.vdone[no + '-' + i])
+}
 const groupIds = (i: number) => ids.value.filter(id => minna.word(id).l === i)
 const nextGroup = () => groups.value.findIndex((_, i) => !groupDone(i))
 
@@ -208,8 +213,9 @@ function answer(v: string | number) {
   if (g.m !== 'run') return
   const st = g.steps[g.i]
   if (!st || (st.t !== 'choose' && st.t !== 'type') || st.ans !== undefined || st.to) return
-  const ok = st.t === 'type' ? canonRomaji(String(v)) === canonRomaji(minna.word(st.w).r) : +v === st.w
-  st.ans = st.t === 'type' ? String(v) : +v
+  // '' is "Không biết"; it must not be read as the word with id 0.
+  const ok = st.t === 'type' ? canonRomaji(String(v)) === canonRomaji(minna.word(st.w).r) : v !== '' && +v === st.w
+  st.ans = st.t === 'type' || v === '' ? String(v) : +v
   st.ok = ok
   mark(g, st.w, ok)
   if (!ok) requeue(g, st)
@@ -327,7 +333,7 @@ export function useVocabGame() {
     /** Loading state of the vocabulary; the section is usable only when 'ready'. */
     contentStatus: computed(() => minna.status),
     reloadContent: minna.load,
-    lessonNo, ids, groups, groupDone, groupIds, nextGroup, setLesson, toggleType, toggleTestMatch,
+    lessonNo, ids, groups, groupDone, lessonDone, groupIds, nextGroup, setLesson, toggleType, toggleTestMatch,
     startLearn, startMatch, startTest, options, answer, match, next, wrongIds, toMenu, reveal,
     /** Resets the section when the learner leaves it. */
     leave: toMenu,

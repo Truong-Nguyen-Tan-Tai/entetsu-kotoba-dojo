@@ -1,4 +1,4 @@
-export type TileArt = 'vocab' | 'homework' | 'kana' | 'challenge' | 'grammar' | 'hira' | 'kata' | 'editWords' | 'editCount' | 'editPattern'
+export type TileArt = 'challenge' | 'hira' | 'kata' | 'editWords' | 'editCount' | 'editPattern'
 
 export interface Tile {
   key: string
@@ -9,17 +9,23 @@ export interface Tile {
   to: string | null
 }
 
-/** The four choices on the home screen (docs/spec/05-ui.md, section 3). The editor is at /admin (spec 08). */
-export function useHome() {
-  const tiles: Tile[] = [
-    { key: 'learn', title: 'Ôn từ mới', text: 'Học từ vựng Minna theo từng nhóm nhỏ', art: 'vocab', to: '/ja/vocab?mode=learn' },
-    { key: 'test', title: 'Làm bài tập về nhà', text: 'Chọn bài Minna rồi làm bài kiểm tra từ vựng', art: 'homework', to: '/ja/vocab?mode=test' },
-    { key: 'kana', title: 'Học bảng chữ cái', text: 'Luyện Hiragana và Katakana', art: 'kana', to: '/ja/kana' },
-    // 'Thách đấu' (art 'challenge') comes back with the leaderboard (spec 06); until then this spot is Ngữ pháp (spec 07, D2).
-    { key: 'grammar', title: 'Ngữ pháp', text: 'Chia động từ, mẫu câu theo thể', art: 'grammar', to: '/ja/grammar' },
-  ]
-  return { tiles }
+export interface Choice {
+  icon: 'vocab' | 'homework' | 'kana' | 'grammar'
+  title: string
+  text: string
+  to: string
 }
+
+/**
+ * The four choices on the home screen (docs/spec/05-ui.md, section 3). "Thách đấu" (HomeArt 'challenge')
+ * comes back with the leaderboard (spec 06); until then its spot is Ngữ pháp (spec 07, D2).
+ */
+const CHOICES: Choice[] = [
+  { icon: 'vocab', title: 'Ôn từ mới', text: 'Từ vựng theo từng nhóm nhỏ', to: '/ja/vocab?mode=learn' },
+  { icon: 'homework', title: 'Làm bài tập về nhà', text: 'Kiểm tra từ vựng của một bài', to: '/ja/vocab?mode=test' },
+  { icon: 'kana', title: 'Học bảng chữ cái', text: 'Hiragana và Katakana', to: '/ja/kana' },
+  { icon: 'grammar', title: 'Ngữ pháp', text: 'Chia động từ, mẫu câu theo thể', to: '/ja/grammar' },
+]
 
 /** `Chào buổi sáng`, by the hour on the learner's clock. */
 function partOfDay(h: number) {
@@ -34,14 +40,13 @@ function dayHash(day: string) {
 }
 
 /**
- * The home screen (spec 05, sections 3 and 5): greeting, the four tiles, "Tiếp tục bài đang học" and
- * "Từ của ngày". The two cards need the vocabulary, so they show only once it has loaded.
+ * The home screen (spec 05, sections 3 and 5): greeting, the lesson being learned with its next step, the
+ * four choices and "Từ của ngày". What needs the vocabulary shows only once it has loaded.
  */
 export function useHomePage() {
   const auth = useAuth()
   const minna = useMinna()
   const vg = useVocabGame()
-  const progress = useProgress()
 
   /** `Chào buổi sáng, anh Tài` (the nickname when they set one); without a signed-in user, no name. */
   const greeting = computed(() => {
@@ -50,15 +55,27 @@ export function useHomePage() {
   })
   const ready = computed(() => minna.status === 'ready' && vg.ids.value.length > 0)
 
-  const groupsDone = computed(() => vg.groups.value.filter((_, i) => vg.groupDone(i)).length)
-  const known = computed(() => vg.ids.value.filter(i => progress.vocabCount(i) >= GOAL).length)
-  const lesson = computed(() => ({
-    title: minna.lessonLabel(vg.lessonNo.value),
-    line: `${groupsDone.value}/${vg.groups.value.length} nhóm đã học · ${known.value}/${vg.ids.value.length} từ đã thuộc`,
-    width: `${vg.groups.value.length ? Math.round(groupsDone.value / vg.groups.value.length * 100) : 0}%`,
-    action: vg.groups.value.length && groupsDone.value === vg.groups.value.length ? 'Kiểm tra cả bài →' : 'Học tiếp →',
-    to: vg.groups.value.length && groupsDone.value === vg.groups.value.length ? '/ja/vocab?mode=test' : '/ja/vocab?mode=learn',
-  }))
+  const next = computed(() => vg.nextGroup())
+  const lesson = computed(() => {
+    const no = vg.lessonNo.value
+    const total = vg.groups.value.length
+    const done = vg.groups.value.filter((_, i) => vg.groupDone(i)).length
+    const line = `đã học ${done} trên ${total} nhóm`
+    return {
+      no,
+      title: minna.lessons[no]?.title ?? '',
+      line: minna.lessons[no]?.kind === 'topic' ? `Chủ đề, ${line}` : `Bài ${no}, ${line}`,
+      done, total,
+      action: next.value < 0 ? 'Kiểm tra cả bài' : 'Vào học',
+      next: next.value < 0 ? `${vg.ids.value.length} từ` : `Nhóm ${next.value + 1}: ${vg.groups.value[next.value]} (${vg.groupIds(next.value).length} từ)`,
+    }
+  })
+  /** Starts the next group, or the lesson's test once every group is done, and opens the vocab page on it. */
+  function resume() {
+    if (next.value < 0) vg.startTest()
+    else vg.startLearn(next.value)
+    return navigateTo('/ja/vocab')
+  }
 
   // Word of the day: from textbook lessons only (not topics such as "Số đếm"), the same word all day.
   const wordOfDay = computed(() => {
@@ -66,9 +83,9 @@ export function useHomePage() {
     if (!pool.length) return null
     const day = new Date().toLocaleDateString('sv-SE')
     const w = pool[dayHash(day) % pool.length]!
-    return { markup: w.m, meaning: w.vi, romaji: w.r, lesson: minna.lessonName(w.b) }
+    return { markup: w.m, meaning: w.vi, romaji: w.r, lesson: minna.lessonName(w.b).toLowerCase(), to: `/ja/vocab?lesson=${w.b}` }
   })
-  return { tiles: useHome().tiles, greeting, ready, lesson, wordOfDay }
+  return { choices: CHOICES, greeting, ready, lesson, resume, wordOfDay }
 }
 
 /** The editor's home at /admin (docs/spec/07-content-editor.md, 08-public-learning.md K3). */

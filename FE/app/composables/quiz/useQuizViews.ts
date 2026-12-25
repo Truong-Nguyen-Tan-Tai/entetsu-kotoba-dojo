@@ -17,8 +17,9 @@ export function useQuizOptions<T>(props: { correct: T, picked?: T | string | nul
 }
 
 /** State of each button in a two-column match grid. */
-export function useMatchGrid<T>(props: { got: T[], selLeft: T | null, selRight: T | null, wrong: [T, T] | null }) {
+export function useMatchGrid<T>(props: { got: T[], selLeft: T | null, selRight: T | null, wrong: [T, T] | null, missed?: T[] }) {
   function stateOf(side: 'l' | 'r', k: T) {
+    if (props.missed?.includes(k)) return 'miss'
     if (props.got.includes(k)) return 'got'
     if (props.wrong?.[side === 'l' ? 0 : 1] === k) return 'bad'
     return (side === 'l' ? props.selLeft : props.selRight) === k ? 'sel' : ''

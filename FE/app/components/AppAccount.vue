@@ -14,6 +14,7 @@
       </button>
     </div>
   </div>
+  <NuxtLink v-else to="/settings" class="setbtn" aria-label="Cài đặt" title="Cài đặt"><AppIcon name="settings" /></NuxtLink>
 </template>
 
 <script setup lang="ts">

@@ -116,6 +116,7 @@ export function useConjStepView(props: { g: ConjRun }) {
   const verb = computed(() => drills.verb(st.value.v))
   const total = computed(() => props.g.steps.length)
   const answered = computed(() => st.value.ans !== undefined)
+  const count = computed(() => `${Math.min(props.g.i + 1, total.value)}/${total.value}`)
 
   const typed = ref('')
   watch(() => props.g.i, () => { typed.value = '' })
@@ -126,7 +127,9 @@ export function useConjStepView(props: { g: ConjRun }) {
   }
   return {
     st, verb, answered, typed, preview, submit,
-    title: computed(() => `Chia động từ · ${Math.min(props.g.i + 1, total.value)}/${total.value}`),
+    count,
+    started: computed(() => props.g.i > 0 || answered.value),
+    title: computed(() => `Chia động từ · ${count.value}`),
     fraction: computed(() => props.g.i / total.value),
     groupName: computed(() => GROUP_NAME[verb.value.group]),
     prompt: computed(() => `Thể ${FORM_NAME[st.value.f]} là gì?`),

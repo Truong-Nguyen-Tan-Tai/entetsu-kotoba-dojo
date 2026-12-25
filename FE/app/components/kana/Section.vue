@@ -1,5 +1,5 @@
 <template>
-  <main :data-pv="ui.pane" :data-run="running || undefined">
+  <main :data-pv="ui.pane" :data-run="running || undefined" :data-focus="focus || undefined">
     <PageHead to="/ja/kana" :label="backLabel" :back="back"><KanaStats /></PageHead>
     <PaneTabs v-model="ui.pane" play-label="Luyện tập" board-label="Bảng chữ cái" />
     <section id="play" class="box play" :aria-label="`Luyện ${name}`">
@@ -11,6 +11,7 @@
     </section>
     <section class="box board" :aria-label="`Bảng chữ ${name}`">
       <KanaBoard />
+      <div class="btns pin toquiz"><button class="btn" type="button" @click="ui.pane = 'play'">Quay lại bài</button></div>
     </section>
   </main>
   <KanaDetailModal />
@@ -18,5 +19,5 @@
 
 <script setup lang="ts">
 /** The kana section (practice pane and chart) for the script its page chose. */
-const { game, ui, name, running, backLabel, back } = useKanaSection()
+const { game, ui, name, running, focus, backLabel, back } = useKanaSection()
 </script>

@@ -25,6 +25,9 @@ interface Countdown {
 const current = shallowRef<Countdown | null>(null)
 const now = ref(Date.now())
 let interval: ReturnType<typeof setInterval> | undefined
+/** While held (a dialog is open), no countdown runs; `heldKey` is the one to resume. */
+let held = false
+let heldKey: string | null = null
 
 function clearTick() {
   clearInterval(interval)
@@ -54,7 +57,8 @@ function arm(key: string, ms: number, onExpire: () => void) {
   }
   if (!c || c.key !== key) {
     now.value = Date.now()
-    current.value = { key, t0: now.value, ms, onExpire, stop: null }
+    current.value = { key, t0: now.value, ms, onExpire, stop: held ? now.value : null }
+    if (held) heldKey = key
   }
   if (current.value!.stop === null && !interval) interval = setInterval(tick, 200)
   tick()
@@ -65,7 +69,30 @@ function freeze(key: string) {
   if (c && c.key === key && c.stop === null) current.value = { ...c, stop: Date.now() }
 }
 
+function hold() {
+  held = true
+  const c = current.value
+  if (!c || c.stop !== null) return
+  heldKey = c.key
+  freeze(c.key)
+  clearTick()
+}
+
+/** Resumes the held countdown with the time it had left. */
+function release() {
+  held = false
+  const c = current.value
+  if (c && c.key === heldKey && c.stop !== null) {
+    now.value = Date.now()
+    current.value = { ...c, t0: c.t0 + now.value - c.stop, stop: null }
+    if (!interval) interval = setInterval(tick, 200)
+  }
+  heldKey = null
+}
+
 function reset() {
+  held = false
+  heldKey = null
   current.value = null
   clearTick()
 }
@@ -77,7 +104,7 @@ export function useQuestionTimer() {
       if (spec.running) arm(spec.key, spec.ms, spec.onExpire)
       else freeze(spec.key)
     },
-    reset,
+    reset, hold, release,
     /** What the bar for `key` should show; `ms` is the full time when it has not started. */
     view(key: string, ms: number) {
       const c = current.value

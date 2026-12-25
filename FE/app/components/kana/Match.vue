@@ -4,11 +4,8 @@
     <KanaRoundEnd :g="g" />
   </template>
   <template v-else>
-    <div class="top">
-      <span class="t">Ghép chữ với cách đọc</span>
-      <div class="dots"><i v-for="(_, i) in g.bs" :key="i" :class="dotState(i)" /></div>
-      <button class="btn ghost sm" @click="toMenu">Dừng</button>
-    </div>
+    <QuizProgress :label="`Lượt ${count}`" :fraction="g.b / g.bs.length" :count="count" :started="started" @stop="toMenu" />
+    <p class="ask">Ghép chữ với cách đọc</p>
     <QuizTimerBar :tkey="`m${g.uid}_${g.b}`" :ms="limitMs() * 3" />
     <div v-if="g.toMsg" class="fb" style="margin:0 0 12px">
       <strong>Hết giờ ở lượt trước</strong>
@@ -21,7 +18,7 @@
       <template #left="{ value }">{{ value }}</template>
       <template #right="{ value }">{{ kana.item(value).r }}</template>
     </QuizMatchGrid>
-    <div class="btns"><button class="btn ghost sm" @click="reveal">Tra bảng chữ</button></div>
+    <div class="btns pin"><button class="btn ghost" @click="reveal">Tra bảng chữ (trừ nửa điểm)</button></div>
   </template>
 </template>
 
@@ -29,5 +26,5 @@
 import type { MatchGame } from '~/composables/kana/useKanaGame'
 
 const props = defineProps<{ g: MatchGame }>()
-const { kana, dotState, limitMs, matchClick, reveal, toMenu } = useKanaMatchView(props)
+const { kana, count, started, limitMs, matchClick, reveal, toMenu } = useKanaMatchView(props)
 </script>

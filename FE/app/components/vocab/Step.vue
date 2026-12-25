@@ -1,8 +1,8 @@
 <template>
-  <QuizProgress :label="title" :fraction="g.i / total" @stop="toMenu" />
+  <QuizProgress :label="title" :fraction="g.i / total" :count="count" :started="started" @stop="toMenu" />
 
   <template v-if="st.t === 'intro'">
-    <p class="sub" style="margin:0 0 10px;font-weight:700;color:var(--ink)">Từ mới ({{ st.ws.length }} từ). Đọc kỹ rồi bắt đầu luyện.</p>
+    <p class="ask">Từ mới ({{ st.ws.length }} từ). Đọc kỹ rồi bắt đầu luyện.</p>
     <div class="vintro">
       <div v-for="w in st.ws" :key="w" class="vi">
         <div class="vj kana"><JpText :markup="word(w).m" /></div>
@@ -10,7 +10,7 @@
         <div class="vv">{{ word(w).vi }}</div>
       </div>
     </div>
-    <div class="btns">
+    <div class="btns pin">
       <button id="lgo" v-autofocus class="btn" @click="next">Bắt đầu luyện · {{ total - 1 }} câu (Enter)</button>
     </div>
   </template>
@@ -19,9 +19,9 @@
     <QuizTimerBar :tkey="`v${g.uid}_${g.i}`" :ms="timerMs" />
 
     <template v-if="st.t === 'match'">
-      <p class="sub" style="margin:0 0 10px;font-weight:700;color:var(--ink)"><span class="ttag">{{ kinds.match }}</span>Ghép từ với nghĩa</p>
+      <p class="ask"><span class="ttag">{{ kinds.match }}</span>Ghép từ với nghĩa</p>
       <QuizMatchGrid
-        :left="st.L" :right="st.R" :got="st.got" :sel-left="g.sl" :sel-right="g.sr" :wrong="g.wr"
+        :left="st.L" :right="st.R" :got="st.got" :sel-left="g.sl" :sel-right="g.sr" :wrong="g.wr" :missed="st.left"
         left-class="kana" right-class="lat vlat" @pick="match"
       >
         <template #left="{ value }"><JpText :markup="word(value).m" /></template>
@@ -36,7 +36,7 @@
     </template>
 
     <template v-else>
-      <p class="sub" style="margin:0 0 10px;font-weight:700;color:var(--ink)">
+      <p class="ask">
         <span class="ttag">{{ kinds[st.t] }}</span>{{ prompt }}<span v-if="st.t === 'choose' && st.rev" class="sub"> (ôn bài cũ)</span>
       </p>
 
@@ -75,13 +75,16 @@
           <JpText v-else :markup="word(value).m" />
         </template>
       </QuizOptions>
+      <div v-if="st.t === 'choose' && !(st.ans !== undefined && !st.ok)" class="btns pin">
+        <button class="btn ghost" type="button" :disabled="st.ans !== undefined" @click="answer('')">Không biết</button>
+      </div>
 
       <QuizFeedback v-if="st.ans !== undefined && !st.ok" :title="st.to ? 'Hết giờ' : 'Chưa đúng'" next="Tiếp tục (Enter)" @next="next">
         <p>
           <span class="kana" style="font-weight:700;font-size:20px"><JpText :markup="word(st.w).m" /></span>
           · {{ word(st.w).r }} · <b>{{ word(st.w).vi }}</b>
-          <template v-if="st.t === 'type' && !st.to && st.ans"> · bạn gõ <s>{{ st.ans }}</s></template>
         </p>
+        <p v-if="st.t === 'type' && st.ans" class="typed">Bạn gõ: <b>{{ st.ans }}</b></p>
       </QuizFeedback>
     </template>
   </template>
@@ -92,6 +95,6 @@ import type { VocabRun } from '~/composables/vocab/useVocabGame'
 
 const props = defineProps<{ g: VocabRun }>()
 const {
-  st, total, title, timerMs, prompt, cardState, typed, submit, kinds, word, options, answer, match, next, toMenu,
+  st, total, title, count, started, timerMs, prompt, cardState, typed, submit, kinds, word, options, answer, match, next, toMenu,
 } = useVocabStepView(props)
 </script>

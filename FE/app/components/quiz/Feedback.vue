@@ -1,10 +1,12 @@
 <template>
-  <div class="fb">
-    <strong>{{ title }}</strong>
-    <slot />
-  </div>
-  <div v-if="next" class="btns">
-    <button id="lgo" v-autofocus class="btn" @click="$emit('next')">{{ next }}</button>
+  <div class="pin">
+    <div class="fb">
+      <strong>{{ title }}</strong>
+      <slot />
+    </div>
+    <div v-if="next" class="btns">
+      <button id="lgo" v-autofocus class="btn" @click="$emit('next')">{{ next }}</button>
+    </div>
   </div>
 </template>
 

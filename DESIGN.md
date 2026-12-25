@@ -176,8 +176,9 @@ Bảng màu xanh nước mát, điểm một chút son đỏ của con dấu. Gi
 | `--card` | `#10202f` | `--prisoft` | `#1b3a55` |
 | `--cell` | `#0c1926` | `--onpri` | `#0b1622` |
 | `--ink` | `#e8f3fb` | `--ok` / `--okbg` | `#3ccf91` / `#11372a` |
-| `--muted` | `#9fb6c8` | `--bad` / `--badbg` | `#ff6b6b` / `#3c1818` |
-| `--line` | `#24405a` | `--gold` / `--goldbg` | `#f5c04a` / `#3a3112` |
+| `--muted` | `#9fb6c8` | `--bad` / `--badbg` | `#ff8a8a` / `#3c1818` |
+| `--line` | `#24405a` | `--gold` / `--goldbg` | `#f5c04a` / `#33280f` |
+| `--edge` (sáng `#64879f`) | `#5b7f9b` | | |
 | `--line2` | `#1b3148` | `--ver` | `#ff6a4d` |
 
 ### Named Rules
@@ -269,17 +270,25 @@ Chắc tay, bấm là thấy lún.
 
 ### Navigation
 
-- **Header:** logo bên trái, tài khoản bên phải khi đã đăng nhập.
+- **Header:** logo bên trái; bên phải là tài khoản khi đã đăng nhập, hoặc icon Cài đặt khi chưa (từ 768px).
 - **Thanh đáy (điện thoại):** 4 mục, icon trên chữ 14px; đang chọn nền `--prisoft`, chữ `--pri`.
 - **Tab (`.pt`, `.tab`):** cao 44px, viền 2px, đang chọn như chip.
 
+### Focus Layout
+
+Đang làm bài: ẩn header, thống kê, tab, menu, footer; nền `--bg`. Hàng trên: nút ✕, thanh tiến độ (`--pri`), số câu; dưới 960px hàng này dính đỉnh, từ 960px trải trên cả hai cột. Đồng hồ là thanh mảnh màu `--edge`. Nút chính (`.pin`) ghim đáy, đi kèm khung đúng/sai. Đã trả lời ít nhất một câu thì thoát phải hỏi lại.
+
+### Home Trail
+
+Khung `.hero` nền trời, bo 28px: bên trái là bài đang học và nút chính, bên phải (dưới 960px: ở dưới) là tranh núi, đường, cổng torii. Màu tranh ở biến `--scene-*`. Mỗi bài là một nút tròn có viền sáng; đã xong thì nền `--ok` và dấu ✓; đang học thì nút vàng cùng cỡ, samurai đứng trên. Chọn bài khác: samurai trượt theo con đường tới bài đó (0,5–1,1 giây), cách quá 3 bài thì tốc biến (0,36 giây), chữ bên trái trượt đổi theo (0,2 giây mỗi chiều). Bốn ô `.choice` có icon màu riêng (`--tile-*`), không dùng đỏ và xanh lá.
+
 ### Answer Options
 
-Ô lớn, lưới 2 cột, cao từ 70px, số phím 1–4 ở góc. Đúng: xanh lá. Sai: đỏ và rung 0,35 giây. Các ô còn lại mờ 40%.
+Ô lớn nền `--card`, viền `--edge` (thứ bấm hoặc gõ được đều dùng viền này), lưới 2 cột, cao từ 70px, số phím 1–4 ở góc. Đúng: xanh lá. Sai: đỏ và rung 0,35 giây. Các ô còn lại mờ 50%.
 
 ### Match Pairs
 
-Hai cột nút cao 62px. Đang chọn: `--prisoft`. Ghép đúng: mờ 30%. Ghép sai: đỏ và rung.
+Hai cột nút cao 62px. Đang chọn: `--prisoft`. Ghép đúng: xanh lá khoảng 0,3 giây rồi mờ 50%. Ghép sai: đỏ và rung.
 
 ### Goal Bar
 
@@ -287,7 +296,7 @@ Thanh 6px dưới mỗi chữ, có vạch ở 40% và 80%, đo số lần đúng
 
 ### Result Header
 
-Con dấu bên trái, kết quả ở giữa, samurai cổ vũ bên phải; dưới 600px xếp một cột. Ba trạng thái: đúng hết (xanh lá), sai một phần (vàng), sai hết (đỏ); khung, con dấu và câu cổ vũ cùng màu.
+Samurai và con dấu cạnh nhau ở trên, kết quả và câu cổ vũ ở giữa bên dưới. Ba trạng thái: đúng hết (xanh lá), sai một phần (vàng), sai hết (đỏ); khung, con dấu và câu cổ vũ cùng màu.
 
 ## Do's and Don'ts
 

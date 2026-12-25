@@ -32,9 +32,10 @@
         <span class="k kana">{{ w.k }}</span>
         <div>
           <div class="l1">
-            Đáp án: {{ w.reading }}<template v-if="w.answer"> · bạn trả lời <s>{{ w.answer }}</s></template>
+            Đáp án: <b class="c-bad">{{ w.reading }}</b>
             <span class="sub"> ({{ w.style }}{{ w.to ? ', hết giờ' : '' }})</span>
           </div>
+          <div v-if="w.answer" class="typed">Bạn trả lời: {{ w.answer }}</div>
           <div class="l2"><JpMixed :text="w.tip" /></div>
         </div>
       </div>

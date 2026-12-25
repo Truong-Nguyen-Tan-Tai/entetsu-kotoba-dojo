@@ -1,5 +1,5 @@
 <template>
-  <main v-if="ready && !empty" class="grammar" :data-pv="ui.pane" :data-run="running || undefined">
+  <main v-if="ready && !empty" class="grammar" :data-pv="ui.pane" :data-run="running || undefined" :data-focus="running || undefined">
     <PageHead to="/" :label="backLabel" :back="back" />
     <PaneTabs v-model="ui.pane" play-label="Luyện" board-label="Mẫu câu" />
     <section class="play" :class="playClass" aria-label="Luyện ngữ pháp">
@@ -9,6 +9,7 @@
     </section>
     <section class="box board" aria-label="Mẫu câu theo thể">
       <GrammarBoard />
+      <div class="btns pin toquiz"><button class="btn" type="button" @click="ui.pane = 'play'">Quay lại bài</button></div>
     </section>
   </main>
   <main v-else>
