@@ -105,6 +105,8 @@ Bản mẫu và số đo ở [`design/README.md`](../../design/README.md). Mẫu
 
 **Kết quả:** khung kết quả một kiểu cho mọi bề rộng (samurai và con dấu ở trên, chữ ở dưới). Học xong nhóm từ thì hiện thêm tiến độ của bài và nút "Học tiếp nhóm n".
 
+**Không cuộn trang (chủ dự án yêu cầu 25/12/2026):** từ 960px, mọi màn của Từ vựng, Chữ cái, Ngữ pháp (chọn bài, đang làm bài, kết quả) cao đúng một màn hình; cột nào dài hơn thì cuộn trong khung của cột đó. Ô "từ mới", "chữ mới" có nền `--card` và viền `--line`; điện thoại xếp từ mới hai cột.
+
 **Đã code 25/12/2026, chưa chạy thử**, gồm cả trang chủ.
 
 **Trang chủ khác mẫu ở:**

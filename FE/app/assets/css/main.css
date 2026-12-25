@@ -88,6 +88,14 @@ body {
   overflow-x: clip
 }
 
+/* Tiện ích trình duyệt (từ điển, dịch khi rê chuột…) chèn phần tử sau #__nuxt, cao một dòng chữ, làm mọi trang
+   cuộn thừa 25px. Lề âm để phần đó nằm chồng dưới đáy app. Điện thoại không cần: body chừa chỗ cho menu */
+@media(min-width:768px) {
+  #__nuxt {
+    margin-bottom: -32px
+  }
+}
+
 button,
 input {
   font: inherit;
@@ -1158,7 +1166,8 @@ main {
 }
 
 .ic {
-  background: var(--bg);
+  border: 1px solid var(--line);
+  background: var(--card);
   border-radius: 18px;
   padding: 12px;
   text-align: center
@@ -2044,12 +2053,13 @@ a.tile:hover {
 
 .vintro {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 10px
 }
 
 .vi {
-  background: var(--bg);
+  border: 1px solid var(--line);
+  background: var(--card);
   border-radius: 16px;
   padding: 12px 14px
 }
@@ -4260,6 +4270,42 @@ main.home {
   font-weight: 500
 }
 
+/* --- Từ vựng, Chữ cái, Ngữ pháp trên máy tính: chọn bài, đang làm bài, kết quả đều vừa đúng một màn hình,
+   trang không cuộn (spec 09, 4b). Mỗi cột cuộn trong khung của nó khi dài quá --- */
+@media(min-width:960px) {
+  main[data-pv] {
+    height: calc(100dvh - var(--hdh) - var(--footh));
+    min-height: 0;
+    padding-bottom: 16px;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: clip
+  }
+
+  main[data-pv] .play {
+    max-height: 100%;
+    overflow-y: auto
+  }
+
+  main[data-pv] .board {
+    position: relative;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: 100%;
+    overflow-y: auto
+  }
+
+  main[data-pv] .board>* {
+    flex: none
+  }
+
+  main[data-pv] .vlist:not(.hid) {
+    flex: 0 1 auto;
+    min-height: 160px;
+    max-height: none
+  }
+}
+
 /* --- Đang làm bài (spec 09, R1 và 4b): main[data-focus]. Chỉ còn hàng ✕ · tiến độ, câu hỏi, và nút
    chính ghim ở đáy (.pin). Từ 960px có thêm cột bảng chữ/danh sách từ --- */
 :root:has(main[data-focus]) {
@@ -4343,7 +4389,20 @@ main[data-focus] .pin .btns {
   main[data-focus] {
     position: relative;
     max-width: 1100px;
-    padding: 84px 24px 16px
+    padding: 84px 24px 16px;
+    grid-template-rows: minmax(0, 1fr)
+  }
+
+  /* Lề âm + đệm: viền chọn và bóng nút không bị cắt ở mép khung cuộn */
+  main[data-focus] .play {
+    align-self: stretch;
+    max-height: none;
+    margin: -6px;
+    padding: 6px 6px 0
+  }
+
+  .vintro {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr))
   }
 
   /* Hàng tiến độ trải trên cả hai cột */

@@ -276,7 +276,7 @@ Chắc tay, bấm là thấy lún.
 
 ### Focus Layout
 
-Đang làm bài: ẩn header, thống kê, tab, menu, footer; nền `--bg`. Hàng trên: nút ✕, thanh tiến độ (`--pri`), số câu; dưới 960px hàng này dính đỉnh, từ 960px trải trên cả hai cột. Đồng hồ là thanh mảnh màu `--edge`. Nút chính (`.pin`) ghim đáy, đi kèm khung đúng/sai. Đã trả lời ít nhất một câu thì thoát phải hỏi lại.
+Đang làm bài: ẩn header, thống kê, tab, menu, footer; nền `--bg`. Hàng trên: nút ✕, thanh tiến độ (`--pri`), số câu; dưới 960px hàng này dính đỉnh, từ 960px trải trên cả hai cột. Đồng hồ là thanh mảnh màu `--edge`. Nút chính (`.pin`) ghim đáy, đi kèm khung đúng/sai. Đã trả lời ít nhất một câu thì thoát phải hỏi lại. Từ 960px, cả màn chọn bài, làm bài và kết quả cao đúng một màn hình, trang không cuộn: cột nào dài thì cuộn trong khung của cột đó.
 
 ### Home Trail
 

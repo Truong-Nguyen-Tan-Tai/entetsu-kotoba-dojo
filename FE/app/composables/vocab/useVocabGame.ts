@@ -87,7 +87,12 @@ const groupIds = (i: number) => ids.value.filter(id => minna.word(id).l === i)
 const nextGroup = () => groups.value.findIndex((_, i) => !groupDone(i))
 
 function scrollToPlay() {
-  nextTick(() => document.getElementById('vplay')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  nextTick(() => {
+    const el = document.getElementById('vplay')
+    // On wide screens the pane scrolls by itself: a round starts at its top, however far down the menu was.
+    if (el) el.scrollTop = 0
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  })
 }
 
 /** Choice directions that are on; "read the kanji" counts as choosing the meaning. Falls back to j2v when only typing is on. */

@@ -88,7 +88,12 @@ function drawOptions(owner: object, k: string, pools: string[][]) {
 }
 
 function scrollToPlay() {
-  nextTick(() => document.getElementById('play')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+  nextTick(() => {
+    const el = document.getElementById('play')
+    // On wide screens the pane scrolls by itself: a round starts at its top, however far down the menu was.
+    if (el) el.scrollTop = 0
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  })
 }
 
 const doneChars = () => kana.lessons.filter(l => progress.data.done[l.id]).flatMap(l => l.chars)
