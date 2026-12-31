@@ -22,7 +22,7 @@ export interface Choice {
  */
 const CHOICES: Choice[] = [
   { icon: 'vocab', title: 'Ôn từ mới', text: 'Từ vựng theo từng nhóm nhỏ', to: '/ja/vocab?mode=learn' },
-  { icon: 'counting', title: 'Số đếm', text: 'Số, ngày giờ và từ đếm', to: '/ja/vocab?mode=learn' },
+  { icon: 'counting', title: 'Số đếm', text: 'Số, ngày giờ và từ đếm', to: '/ja/counting' },
   { icon: 'kana', title: 'Học bảng chữ cái', text: 'Hiragana và Katakana', to: '/ja/kana' },
   { icon: 'grammar', title: 'Ngữ pháp', text: 'Chia động từ, mẫu câu theo thể', to: '/ja/grammar' },
 ]
@@ -40,6 +40,7 @@ export function useHomePage() {
   const auth = useAuth()
   const minna = useMinna()
   const vg = useVocabGame()
+  vg.setSection('lesson')
 
   /** `Chào buổi sáng, anh Tài` (the nickname when they set one); without a signed-in user, no name. */
   const greeting = computed(() => {
@@ -70,12 +71,10 @@ export function useHomePage() {
     return navigateTo('/ja/vocab')
   }
 
-  /** "Số đếm" opens its topic, found by title; once the vocabulary has loaded without it (not created, or a draft), the choice is hidden. */
-  const choices = computed(() => {
-    const topic = Object.values(minna.lessons).find(l => l.kind === 'topic' && l.title === COUNTING_TITLE)
-    if (topic) return CHOICES.map(c => (c.icon === 'counting' ? { ...c, to: `${c.to}&lesson=${topic.no}` } : c))
-    return minna.status === 'ready' ? CHOICES.filter(c => c.icon !== 'counting') : CHOICES
-  })
+  /** "Số đếm" is hidden once the vocabulary has loaded without its topic (not created, or a draft). */
+  const choices = computed(() => (minna.status === 'ready' && vg.countingNo.value === undefined
+    ? CHOICES.filter(c => c.icon !== 'counting')
+    : CHOICES))
   return { choices, greeting, ready, lesson, resume }
 }
 

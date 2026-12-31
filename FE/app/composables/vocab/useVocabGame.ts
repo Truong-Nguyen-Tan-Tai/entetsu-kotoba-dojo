@@ -2,6 +2,8 @@ import type { TimerSpec } from '../common/useQuestionTimer'
 
 /** j2v: Japanese → meaning. v2j: meaning → Japanese. read: kanji → kana reading. */
 export type VocabDir = 'j2v' | 'v2j' | 'read'
+/** The two screens that share this game: the textbook lessons, and the "Số đếm" topic. */
+export type VocabSection = 'lesson' | 'counting'
 export type VocabMode = 'learn' | 'match' | 'test'
 /** Question types the learner can turn on or off in "Tùy chọn" (spec 05, section 5): choose the meaning, choose the word, type the romaji. */
 export type VocabQType = 'j2v' | 'v2j' | 'type'
@@ -34,11 +36,18 @@ const progress = useProgress()
 
 // The vocabulary arrives from the API after this module loads: keep the saved lesson,
 // and fall back to the first lesson once the list is known if it no longer exists.
-const lessonNo = ref(+(progress.data.vbai || 1))
+const textbookNo = ref(+(progress.data.vbai || 1))
+/** Number of the "Số đếm" topic, found by title; undefined while it is not loaded, not created or a draft. */
+const countingNo = computed(() => Object.values(minna.lessons).find(l => l.kind === 'topic' && l.title === COUNTING_TITLE)?.no)
 watch(() => minna.status, (s) => {
-  const nos = Object.keys(minna.lessons).map(Number)
-  if (s === 'ready' && nos.length && !minna.lessons[lessonNo.value]) lessonNo.value = Math.min(...nos)
+  const nos = Object.keys(minna.lessons).map(Number).filter(no => no !== countingNo.value)
+  if (s === 'ready' && nos.length && !nos.includes(textbookNo.value)) textbookNo.value = Math.min(...nos)
 }, { immediate: true })
+/** Which screen is open. "Số đếm" has its own page and never becomes the lesson being learned. */
+const section = ref<VocabSection>('lesson')
+const counting = computed(() => section.value === 'counting')
+/** The lesson (or topic) on screen; -1, which has no words, when "Số đếm" is not there. */
+const lessonNo = computed(() => (counting.value ? countingNo.value ?? -1 : textbookNo.value))
 const ids = computed(() => minna.idsOf(lessonNo.value))
 const groups = computed(() => minna.lessons[lessonNo.value]?.groups ?? [])
 
@@ -52,6 +61,8 @@ const ui = reactive({
   testMatch: progress.data.vtm ?? true,
   /** The "Tùy chọn" dialog is open. */
   opts: false,
+  /** "Số đếm": the group whose dialog is open. */
+  sheet: null as number | null,
   /** Word list filter: 'all', a group index, the often-missed words, or the lesson's sentence patterns. */
   tab: 'all' as 'all' | number | 'weak' | 'patterns',
   /** Word list search text. */
@@ -116,9 +127,18 @@ function newRun(kind: VocabMode, steps: VocabStep[], les: number | null = null):
   return { m: 'run', uid: ++uid, kind, les, steps, i: 0, res: {}, sl: null, sr: null, wr: null }
 }
 
+/** Called by each page that shows a lesson, before its components are created (as `useKanaPage` does for the script). */
+function setSection(s: VocabSection) {
+  if (section.value === s) return
+  section.value = s
+  // The word list's filter and search belong to the other lesson.
+  ui.tab = 'all'
+  ui.q = ''
+}
+
 function setLesson(no: number) {
-  if (!minna.lessons[no]) return
-  lessonNo.value = no
+  if (!minna.lessons[no] || no === countingNo.value) return
+  textbookNo.value = no
   progress.data.vbai = no
   ui.tab = 'all'
   ui.q = ''
@@ -128,6 +148,7 @@ function setLesson(no: number) {
 /** Learns one group, or a custom set of words when `group` is null. */
 function startLearn(group: number | null, words?: number[]) {
   ui.pane = 'play'
+  ui.sheet = null
   const ws = words ?? (group === null ? [] : groupIds(group))
   let q: VocabStep[] = []
   // One question per word for each type that is on; a word that cannot be typed gets a choice instead.
@@ -315,6 +336,7 @@ function toMenu() {
   game.value = { m: 'idle' }
   ui.open = true
   ui.opts = false
+  ui.sheet = null
 }
 
 function reveal() {
@@ -338,7 +360,9 @@ export function useVocabGame() {
     /** Loading state of the vocabulary; the section is usable only when 'ready'. */
     contentStatus: computed(() => minna.status),
     reloadContent: minna.load,
-    lessonNo, ids, groups, groupDone, lessonDone, groupIds, nextGroup, setLesson, toggleType, toggleTestMatch,
+    lessonNo, countingNo, ids, counting,
+    setSection,
+    groups, groupDone, lessonDone, groupIds, nextGroup, setLesson, toggleType, toggleTestMatch,
     startLearn, startMatch, startTest, options, answer, match, next, wrongIds, toMenu, reveal,
     /** Resets the section when the learner leaves it. */
     leave: toMenu,

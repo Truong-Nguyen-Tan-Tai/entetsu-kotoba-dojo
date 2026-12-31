@@ -58,6 +58,12 @@
   --scene-petal: light-dark(#f59dbb, #f3b3c8);
   --scene-petal2: light-dark(#fbc4d5, #d98fa9);
   /* Icon bốn việc ở trang chủ: giống nhau ở hai chế độ; không dùng đỏ và xanh lá (nghĩa là sai, đúng) */
+  /* Hình của các nhóm "Số đếm" (CountingArt) */
+  --art-line: light-dark(#1d4560, #cfe9fb);
+  --art-paper: light-dark(#ffffff, #24405a);
+  --art-blue: light-dark(#7cc8f5, #2f7fb0);
+  --art-yellow: light-dark(#f9d271, #a87a14);
+  --art-lilac: light-dark(#dcb9e8, #7c4a8f);
   --tile-paper: #ffffff;
   --tile-ink: #0f2537;
   --tile-vocab: #0369a1;

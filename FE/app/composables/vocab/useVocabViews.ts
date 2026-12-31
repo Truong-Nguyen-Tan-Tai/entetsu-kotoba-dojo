@@ -1,26 +1,31 @@
-import type { VocabDir, VocabMode, VocabQType, VocabRun } from './useVocabGame'
+import type { VocabDir, VocabMode, VocabQType, VocabRun, VocabSection } from './useVocabGame'
 import { MATCH_SIZE, VOCAB_QTYPES } from './useVocabGame'
 
 /**
- * Wiring of the /ja/vocab page: drives the shared timer, handles the keyboard
+ * Wiring of the /ja/vocab and /ja/counting pages: drives the shared timer, handles the keyboard
  * (1–4 picks an option, Enter continues) and resets the section when the
  * learner leaves it. Call once, from the page.
  */
-export function useVocabPage() {
+export function useVocabPage(section: VocabSection) {
   const vg = useVocabGame()
+  vg.setSection(section)
   const progress = useProgress()
   const timer = useQuestionTimer()
 
   progress.data.sec = 'vocab'
   // The home screen opens this page on a given mode (?mode=learn | test) or lesson (?lesson=3).
   const { mode, lesson } = useRoute().query
-  if (lesson && +lesson !== vg.lessonNo.value) vg.setLesson(+lesson)
+  if (section === 'lesson' && lesson && +lesson !== vg.lessonNo.value) vg.setLesson(+lesson)
   if (mode === 'learn' || mode === 'match' || mode === 'test') vg.ui.mode = mode
   watch(vg.timerSpec, spec => timer.apply(spec), { immediate: true })
 
   function onKey(e: KeyboardEvent) {
     if (vg.ui.opts) {
       if (e.key === 'Escape') vg.ui.opts = false
+      return
+    }
+    if (vg.ui.sheet !== null) {
+      if (e.key === 'Escape') vg.ui.sheet = null
       return
     }
     const g = vg.game.value
@@ -49,6 +54,10 @@ export function useVocabPage() {
     ready: computed(() => vg.contentStatus.value === 'ready'),
     failed: computed(() => vg.contentStatus.value === 'error'),
     retry: () => { void vg.reloadContent() },
+    /** The menu of "Số đếm": one page of picture cards, without the word list beside it. */
+    countingMenu: computed(() => vg.game.value.m === 'idle' && vg.counting.value && vg.countingNo.value !== undefined),
+    /** "Số đếm" is not created yet, or still a draft. */
+    missing: computed(() => vg.contentStatus.value === 'ready' && vg.counting.value && vg.countingNo.value === undefined),
     /** A round is in progress: the practice pane gets the wider column (main[data-run] in main.css). */
     running: computed(() => vg.game.value.m === 'run'),
     /** On the menu the left column is two bare cards (lesson, groups); a round or its result sits in a box. */
@@ -57,7 +66,7 @@ export function useVocabPage() {
      * The back button: during a round (or on its result) it returns to the menu of lessons,
      * modes and groups; only from that menu does it leave for the home screen.
      */
-    backLabel: computed(() => (vg.game.value.m === 'idle' ? 'Trang chủ' : 'Chọn bài')),
+    backLabel: computed(() => (vg.game.value.m === 'idle' ? 'Trang chủ' : vg.counting.value ? 'Số đếm' : 'Chọn bài')),
     back: computed(() => (vg.game.value.m === 'idle' ? undefined : vg.toMenu)),
   }
 }
@@ -112,7 +121,7 @@ export function useVocabIdle() {
   const progress = useProgress()
   const start = useVocabStart()
 
-  const lessons = computed(() => Object.values(minna.lessons).map(l => ({ value: l.no, label: minna.lessonLabel(l.no) })))
+  const lessons = computed(() => Object.values(minna.lessons).filter(l => l.no !== vg.countingNo.value).map(l => ({ value: l.no, label: minna.lessonLabel(l.no) })))
   const lesson = computed({ get: () => vg.lessonNo.value, set: vg.setLesson })
   const isTopic = computed(() => minna.lessons[vg.lessonNo.value]?.kind === 'topic')
   const weak = computed(() => vg.ids.value.filter(progress.vocabWeak))
@@ -297,7 +306,8 @@ export function useVocabBoard() {
   })
   const tabs = computed(() => [
     { value: 'all' as const, label: 'Tất cả', n: vg.ids.value.length, cls: '' },
-    ...vg.groups.value.map((name, i) => ({ value: i, label: `${i + 1}. ${name}`, n: vg.groupIds(i).length, cls: '' })),
+    // "Số đếm" has too many groups for chips: the search box finds a word there.
+    ...(vg.counting.value ? [] : vg.groups.value).map((name, i) => ({ value: i, label: `${i + 1}. ${name}`, n: vg.groupIds(i).length, cls: '' })),
     ...(weak.value.length ? [{ value: 'weak' as const, label: 'Hay sai', n: weak.value.length, cls: 'bad' }] : []),
     ...(patterns.value.length ? [{ value: 'patterns' as const, label: 'Mẫu câu', n: patterns.value.length, cls: '' }] : []),
   ].map(t => ({ ...t, on: ui.tab === t.value })))

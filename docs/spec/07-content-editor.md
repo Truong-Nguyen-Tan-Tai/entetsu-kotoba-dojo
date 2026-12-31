@@ -67,7 +67,7 @@ Số đếm là một "chủ đề" riêng (không phải bài Minna), tên **"S
 - Chọn nhóm. App gợi ý sẵn nghĩa cho mục tiếp theo (Ngày → "ngày 5"; Tháng → "tháng 4"; Thứ → "thứ Hai"…), sửa được.
 - Gõ romaji như trên. Ô tích **"Cách đọc đặc biệt"** cho các mục bất quy tắc: ngày 1 `ついたち`, 2 `ふつか`, 4 `よっか`, 14 `じゅうよっか`, 20 `はつか`, 24 `にじゅうよっか`; tháng 4 `しがつ`, 7 `しちがつ`, 9 `くがつ`.
 - Ô ghi chú (không bắt buộc), ví dụ "không đọc よんがつ".
-- Phần học: "Số đếm" hiện trong danh sách bài ở màn Từ vựng, sau các bài Minna, dùng được mọi cách luyện hiện có. Mục có cách đọc đặc biệt có nhãn ⚠ trong bảng từ.
+- Phần học: "Số đếm" có trang riêng `/ja/counting` (từ 31/12/2026, trước đó nằm trong danh sách bài ở màn Từ vựng), dùng được mọi cách luyện hiện có. Mục có cách đọc đặc biệt có nhãn ⚠ trong bảng từ.
 
 **Nạp số đếm từ file** (31/12/2026): `dictionary/counting/So-dem.md` có số, thứ, ngày, tháng, giờ, phút, khoảng thời gian và từ đếm; nạp bằng `npm run counting:import -- ../dictionary/counting/So-dem.md` (thêm `--dry-run` để chỉ xem trước).
 
