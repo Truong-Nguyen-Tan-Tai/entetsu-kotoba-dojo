@@ -69,6 +69,13 @@ Số đếm là một "chủ đề" riêng (không phải bài Minna), tên **"S
 - Ô ghi chú (không bắt buộc), ví dụ "không đọc よんがつ".
 - Phần học: "Số đếm" hiện trong danh sách bài ở màn Từ vựng, sau các bài Minna, dùng được mọi cách luyện hiện có. Mục có cách đọc đặc biệt có nhãn ⚠ trong bảng từ.
 
+**Nạp số đếm từ file** (31/12/2026): `dictionary/counting/So-dem.md` có số, thứ, ngày, tháng, giờ, phút, khoảng thời gian và từ đếm; nạp bằng `npm run counting:import -- ../dictionary/counting/So-dem.md` (thêm `--dry-run` để chỉ xem trước).
+
+- Chỉ **thêm** mục còn thiếu: mục đã có (trùng kana hoặc trùng nghĩa) giữ nguyên, nên chạy lại được. Chưa có chủ đề thì tạo ở dạng nháp; đã xuất bản thì mục mới hiện ngay cho người học.
+- Nhiều cách đọc: từ chính là cách đọc đầu tiên trong sách, cách khác ghi ở ghi chú (gõ cách khác vẫn tính sai).
+- Một bài không có hai từ cùng kana, nên `いっかい` là "1 lần; tầng 1", và `ふつか` "ngày 2" có ghi chú "Cũng là 2 ngày".
+- Với từ đếm, ⚠ là mục không chỉ ghép số với từ đếm (`さんぼん`, `ひとり`).
+
 ### 3. Nhập mẫu câu (`/admin/patterns`)
 
 Hai thẻ trong màn hình:

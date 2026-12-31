@@ -46,6 +46,7 @@ npm run user:set-role -- <username> admin|learner     # give or take the content
 npm run content:export -- <file.json>                 # back up all content (drafts, hidden words) to a file outside the repo
 npm run vocab:import -- <folder>                      # load the owner's word lists (.md tables in ../dictionary) into ref_words; replaces them
 npm run drill:import -- <folder>                      # load the drills (../dictionary/verbs/Mau-cau-theo-the.md, ../dictionary/sentences/*.md) into drill_*; replaces them
+npm run counting:import -- <file.md> [--dry-run]      # add the missing words of ../dictionary/counting/So-dem.md to the "Số đếm" topic; never changes existing ones
 npm run migration:generate -- src/migrations/<Name>   # after changing an entity; read the SQL before committing
 npm test && npm run test:e2e && npm run lint
 ```

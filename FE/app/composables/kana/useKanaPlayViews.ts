@@ -13,7 +13,8 @@ export function useKanaLearnView(props: { g: LearnGame }) {
   const k2r = computed(() => it.value.dir === 'k2r')
   const wrong = computed(() => !!props.g.pick && props.g.pick !== it.value.k)
   const timedOut = computed(() => props.g.pick === TIMED_OUT)
-  const gaveUp = computed(() => props.g.pick === GAVE_UP)
+  /** The wrong character the learner picked, explained next to the right one; null after "Không biết" or a timeout. */
+  const picked = computed(() => (wrong.value && !timedOut.value && props.g.pick !== GAVE_UP ? kana.item(props.g.pick!) : null))
   const next = computed(() => kg.nextLesson())
   const progressCount = computed(() => `${Math.min(props.g.qi + 1, props.g.q.length)}/${props.g.q.length}`)
   const progressLabel = computed(() => `Luyện tập ${progressCount.value}`)
@@ -26,7 +27,7 @@ export function useKanaLearnView(props: { g: LearnGame }) {
   const asked = computed(() => new Set(props.g.q.map(x => x.k)).size)
   const missed = computed(() => props.g.miss.size)
   return {
-    kana, tips, it, options, k2r, wrong, timedOut, gaveUp, next, progressLabel, progressCount, started, timerKey, cardState, optionLabel, split, asked,
+    kana, tips, it, options, k2r, wrong, timedOut, picked, next, progressLabel, progressCount, started, timerKey, cardState, optionLabel, split, asked,
     resultTitle: computed(() => (missed.value && missed.value >= asked.value ? 'Chưa ổn rồi…' : 'Xong bài!')),
     resultLine: computed(() => (!missed.value
       ? 'Không sai câu nào.'
@@ -118,6 +119,11 @@ export function useKanaTestView(props: { g: TestGame }) {
     const s = st.value
     return s.t !== 'match' && s.ans !== undefined ? (s.ok ? 'ok' : 'bad') : ''
   })
+  /** The wrong character the learner picked, explained next to the right one; null after "Không biết", a timeout or typing. */
+  const picked = computed(() => {
+    const s = st.value
+    return s.t === 'choose' && s.ans && !s.ok ? kana.item(s.ans) : null
+  })
   const timedOutPairs = computed(() => {
     const s = st.value
     return s.t === 'match' && s.left ? s.left.map(k => k + ' = ' + kana.item(k).r).join(' · ') : ''
@@ -131,7 +137,7 @@ export function useKanaTestView(props: { g: TestGame }) {
     if (normRomaji(typed.value)) kg.testAnswer(typed.value)
   }
   return {
-    kana, st, doneN, timerMs, prompt, cardState, timedOutPairs, options, optionLabel, typed, submit,
+    kana, st, doneN, timerMs, prompt, cardState, picked, timedOutPairs, options, optionLabel, typed, submit,
     styles: TEST_STYLE_LABELS,
     answer: kg.testAnswer, match: kg.testMatch, next: kg.testNext, toMenu: kg.toMenu,
   }

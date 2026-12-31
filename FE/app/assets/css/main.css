@@ -773,6 +773,13 @@ main {
   font-size: 16px
 }
 
+/* Đáp án sai người học đã chọn, tách khỏi phần giải thích đáp án đúng */
+.fb p.picked {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line)
+}
+
 .wi .l2 {
   font-size: 14px;
   margin-top: 2px

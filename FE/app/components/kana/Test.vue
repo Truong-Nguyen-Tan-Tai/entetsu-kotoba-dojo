@@ -54,6 +54,10 @@
         </p>
         <p v-if="st.t === 'type' && st.ans" class="typed">Bạn gõ: <b>{{ st.ans }}</b></p>
         <p><JpMixed :text="kana.item(st.k).m" /></p>
+        <p v-if="picked" class="picked">
+          Bạn chọn: <span class="kana" style="font-weight:700;font-size:20px">{{ picked.k }}</span> đọc là <b>{{ picked.r }}</b>
+        </p>
+        <p v-if="picked"><JpMixed :text="picked.m" /></p>
       </QuizFeedback>
     </template>
   </template>
@@ -64,7 +68,7 @@ import type { TestGame } from '~/composables/kana/useKanaGame'
 
 const props = defineProps<{ g: TestGame }>()
 const {
-  kana, st, doneN, timerMs, prompt, cardState, timedOutPairs, options, optionLabel, typed, submit,
+  kana, st, doneN, timerMs, prompt, cardState, picked, timedOutPairs, options, optionLabel, typed, submit,
   styles, answer, match, next, toMenu,
 } = useKanaTestView(props)
 </script>

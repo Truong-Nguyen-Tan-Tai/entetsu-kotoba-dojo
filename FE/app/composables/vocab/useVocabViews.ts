@@ -213,13 +213,19 @@ export function useVocabStepView(props: { g: VocabRun }) {
     return (s.t === 'choose' || s.t === 'type') && s.ans !== undefined ? (s.ok ? 'ok' : 'bad') : ''
   })
 
+  /** The wrong option the learner picked, explained next to the right answer; null after "Không biết", a timeout or typing. */
+  const picked = computed(() => {
+    const s = st.value
+    return s.t === 'choose' && !s.ok && typeof s.ans === 'number' ? minna.word(s.ans) : null
+  })
+
   const typed = ref('')
   watch(() => props.g.i, () => { typed.value = '' })
   function submit() {
     if (canonRomaji(typed.value)) vg.answer(typed.value)
   }
   return {
-    st, total, title, count, started, timerMs, prompt, cardState, typed, submit,
+    st, total, title, count, started, timerMs, prompt, cardState, picked, typed, submit,
     kinds: KIND,
     word: minna.word,
     options: vg.options,

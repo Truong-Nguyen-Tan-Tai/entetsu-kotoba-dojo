@@ -85,6 +85,10 @@
           · {{ word(st.w).r }} · <b>{{ word(st.w).vi }}</b>
         </p>
         <p v-if="st.t === 'type' && st.ans" class="typed">Bạn gõ: <b>{{ st.ans }}</b></p>
+        <p v-if="picked" class="picked">
+          Bạn chọn: <span class="kana" style="font-weight:700;font-size:20px"><JpText :markup="picked.m" /></span>
+          <template v-if="picked.r"> · {{ picked.r }}</template> · <b>{{ picked.vi }}</b>
+        </p>
       </QuizFeedback>
     </template>
   </template>
@@ -95,6 +99,6 @@ import type { VocabRun } from '~/composables/vocab/useVocabGame'
 
 const props = defineProps<{ g: VocabRun }>()
 const {
-  st, total, title, count, started, timerMs, prompt, cardState, typed, submit, kinds, word, options, answer, match, next, toMenu,
+  st, total, title, count, started, timerMs, prompt, cardState, picked, typed, submit, kinds, word, options, answer, match, next, toMenu,
 } = useVocabStepView(props)
 </script>

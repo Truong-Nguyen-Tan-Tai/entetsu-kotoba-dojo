@@ -38,9 +38,12 @@
     <QuizFeedback v-if="wrong" :title="timedOut ? 'Hết giờ' : 'Chưa đúng'" next="Tiếp tục (Enter)" @next="advance">
       <p>
         <span class="kana" style="font-weight:700;font-size:20px">{{ it.k }}</span> đọc là <b>{{ kana.item(it.k).r }}</b>
-        <template v-if="!k2r && !timedOut && !gaveUp"> · còn <span class="kana">{{ g.pick }}</span> đọc là {{ kana.item(g.pick!).r }}</template>
       </p>
       <p><JpMixed :text="kana.item(it.k).m" /></p>
+      <p v-if="picked" class="picked">
+        Bạn chọn: <span class="kana" style="font-weight:700;font-size:20px">{{ picked.k }}</span> đọc là <b>{{ picked.r }}</b>
+      </p>
+      <p v-if="picked"><JpMixed :text="picked.m" /></p>
     </QuizFeedback>
   </template>
 
@@ -70,7 +73,7 @@ import type { LearnGame } from '~/composables/kana/useKanaGame'
 
 const props = defineProps<{ g: LearnGame }>()
 const {
-  kana, tips, it, options, k2r, wrong, timedOut, gaveUp, next, progressLabel, progressCount, started, timerKey, cardState, optionLabel, split, asked, resultTitle, resultLine,
+  kana, tips, it, options, k2r, wrong, timedOut, picked, next, progressLabel, progressCount, started, timerKey, cardState, optionLabel, split, asked, resultTitle, resultLine,
   limitMs, pick, giveUp, advance, learnById, toMenu,
 } = useKanaLearnView(props)
 </script>

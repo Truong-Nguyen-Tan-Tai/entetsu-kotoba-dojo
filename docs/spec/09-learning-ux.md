@@ -187,5 +187,6 @@ Thử ở chế độ sáng và tối, tại 375×667, 390×844, 768 và 1440px.
 - V4: 1440px, đang làm bài không thấy header; chỉ còn ✕, thanh tiến độ và hai cột.
 - V1: 375×667 thấy trọn nút "Vào học"; bấm vào đúng nhóm tiếp theo; bấm số bài thì samurai trượt tới đúng bài, bấm liên tiếp vẫn đúng.
 - "Không biết" ở câu trắc nghiệm: tính sai, hiện đáp án đúng.
+- Chọn sai ở câu trắc nghiệm (chữ cái, từ vựng): khung "Chưa đúng" giải thích cả đáp án đúng và đáp án đã chọn ("Bạn chọn: …"). "Không biết" và hết giờ chỉ hiện đáp án đúng.
 - R6–R8: ghép đúng thấy nháy xanh; hết giờ thì cặp chưa ghép không tô xanh; sai 19/20 màn hình không ngập nền đỏ; ô đáp án tách rõ khỏi nền.
 - Tiến độ đã có trong localStorage giữ nguyên trước và sau khi cập nhật.

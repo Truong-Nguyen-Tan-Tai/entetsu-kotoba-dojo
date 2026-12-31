@@ -28,7 +28,8 @@
     "user:set-role": "node dist/seed/set-role.js",
     "content:export": "node dist/seed/export-content.js",
     "vocab:import": "node dist/seed/import-vocab.js",
-    "drill:import": "node dist/seed/import-drills.js"
+    "drill:import": "node dist/seed/import-drills.js",
+    "counting:import": "node dist/seed/import-counting.js"
   },
   "dependencies": {
     "@nestjs/authentication": "^1.0.0",
