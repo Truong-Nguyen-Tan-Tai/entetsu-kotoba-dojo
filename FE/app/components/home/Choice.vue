@@ -7,9 +7,9 @@
         <rect class="paper" x="19" y="22" width="32" height="25" rx="5" />
         <text class="kana own" x="35" y="40" font-size="15">こと</text>
       </template>
-      <template v-else-if="choice.icon === 'homework'">
-        <rect class="paper" x="17" y="13" width="30" height="38" rx="5" />
-        <path class="tick" d="m23 24 3 3 5-6M23 37l3 3 5-6" /><path class="line" d="M35 25h7M35 38h7" />
+      <template v-else-if="choice.icon === 'counting'">
+        <rect class="paper" x="9" y="20" width="46" height="24" rx="6" />
+        <text class="ink" x="32" y="38" font-size="17" letter-spacing="2">123</text>
       </template>
       <template v-else-if="choice.icon === 'kana'">
         <rect class="paper" x="11" y="17" width="24" height="24" rx="6" /><rect class="dark" x="29" y="25" width="24" height="24" rx="6" />
@@ -26,13 +26,11 @@
 
 <style scoped>
 .i-vocab{--g:var(--tile-vocab);--b:var(--tile-vocab2)}
-.i-homework{--g:var(--tile-homework);--b:var(--tile-homework2)}
+.i-counting{--g:var(--tile-counting)}
 .i-kana{--g:var(--tile-kana)}
 .i-grammar{--g:var(--tile-grammar);--b:var(--tile-grammar2)}
 .ground{fill:var(--g)}.tint{fill:var(--b)}.paper,.white{fill:var(--tile-paper)}.dark,.ink{fill:var(--tile-ink)}.own{fill:var(--g)}
 text{font-weight:700;text-anchor:middle}
-.tick,.line{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.tick{stroke:var(--tile-ink)}.line{stroke:var(--b)}
 </style>
 
 <script setup lang="ts">

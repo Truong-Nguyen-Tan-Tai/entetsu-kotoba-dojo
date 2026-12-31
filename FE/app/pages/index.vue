@@ -23,15 +23,10 @@
     <nav class="choices" aria-label="Chọn việc để học">
       <HomeChoice v-for="c in choices" :key="c.icon" :choice="c" />
     </nav>
-    <section v-if="ready && wordOfDay" class="card hday" aria-labelledby="hday-title">
-      <h2 id="hday-title">Từ của ngày</h2>
-      <p class="hword kana"><JpText :markup="wordOfDay.markup" /></p>
-      <p><b>{{ wordOfDay.meaning }}</b> <span class="muted">{{ wordOfDay.romaji }}</span></p>
-      <NuxtLink :to="wordOfDay.to">Xem trong {{ wordOfDay.lesson }}</NuxtLink>
-    </section>
+    <HomePetals />
   </main>
 </template>
 
 <script setup lang="ts">
-const { choices, greeting, ready, lesson, resume, wordOfDay } = useHomePage()
+const { choices, greeting, ready, lesson, resume } = useHomePage()
 </script>

@@ -10,7 +10,7 @@ export interface Tile {
 }
 
 export interface Choice {
-  icon: 'vocab' | 'homework' | 'kana' | 'grammar'
+  icon: 'vocab' | 'counting' | 'kana' | 'grammar'
   title: string
   text: string
   to: string
@@ -22,7 +22,7 @@ export interface Choice {
  */
 const CHOICES: Choice[] = [
   { icon: 'vocab', title: 'Ôn từ mới', text: 'Từ vựng theo từng nhóm nhỏ', to: '/ja/vocab?mode=learn' },
-  { icon: 'homework', title: 'Làm bài tập về nhà', text: 'Kiểm tra từ vựng của một bài', to: '/ja/vocab?mode=test' },
+  { icon: 'counting', title: 'Số đếm', text: 'Số, ngày giờ và từ đếm', to: '/ja/vocab?mode=learn' },
   { icon: 'kana', title: 'Học bảng chữ cái', text: 'Hiragana và Katakana', to: '/ja/kana' },
   { icon: 'grammar', title: 'Ngữ pháp', text: 'Chia động từ, mẫu câu theo thể', to: '/ja/grammar' },
 ]
@@ -32,16 +32,9 @@ function partOfDay(h: number) {
   return h < 11 ? 'Chào buổi sáng' : h < 13 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối'
 }
 
-/** A number from a date such as `2026-12-22`, the same all day: picks the word of the day. */
-function dayHash(day: string) {
-  let h = 0
-  for (const c of day) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  return h
-}
-
 /**
  * The home screen (spec 05, sections 3 and 5): greeting, the lesson being learned with its next step, the
- * four choices and "Từ của ngày". What needs the vocabulary shows only once it has loaded.
+ * four choices. What needs the vocabulary shows only once it has loaded.
  */
 export function useHomePage() {
   const auth = useAuth()
@@ -77,15 +70,13 @@ export function useHomePage() {
     return navigateTo('/ja/vocab')
   }
 
-  // Word of the day: from textbook lessons only (not topics such as "Số đếm"), the same word all day.
-  const wordOfDay = computed(() => {
-    const pool = minna.words.filter(w => minna.lessons[w.b]?.kind !== 'topic')
-    if (!pool.length) return null
-    const day = new Date().toLocaleDateString('sv-SE')
-    const w = pool[dayHash(day) % pool.length]!
-    return { markup: w.m, meaning: w.vi, romaji: w.r, lesson: minna.lessonName(w.b).toLowerCase(), to: `/ja/vocab?lesson=${w.b}` }
+  /** "Số đếm" opens its topic, found by title; once the vocabulary has loaded without it (not created, or a draft), the choice is hidden. */
+  const choices = computed(() => {
+    const topic = Object.values(minna.lessons).find(l => l.kind === 'topic' && l.title === COUNTING_TITLE)
+    if (topic) return CHOICES.map(c => (c.icon === 'counting' ? { ...c, to: `${c.to}&lesson=${topic.no}` } : c))
+    return minna.status === 'ready' ? CHOICES.filter(c => c.icon !== 'counting') : CHOICES
   })
-  return { choices: CHOICES, greeting, ready, lesson, resume, wordOfDay }
+  return { choices, greeting, ready, lesson, resume }
 }
 
 /** The editor's home at /admin (docs/spec/07-content-editor.md, 08-public-learning.md K3). */

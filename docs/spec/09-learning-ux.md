@@ -113,12 +113,13 @@ Bản mẫu và số đo ở [`design/README.md`](../../design/README.md). Mẫu
 
 - Nút "Vào học" (dòng dưới ghi "Nhóm n: tên nhóm") nằm trên tranh ở mọi kích thước, nên 375×667 không bị menu dưới che. Bấm là vào học ngay nhóm đó; học hết nhóm thì là "Kiểm tra cả bài".
 - Chế độ tối: nút số bài có viền sáng để tách khỏi đồi.
-- Icon: Ôn từ mới xanh dương, bài tập xanh da trời, bảng chữ vàng, Ngữ pháp tím mận (thay xanh lá và đỏ).
+- Icon: Ôn từ mới xanh dương, Số đếm xanh da trời, bảng chữ vàng, Ngữ pháp tím mận (thay xanh lá và đỏ).
 - Tên bài thật dài hơn mẫu: từ 600px hiện tối đa hai dòng dưới nút; điện thoại chỉ hiện số bài.
 - Samurai dùng `mascot-perfect.svg` đang có. Bài đã xong: nút `--ok`, dấu ✓.
 - Chặng ít hơn 5 bài thì chỉ hiện các bài đang có. Đang chọn chủ đề ("Số đếm") thì không có samurai trên đường.
 - Bấm nút số bài thì ở lại trang chủ: samurai trượt theo con đường tới bài đó, chữ trong khung trượt đổi theo, bài đó thành bài đang học; "Vào học" mới mở màn học (chủ dự án yêu cầu hiệu ứng trượt 25/12/2026). Cách tối đa 3 bài thì trượt; xa hơn, hoặc từ chặng khác sang, thì "tốc biến" (biến mất rồi hiện ở bài mới, dưới 0,4 giây). Nút của bài đang học to bằng các nút khác. Máy bật "giảm chuyển động" thì đổi ngay, không trượt.
-- "Xem trong bài n" ở "Từ của ngày" mở `/ja/vocab?lesson=n`, bài đó thành bài đang học.
+- "Từ của ngày" tạm bỏ (31/12/2026).
+- Cánh hoa anh đào rơi chậm, chéo từ góc trên bên phải xuống trái, trên toàn trang chủ (31/12/2026): trước khung, đồi núi và nền các ô, sau chữ và nút số bài, dưới header; không chặn bấm. Máy tính 32 cánh, điện thoại 16 (một phần luôn ở ngoài mép phải). Tắt khi máy bật "giảm chuyển động".
 
 ## 5. Màu
 

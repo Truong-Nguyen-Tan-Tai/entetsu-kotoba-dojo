@@ -55,13 +55,14 @@
   --scene-progress-off: light-dark(#ffffff, #24405a);
   --scene-podium: #ffd978;
   --scene-podium2: #f5c04a;
+  --scene-petal: light-dark(#f59dbb, #f3b3c8);
+  --scene-petal2: light-dark(#fbc4d5, #d98fa9);
   /* Icon bốn việc ở trang chủ: giống nhau ở hai chế độ; không dùng đỏ và xanh lá (nghĩa là sai, đúng) */
   --tile-paper: #ffffff;
   --tile-ink: #0f2537;
   --tile-vocab: #0369a1;
   --tile-vocab2: #7cc8f5;
-  --tile-homework: #7cc8f5;
-  --tile-homework2: #9fb6c8;
+  --tile-counting: #7cc8f5;
   --tile-kana: #f5c04a;
   --tile-grammar: #87429b;
   --tile-grammar2: #ecd5f3
@@ -3760,12 +3761,14 @@ main.grammar .board {
   }
 }
 
-/* --- Trang chủ (spec 05 mục 3, spec 09 mục 4b): khung bài đang học với con đường, bốn việc, từ của ngày --- */
+/* --- Trang chủ (spec 05 mục 3, spec 09 mục 4b): khung bài đang học với con đường, bốn việc --- */
 main.home {
   max-width: 1148px;
   padding-top: 24px
 }
 
+/* Lớp ở trang chủ: khung, tranh, thẻ; cánh hoa (1, HomePetals); chữ, icon và nút số bài (2); samurai (3).
+   .hero và .choice không được tạo stacking context, nếu không cánh hoa sẽ che chữ. */
 .hero {
   overflow: hidden;
   border-radius: 28px;
@@ -3773,6 +3776,8 @@ main.home {
 }
 
 .heroc {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -3835,6 +3840,7 @@ main.home {
 
 .trail {
   position: absolute;
+  z-index: 2;
   inset: 0;
   margin: 0;
   padding: 0;
@@ -3851,7 +3857,7 @@ main.home {
 
 /* Samurai trên bục vàng, trượt tới bài vừa chọn (useLessonTrail) */
 .runner {
-  z-index: 1;
+  z-index: 3;
   display: grid;
   place-items: center;
   pointer-events: none
@@ -3927,6 +3933,7 @@ main.home {
 
 .stagenav {
   position: absolute;
+  z-index: 2;
   left: 12px;
   top: 8px;
   display: flex;
@@ -3985,6 +3992,11 @@ main.home {
   flex: none
 }
 
+.choice > * {
+  position: relative;
+  z-index: 2
+}
+
 .choice strong {
   display: block;
   font-size: 16px;
@@ -3998,54 +4010,6 @@ main.home {
   font-weight: 400;
   line-height: 1.4;
   color: var(--muted)
-}
-
-.hday {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 28px;
-  margin-top: 16px
-}
-
-.hday h2 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--muted)
-}
-
-.hday p {
-  margin: 0
-}
-
-.hday .hword {
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.4
-}
-
-.hday .muted {
-  color: var(--muted)
-}
-
-.hday a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  font-weight: 600;
-  color: var(--pri)
-}
-
-@media(max-width:599px) {
-  .hday h2,
-  .hday .hword {
-    flex-basis: 100%
-  }
-
-  .hday a {
-    margin-left: auto
-  }
 }
 
 @media(min-width:600px) {
@@ -4128,15 +4092,6 @@ main.home {
 
   .choice strong {
     font-size: 17px
-  }
-
-  .hday {
-    margin-top: 24px;
-    padding: 16px 24px
-  }
-
-  .hday a {
-    margin-left: auto
   }
 }
 
